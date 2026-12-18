@@ -1,0 +1,4 @@
+/* Mission Console is isolated in a same-origin iframe and cannot modify existing tools. */
+#view-mission.active{padding:0;min-height:0;min-width:0;overflow:hidden;background:#070d14}
+#view-mission.active{display:flex;flex-direction:column}
+#app-mission-frame{border:0;width:100%;height:100%;min-height:0;min-width:0;display:block;flex:1;background:#070d14}

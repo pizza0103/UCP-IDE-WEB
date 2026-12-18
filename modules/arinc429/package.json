@@ -1,0 +1,15 @@
+{
+  "name": "arinc429-fault-diagnostic",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node tests/verify-dataset.mjs",
+    "verify:faults": "node tests/verify-fault-scenarios.mjs",
+    "verify:all": "node tests/verify-dataset.mjs && node tests/verify-fault-scenarios.mjs"
+  }
+}

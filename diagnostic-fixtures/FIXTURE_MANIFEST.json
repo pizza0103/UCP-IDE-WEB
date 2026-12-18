@@ -1,0 +1,50 @@
+{
+  "note": "Each file = a named source dataset plus listed inserted errors. synthetic_case is the answer column for the inserted errors; detection never reads it. No hardware/physical bus claims.",
+  "files": [
+    {
+      "filename": "RS232_AIS_ERROR_MIX.csv",
+      "rows": 43192,
+      "sha256": "992d65e23507cf67485e524da294687c9249c4b40651e33be68c93d02acab6ea",
+      "source": "verification/fixtures/Denmark_AIS_Routes_2026_10_16_24H.csv (Danish Maritime Authority AIS aisdk-2026-10-16, 30 ships, 24 h, 43,200 rows). Each row = one sentence $AIS,<15 source fields unchanged>*XOR. Rebuild: node diagnostic-fixtures/build-rs232-fixture.mjs; every inserted change in RS232_AIS_CHANGES.json",
+      "injection_counts": {
+        "CHECKSUM": 8,
+        "SENTENCE_FORMAT": 8,
+        "OUT_OF_RANGE": 8,
+        "SEQUENCE": 8,
+        "RECEIVER_FRAMING": 8
+      },
+      "label": "원본 덴마크 해사청 AIS 24시간(30척, 43,200행)을 행마다 $AIS 문장으로 변환 · 삽입 오류 40건(5종×8, 목록 RS232_AIS_CHANGES.json)"
+    },
+    {
+      "filename": "CAN_FLIGHT_ERROR_MIX.csv",
+      "rows": 69252,
+      "sha256": "9acee30e97550379388022841d7410ca72aa31b0f05a67943764a5038188fd9d",
+      "source": "verification/fixtures/flight_can.log (ArduPilot flight.tlog encoded with flight_can.dbc; course mission3 reference log, 69,268 frames). Rebuild: node diagnostic-fixtures/build-can-fixture.mjs; every inserted change in CAN_FLIGHT_CHANGES.json",
+      "injection_counts": {
+        "CHECKSUM": 8,
+        "COUNTER": 8,
+        "DLC": 8,
+        "ID": 8,
+        "TIMING": 8
+      },
+      "label": "원본 ArduPilot 비행 CAN 로그 flight_can.log(69,268프레임, flight_can.dbc) · 삽입 오류 40건(5종×8, 목록 CAN_FLIGHT_CHANGES.json)"
+    },
+    {
+      "filename": "MIL1553B_ISOT_STYLE_SYNTHETIC_ERRORS.csv",
+      "rows": 210,
+      "sha256": "f6d9e4e65def07916f318eb0ad26ebb4110101a1c724be7d854fe07a4d7c2809",
+      "source": "ISOT benign.csv first 210 rows, field-level selective modifications (original preserved)",
+      "injection_counts": {
+        "MESSAGE_LENGTH_MISMATCH": 5,
+        "STATUS_FORMAT_ERROR": 5,
+        "RT_MESSAGE_ERROR": 5,
+        "RT_BUSY": 5,
+        "PARITY_ERROR": 5,
+        "RESPONSE_TIMEOUT": 5
+      },
+      "source_baseline_sha256": "32bbf53c2835e1243602db46250d3116895c3a7fab34108391d21042fd3532c6",
+      "source_window": "benign.csv source rows 2..211, immutable except listed single-field injections",
+      "label": "원본 ISOT benign.csv 앞 210행 · 삽입 오류 30건(6종×5, 목록 MIL_SOURCE_ROW_DIFF.json)"
+    }
+  ]
+}

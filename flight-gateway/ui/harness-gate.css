@@ -1,0 +1,19 @@
+/* Phase 3D additive integration correction: semantic statuses, no protocol engine edits. */
+#app-harness-warning{position:fixed;z-index:2147483000;top:108px;left:50%;transform:translateX(-50%);max-width:min(94vw,670px);display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 15px;border:1px solid #f0b44a;border-left:5px solid #f06478;background:#132433;color:#dde9ef;box-shadow:0 7px 25px #0009;border-radius:7px;font:13px/1.5 system-ui,'Malgun Gothic',sans-serif}
+#app-harness-warning[hidden]{display:none!important}#app-harness-warning strong{color:#f8d898}#app-harness-warning button{padding:5px 10px;background:#1a2e3f;color:#dde9ef;border:1px solid #6f8797;border-radius:4px;cursor:pointer}
+#datahub-rs232-practice{border-color:#3fcfc0!important;color:#dde9ef!important}
+/* Diagnosis colors: category + text, not color alone. Red means independently DETECTED. */
+.diag-shell .diag-table tr[data-ucp-status=detected] td:nth-child(2),
+.diag-shell .diag-table tr[data-ucp-status=detected] td:nth-child(4){color:#f8b0bb!important;font-weight:700}
+.diag-shell .diag-table tr[data-ucp-status=detected]{box-shadow:inset 3px 0 0 #f06478}
+.diag-shell .diag-table tr[data-ucp-status=normal] td:nth-child(2),
+.diag-shell .diag-table tr[data-ucp-status=normal] td:nth-child(4){color:#4fd18f!important}
+.diag-shell .diag-table tr[data-ucp-status=unverified] td:nth-child(2),
+.diag-shell .diag-table tr[data-ucp-status=unverified] td:nth-child(4){color:#f0b44a!important}
+.diag-shell .diag-table tr[data-ucp-status=source] td:nth-child(2){color:#9fb4c2!important}
+.diag-shell .diag-tabs button[data-tab=DETECTED][data-ucp-detected=true],
+.diag-shell .diag-stats>div:nth-child(3)[data-ucp-detected=true]{border-color:#f06478!important}
+.diag-shell .diag-tabs button[data-tab=DETECTED][data-ucp-detected=true] b,
+.diag-shell .diag-stats>div:nth-child(3)[data-ucp-detected=true] strong{color:#f8b0bb!important}
+.mil1553-replay-detected,[data-evidence-status=DETECTED]{color:#f8b0bb!important;font-weight:700}
+@media(max-width:780px){#app-harness-warning{top:55px;padding:9px;gap:6px}

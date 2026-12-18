@@ -1,0 +1,660 @@
+{
+ "source": "verification/fixtures/flight_can.log",
+ "source_origin": "CAN_PROTOCOL 실습/can_course/mission3/flight_can.log (ArduPilot flight.tlog → flight_10hz.csv → flight_can.dbc)",
+ "source_sha256": "e5354f47f92efeb14bc739dd908a37f8693b81c137399838dadc29f4bf3a485b",
+ "dbc": "verification/fixtures/flight_can.dbc",
+ "source_frames": 69268,
+ "output_rows": 69252,
+ "output_sha256": "9acee30e97550379388022841d7410ca72aa31b0f05a67943764a5038188fd9d",
+ "rule": "Rows not listed here equal the source frame (time, ID, bytes). TIMING removes the two previous 0x050 frames. The source itself has 7 recording gaps over 2.5 s on 0x050; they are not inserted errors.",
+ "inserted": [
+  {
+   "kind": "CHECKSUM",
+   "source_line": 4454,
+   "time": "149.030000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C204360062060591"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C204360062060590"
+   },
+   "csv_line": 4455
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 5633,
+   "time": "204.050000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C104440063060CE8"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C1044400630601E5"
+   },
+   "csv_line": 5634
+  },
+  {
+   "kind": "DLC",
+   "source_line": 7360,
+   "time": "281.280000",
+   "before": {
+    "can_id": "020",
+    "dlc": 8,
+    "data_hex": "1C001C00FCFF000B"
+   },
+   "after": {
+    "can_id": "020",
+    "dlc": 7,
+    "data_hex": "1C001C00FCFF000B"
+   },
+   "csv_line": 7361
+  },
+  {
+   "kind": "ID",
+   "source_line": 8919,
+   "time": "330.900000",
+   "before": {
+    "can_id": "040",
+    "dlc": 8,
+    "data_hex": "00AD03EB843CD658"
+   },
+   "after": {
+    "can_id": "840",
+    "dlc": 8,
+    "data_hex": "00AD03EB843CD658"
+   },
+   "csv_line": 8920
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 10101,
+   "time": "368.160000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "CF039508610A003A"
+   },
+   "after": {
+    "removed_source_lines": [
+     10031,
+     10068
+    ]
+   },
+   "csv_line": 10100
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 11768,
+   "time": "423.020000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "E8038F07560A0738"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "E8038F07560A0739"
+   },
+   "csv_line": 11767
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 13303,
+   "time": "478.130000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "58048A004B0A0E99"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "58048A004B0A0394"
+   },
+   "csv_line": 13302
+  },
+  {
+   "kind": "DLC",
+   "source_line": 15153,
+   "time": "542.200000",
+   "before": {
+    "can_id": "020",
+    "dlc": 8,
+    "data_hex": "4D004D00F2FF060B"
+   },
+   "after": {
+    "can_id": "020",
+    "dlc": 7,
+    "data_hex": "4D004D00F2FF060B"
+   },
+   "csv_line": 15152
+  },
+  {
+   "kind": "ID",
+   "source_line": 16711,
+   "time": "599.410000",
+   "before": {
+    "can_id": "030",
+    "dlc": 8,
+    "data_hex": "0300000002000000"
+   },
+   "after": {
+    "can_id": "830",
+    "dlc": 8,
+    "data_hex": "0300000002000000"
+   },
+   "csv_line": 16710
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 17995,
+   "time": "642.000000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "D7038C073B0A026C"
+   },
+   "after": {
+    "removed_source_lines": [
+     17933,
+     17966
+    ]
+   },
+   "csv_line": 17992
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 19822,
+   "time": "697.110000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "5F0432003A090953"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "5F0432003A090952"
+   },
+   "csv_line": 19819
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 21521,
+   "time": "752.060000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "58043D003A090052"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "58043D003A090557"
+   },
+   "csv_line": 21518
+  },
+  {
+   "kind": "DLC",
+   "source_line": 22946,
+   "time": "800.950000",
+   "before": {
+    "can_id": "010",
+    "dlc": 8,
+    "data_hex": "1100150014F3BC0C"
+   },
+   "after": {
+    "can_id": "010",
+    "dlc": 7,
+    "data_hex": "1100150014F3BC0C"
+   },
+   "csv_line": 22943
+  },
+  {
+   "kind": "ID",
+   "source_line": 24504,
+   "time": "852.300000",
+   "before": {
+    "can_id": "030",
+    "dlc": 8,
+    "data_hex": "AAFFFFFFAAFFFFFF"
+   },
+   "after": {
+    "can_id": "830",
+    "dlc": 8,
+    "data_hex": "AAFFFFFFAAFFFFFF"
+   },
+   "csv_line": 24501
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 26369,
+   "time": "916.110000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "5604350038090452"
+   },
+   "after": {
+    "removed_source_lines": [
+     26307,
+     26340
+    ]
+   },
+   "csv_line": 26364
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 28060,
+   "time": "971.080000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "44044C0038090B36"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "44044C0038090B37"
+   },
+   "csv_line": 28055
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 29763,
+   "time": "1026.140000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "51045000360A023B"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "51045000360A073E"
+   },
+   "csv_line": 29758
+  },
+  {
+   "kind": "DLC",
+   "source_line": 30738,
+   "time": "1055.810000",
+   "before": {
+    "can_id": "020",
+    "dlc": 8,
+    "data_hex": "090009000200000B"
+   },
+   "after": {
+    "can_id": "020",
+    "dlc": 7,
+    "data_hex": "090009000200000B"
+   },
+   "csv_line": 30733
+  },
+  {
+   "kind": "ID",
+   "source_line": 32297,
+   "time": "1114.210000",
+   "before": {
+    "can_id": "020",
+    "dlc": 8,
+    "data_hex": "1100110004000E0B"
+   },
+   "after": {
+    "can_id": "820",
+    "dlc": 8,
+    "data_hex": "1100110004000E0B"
+   },
+   "csv_line": 32292
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 34323,
+   "time": "1190.000000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "34043C00290B0628"
+   },
+   "after": {
+    "removed_source_lines": [
+     34257,
+     34294
+    ]
+   },
+   "csv_line": 34316
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 36166,
+   "time": "1245.090000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "3C043F00290B0D28"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "3C043F00290B0D29"
+   },
+   "csv_line": 36159
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 37801,
+   "time": "1300.190000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "3A044500280A045D"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "3A044500280A0950"
+   },
+   "csv_line": 37794
+  },
+  {
+   "kind": "DLC",
+   "source_line": 38531,
+   "time": "1323.600000",
+   "before": {
+    "can_id": "030",
+    "dlc": 8,
+    "data_hex": "E1FFFFFFE1FFFFFF"
+   },
+   "after": {
+    "can_id": "030",
+    "dlc": 7,
+    "data_hex": "E1FFFFFFE1FFFFFF"
+   },
+   "csv_line": 38524
+  },
+  {
+   "kind": "ID",
+   "source_line": 40089,
+   "time": "1374.240000",
+   "before": {
+    "can_id": "020",
+    "dlc": 8,
+    "data_hex": "4D004D000100000B"
+   },
+   "after": {
+    "can_id": "820",
+    "dlc": 8,
+    "data_hex": "4D004D000100000B"
+   },
+   "csv_line": 40082
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 41929,
+   "time": "1479.560000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C9042E00630B0883"
+   },
+   "after": {
+    "removed_source_lines": [
+     41919,
+     41924
+    ]
+   },
+   "csv_line": 41920
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 43144,
+   "time": "1519.080000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C8042700630A0F8D"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C8042700630A0F8C"
+   },
+   "csv_line": 43135
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 44635,
+   "time": "1585.230000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C5042900630A0687"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C5042900630A0B8A"
+   },
+   "csv_line": 44626
+  },
+  {
+   "kind": "DLC",
+   "source_line": 46323,
+   "time": "1641.700000",
+   "before": {
+    "can_id": "010",
+    "dlc": 8,
+    "data_hex": "5B006E00F9FA8E0D"
+   },
+   "after": {
+    "can_id": "010",
+    "dlc": 7,
+    "data_hex": "5B006E00F9FA8E0D"
+   },
+   "csv_line": 46314
+  },
+  {
+   "kind": "ID",
+   "source_line": 47882,
+   "time": "1692.240000",
+   "before": {
+    "can_id": "010",
+    "dlc": 8,
+    "data_hex": "6F006800E8FA840D"
+   },
+   "after": {
+    "can_id": "810",
+    "dlc": 8,
+    "data_hex": "6F006800E8FA840D"
+   },
+   "csv_line": 47873
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 49247,
+   "time": "1738.100000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "C1041A00620A0ABD"
+   },
+   "after": {
+    "removed_source_lines": [
+     49185,
+     49218
+    ]
+   },
+   "csv_line": 49236
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 51030,
+   "time": "1793.010000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "1104F6065F0A01B1"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "1104F6065F0A01B0"
+   },
+   "csv_line": 51019
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 52829,
+   "time": "1848.170000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "FA03EF06540A0846"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "FA03EF06540A0D43"
+   },
+   "csv_line": 52818
+  },
+  {
+   "kind": "DLC",
+   "source_line": 54116,
+   "time": "1894.300000",
+   "before": {
+    "can_id": "010",
+    "dlc": 8,
+    "data_hex": "DF00600096F1A80C"
+   },
+   "after": {
+    "can_id": "010",
+    "dlc": 7,
+    "data_hex": "DF00600096F1A80C"
+   },
+   "csv_line": 54105
+  },
+  {
+   "kind": "ID",
+   "source_line": 55675,
+   "time": "1947.040000",
+   "before": {
+    "can_id": "040",
+    "dlc": 8,
+    "data_hex": "F4C003EB0034D658"
+   },
+   "after": {
+    "can_id": "840",
+    "dlc": 8,
+    "data_hex": "F4C003EB0034D658"
+   },
+   "csv_line": 55664
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 57605,
+   "time": "2012.020000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "F0031807360A0CDC"
+   },
+   "after": {
+    "removed_source_lines": [
+     57551,
+     57580
+    ]
+   },
+   "csv_line": 57592
+  },
+  {
+   "kind": "CHECKSUM",
+   "source_line": 59432,
+   "time": "2067.060000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "560424002E090352"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "560424002E090353"
+   },
+   "csv_line": 59419
+  },
+  {
+   "kind": "COUNTER",
+   "source_line": 61267,
+   "time": "2122.080000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "D7036607280A0A9D"
+   },
+   "after": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "D7036607280A0F98"
+   },
+   "csv_line": 61254
+  },
+  {
+   "kind": "DLC",
+   "source_line": 61909,
+   "time": "2144.840000",
+   "before": {
+    "can_id": "040",
+    "dlc": 8,
+    "data_hex": "56B503EBEB3FD658"
+   },
+   "after": {
+    "can_id": "040",
+    "dlc": 7,
+    "data_hex": "56B503EBEB3FD658"
+   },
+   "csv_line": 61896
+  },
+  {
+   "kind": "ID",
+   "source_line": 63467,
+   "time": "2194.620000",
+   "before": {
+    "can_id": "040",
+    "dlc": 8,
+    "data_hex": "B7AC03EB8E40D658"
+   },
+   "after": {
+    "can_id": "840",
+    "dlc": 8,
+    "data_hex": "B7AC03EB8E40D658"
+   },
+   "csv_line": 63454
+  },
+  {
+   "kind": "TIMING",
+   "source_line": 66435,
+   "time": "2286.080000",
+   "before": {
+    "can_id": "050",
+    "dlc": 8,
+    "data_hex": "440430001E0A0E6A"
+   },
+   "after": {
+    "removed_source_lines": [
+     66369,
+     66402
+    ]
+   },
+   "csv_line": 66420
+  }
+ ]
+}

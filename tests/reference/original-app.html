@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RS-232 통신 에뮬레이터 & 글로벌 3D AIS 해상 관제 시스템 (UCP-IDE Edition)</title>
+
+  <!-- MapLibre GL JS 공식 검증 CDN -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #080c14;
+      --panel-bg: #111726;
+      --panel-border: #1e283d;
+      --accent-blue: #00d2ff;
+      --accent-green: #00e676;
+      --accent-amber: #ffb300;
+      --accent-red: #ff3d71;
+      --accent-purple: #b388ff;
+      --accent-pad: #0288d1;
+      --text-main: #e2e8f0;
+      --text-muted: #8892b0;
+      --terminal-bg: #05080f;
+      --font-mono: 'Consolas', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    /* Top Bus Navigation Tabs */
+    .bus-tabs {
+      display: flex;
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bus-tab {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-right: 1px solid var(--panel-border);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .bus-tab:hover { background-color: rgba(0, 210, 255, 0.08); color: var(--text-main); }
+    .bus-tab.active { background-color: #1a233a; color: var(--accent-blue); border-bottom: 2px solid var(--accent-blue); }
+    .bus-tab.actuator-tab {
+      color: var(--accent-green);
+      margin-left: auto;
+      border-right: none;
+      border-left: 1px solid var(--panel-border);
+    }
+    .bus-tab.actuator-tab.active {
+      border-bottom: 2px solid var(--accent-green);
+      background-color: rgba(0, 230, 118, 0.12);
+      color: #fff;
+    }
+
+    .tab-content { display: none; height: calc(100vh - 56px); }
+    .tab-content.active { display: flex; flex-direction: column; }
+
+    /* TAB 1: RS-232 Layout */
+    .app-container {
+      display: grid;
+      grid-template-columns: 270px 270px 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 8px;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .panel-header {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 4px;
+    }
+    .panel-header .badge {
+      font-size: 9px;
+      padding: 2px 5px;
+      border-radius: 3px;
+      background: rgba(0, 210, 255, 0.15);
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 3px; }
+    .control-group label { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+
+    select, input[type="text"] {
+      background-color: #0c101a;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      color: var(--text-main);
+      padding: 5px 7px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent-blue); }
+
+    .cable-bay-panel {
+      grid-column: 1 / 3;
+      background: #0f1422;
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .cable-bay-panel:hover { border-color: var(--accent-blue); background-color: #141c30; }
+
+    .cable-stage-svg { width: 230px; height: 38px; overflow: visible; }
+    .connector-moving-group { transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1); }
+    .connector-plugged { transform: translateX(0px); }
+    .connector-unplugged { transform: translateX(-45px); }
+
+    .terminal-panel {
+      grid-column: 3 / 4;
+      grid-row: 1 / 3;
+      height: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+    .terminal-screen {
+      background-color: var(--terminal-bg);
+      border: 1px solid #182033;
+      border-radius: 4px;
+      flex: 1;
+      padding: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .session-block {
+      background: #0d121c;
+      border: 1px solid #1f283c;
+      border-radius: 4px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed #27334d;
+      padding-bottom: 2px;
+      margin-bottom: 2px;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+    .log-card {
+      padding: 4px 6px;
+      border-radius: 3px;
+      line-height: 1.35;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .tag-badge {
+      font-weight: 800;
+      font-size: 8.5px;
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .tag-line { background: #455a64; color: #fff; }
+    .tag-emu { background: #00838f; color: #fff; font-weight: bold; }
+    .tag-reg { background: #6a1b9a; color: #fff; }
+    .tag-pad { background: #0277bd; color: #fff; font-weight: bold; }
+    .tag-fail { background: #d32f2f; color: #fff; }
+    .tag-warn { background: #ed6c02; color: #fff; }
+    .tag-pass { background: #00c853; color: #000; font-weight: bold; }
+
+    .card-fail { background: rgba(255, 61, 113, 0.12); border-left: 2px solid var(--accent-red); color: #ff80ab; }
+    .card-warn { background: rgba(255, 179, 0, 0.1); border-left: 2px solid var(--accent-amber); color: #ffe082; }
+    .card-pass { background: rgba(0, 230, 118, 0.08); border-left: 2px solid var(--accent-green); color: #b9f6ca; }
+    .card-emu { background: rgba(0, 210, 255, 0.08); border-left: 2px solid var(--accent-blue); color: #80deea; }
+
+    .bottom-layout {
+      grid-column: 1 / 4;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 8px;
+    }
+    #waveformCanvas {
+      width: 100%;
+      height: 200px;
+      background-color: var(--terminal-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+    }
+
+    .input-mode-tabs {
+      display: flex;
+      background: #0b0f17;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .input-mode-btn {
+      flex: 1;
+      padding: 4px;
+      font-size: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .input-mode-btn.active {
+      background: #1c2438;
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .file-upload-box {
+      border: 1px dashed var(--panel-border);
+      border-radius: 4px;
+      padding: 6px;
+      background: #0c101a;
+      text-align: center;
+      cursor: pointer;
+    }
+    .file-upload-box:hover { border-color: var(--accent-blue); background: #121826; }
+
+    .stream-progress-container {
+      width: 100%;
+      height: 4px;
+      background: #182033;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .stream-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00d2ff, #00e676);
+      transition: width 0.1s linear;
+    }
+
+    .stream-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.8fr 1fr;
+      gap: 3px;
+      align-items: center;
+    }
+    .stream-btn-grid button, .stream-btn-grid select {
+      padding: 4px 2px;
+      font-size: 9.5px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .status-summary {
+      background-color: #0c101a;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .status-row { display: flex; justify-content: space-between; align-items: center; }
+    .status-val-ok { color: var(--accent-green); font-weight: bold; }
+    .status-val-err { color: var(--accent-red); font-weight: bold; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 5px; }
+    button {
+      padding: 7px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-clear { background-color: #242c3d; color: var(--text-main); }
+    .btn-transmit {
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 180, 216, 0.3);
+    }
+
+    /* =========================================================
+       TAB 2: TRUE 3D VOLUMETRIC AIS MARITIME RADAR (Fill-Extrusion)
+       ========================================================= */
+    .radar-master-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 8px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .radar-viewport-card {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ais-controls-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #090d15;
+      border: 1px solid #1e283d;
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .ais-controls-strip button {
+      padding: 4px 7px;
+      font-size: 10px;
+      background: #17364d;
+      border: 1px solid #36566e;
+      color: #fff;
+    }
+    .ais-controls-strip button:hover { background: #24516c; }
+    .ais-controls-strip button.active {
+      background: #086b5d;
+      border-color: var(--accent-green);
+    }
+    .ais-controls-strip input[type="text"] {
+      padding: 3px 6px;
+      font-size: 10px;
+      height: 24px;
+    }
+
+    .time-seek-input {
+      flex: 1;
+      min-width: 90px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+    }
+
+    .btn-radar-play-sym {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0077b6;
+      color: #fff;
+      font-size: 11px;
+      padding: 0;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 0 6px rgba(0, 180, 216, 0.4);
+      transition: background 0.2s;
+    }
+    .btn-radar-play-sym.playing {
+      background: #e65100;
+      box-shadow: 0 0 6px rgba(230, 81, 0, 0.5);
+    }
+
+    .map-canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #1a2336;
+      background: radial-gradient(circle at center, #0d1526 0%, #03060c 100%);
+    }
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-hud-overlay {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      background: rgba(7, 24, 39, 0.88);
+      border: 1px solid #286455;
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      backdrop-filter: blur(4px);
+    }
+    .hud-banner { top: 10px; left: 10px; }
+    .hud-camera { bottom: 10px; left: 10px; line-height: 1.5; color: #a5d8e2; }
+
+    /* MapLibre Popup Styling */
+    .maplibregl-popup-content {
+      background: #09131f !important;
+      color: #fff !important;
+      border: 1px solid var(--accent-green) !important;
+      border-radius: 6px !important;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6) !important;
+      padding: 10px 12px !important;
+    }
+    .maplibregl-popup-close-button {
+      color: #fff !important;
+      font-size: 14px !important;
+      padding: 2px 6px !important;
+    }
+    .maplibregl-popup-tip {
+      border-top-color: var(--accent-green) !important;
+    }
+
+    .manifest-card {
+      background-color: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 5px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+      height: 100%;
+    }
+    .manifest-top-sticky {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .master-checkbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0c101a;
+      border: 1px solid #1a243a;
+      border-radius: 3px;
+      padding: 4px 7px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+    }
+    .master-checkbox-bar label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .vessel-list-box {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #080b12;
+      border: 1px solid #1a2233;
+      border-radius: 4px;
+      padding: 4px;
+    }
+    .vessel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 6px;
+      background: #0f1524;
+      border: 1px solid #1a243a;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .vessel-item:hover { background: #182338; border-color: var(--accent-blue); }
+    .vessel-item.selected { background: #16362b; border-color: var(--accent-green); box-shadow: 0 0 5px rgba(0, 230, 118, 0.4); }
+
+    .vessel-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .vessel-color-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .vessel-flag-badge { font-size: 12px; line-height: 1; }
+
+    #vesselDetailPanel {
+      background: #071624;
+      border: 1px solid var(--panel-border);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 10px;
+      line-height: 1.6;
+      font-family: var(--font-mono);
+      max-height: 175px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bus Navigation Tabs -->
+  <div class="bus-tabs">
+    <div class="bus-tab" onclick="switchMainTab('comm')">Connection</div>
+    <div class="bus-tab" onclick="switchMainTab('comm')">MIL-STD-1553</div>
+    <div class="bus-tab" onclick="switchMainTab('comm')">ARINC-429</div>
+    <div class="bus-tab active" id="tab-rs232" onclick="switchMainTab('comm')">RS-232</div>
+    <div class="bus-tab" onclick="switchMainTab('comm')">RS-422</div>
+    <div class="bus-tab" onclick="switchMainTab('comm')">RS-485</div>
+    <div class="bus-tab" onclick="switchMainTab('comm')">CAN</div>
+    <div class="bus-tab actuator-tab" id="tab-radar" onclick="switchMainTab('radar')">📡 Global 3D AIS Radar</div>
+  </div>
+
+  <!-- TAB 1: RS-232 View (Fully Preserved) -->
+  <div id="view-comm" class="tab-content active">
+    <div class="app-container">
+      
+      <div class="cable-bay-panel" onclick="toggleCableConnection()">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11.5px; font-weight:800;" id="cableStatusTitle">PHYSICAL RS-232 HARNESS: DISCONNECTED (OPEN)</span>
+            <span id="cableLedBadge" style="width:7px; height:7px; border-radius:50%; background:#ff3d71; box-shadow:0 0 6px #ff3d71;"></span>
+          </div>
+          <span style="font-size:10px; color:var(--accent-amber);" id="cableActionHint">⚠️ 선로가 분리되어 있습니다. 커넥터를 클릭하여 장비 포트에 결속(Plug-in)하세요!</span>
+        </div>
+
+        <svg class="cable-stage-svg" viewBox="0 0 230 38">
+          <path d="M 0 12 C 28 12, 45 13, 80 13" stroke="#ff3d71" stroke-width="2" fill="none"/>
+          <path d="M 0 17 C 28 17, 45 18, 80 18" stroke="#00d2ff" stroke-width="2" fill="none"/>
+          <path d="M 0 22 C 28 22, 45 23, 80 23" stroke="#00e676" stroke-width="2" fill="none"/>
+          <path d="M 0 27 C 28 27, 45 28, 80 28" stroke="#ffb300" stroke-width="2" fill="none"/>
+
+          <g id="cableMovingGroup" class="connector-moving-group connector-unplugged">
+            <rect x="80" y="7" width="34" height="24" rx="3" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+            <rect x="86" y="12" width="13" height="13" rx="2" fill="#2d3748"/>
+            <circle cx="106" cy="19" r="2.2" fill="#a0aec0"/>
+
+            <rect x="114" y="9" width="13" height="20" rx="1.5" fill="#edf2f7" stroke="#cbd5e0" stroke-width="1.2"/>
+            <line x1="127" y1="12" x2="132" y2="12" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="16" x2="132" y2="16" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="22" x2="132" y2="22" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="26" x2="132" y2="26" stroke="#d69e2e" stroke-width="2"/>
+          </g>
+
+          <g transform="translate(132, 6)">
+            <rect x="0" y="0" width="15" height="26" rx="2" fill="#1a202c" stroke="#4a5568" stroke-width="1.5"/>
+            <rect x="0" y="3" width="5" height="3" fill="#000"/>
+            <rect x="0" y="9" width="5" height="3" fill="#000"/>
+            <rect x="0" y="15" width="5" height="3" fill="#000"/>
+            <rect x="0" y="21" width="5" height="3" fill="#000"/>
+            <rect x="15" y="-3" width="70" height="32" rx="2" fill="#1b4332" stroke="#2d6a4f" stroke-width="1.5"/>
+            <text x="20" y="16" fill="#52b788" font-size="8.5" font-family="Consolas, monospace" font-weight="bold">DEVICE UART</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span>1. Transmitter (TX)</span><span class="badge">HOST</span></div>
+        <div class="control-group"><label>Baud Rate</label>
+          <select id="txBaud" onchange="updateLiveFrameSpecBadge()">
+            <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Data Bits</label>
+          <select id="txDataBits" onchange="updateLiveFrameSpecBadge()">
+            <option value="5">5 Bits</option><option value="6">6 Bits</option><option value="7">7 Bits</option><option value="8" selected>8 Bits</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Parity</label>
+          <select id="txParity" onchange="updateLiveFrameSpecBadge()">
+            <option value="None" selected>None</option><option value="Even">Even</option><option value="Odd">Odd</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Stop Bits</label>
+          <select id="txStopBits" onchange="updateLiveFrameSpecBadge()">
+            <option value="1" selected>1 Bit</option><option value="2">2 Bits</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Receiver (RX) - Default 8 Bits -->
+      <div class="panel">
+        <div class="panel-header"><span>2. Receiver Emulator (RX)</span><span class="badge">DEVICE</span></div>
+        <div class="control-group"><label>Baud Rate</label>
+          <select id="rxBaud">
+            <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Data Bits</label>
+          <select id="rxDataBits" onchange="updateLiveFrameSpecBadge()">
+            <option value="5">5 Bits</option><option value="6">6 Bits</option><option value="7">7 Bits</option><option value="8" selected>8 Bits</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Parity</label>
+          <select id="rxParity" onchange="updateLiveFrameSpecBadge()">
+            <option value="None" selected>None</option><option value="Even">Even</option><option value="Odd">Odd</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Stop Bits</label>
+          <select id="rxStopBits" onchange="updateLiveFrameSpecBadge()">
+            <option value="1" selected>1 Bit</option><option value="2">2 Bits</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel terminal-panel">
+        <div class="panel-header">
+          <span>3. Telemetry & Hardware Registers</span>
+          <span id="commBadge" class="badge" style="color:var(--accent-red); background:rgba(255,61,113,0.15);">NO CARRIER</span>
+        </div>
+        <div class="terminal-screen" id="terminalLog">
+          <div class="log-card card-warn">
+            <span class="tag-badge tag-warn">ATTENTION</span>
+            <span>상단의 RS-232 하네스 케이블이 분리(Open)되어 있습니다. 결속(클릭)하세요.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Physical Waveform & Chipset Sampling Monitor</span>
+            <span id="frameSpecBadge" class="badge">RX Frame: 10 Bits</span>
+          </div>
+          <canvas id="waveformCanvas"></canvas>
+        </div>
+
+        <div class="panel" style="justify-content:space-between;">
+          <div class="control-group">
+            <div class="input-mode-tabs">
+              <button class="input-mode-btn active" id="btnModeManual" onclick="setInputMode('manual')">Direct Input</button>
+              <button class="input-mode-btn" id="btnModeStream" onclick="setInputMode('stream')">AIS CSV Stream</button>
+            </div>
+
+            <div id="uiManualInput" style="display:flex; flex-direction:column; gap:4px;">
+              <input type="text" id="txDataInput" value="0x43" placeholder="예: 0x43, 85" />
+              <small style="color:var(--accent-blue); font-size:9.5px;">수동 입력: 0x00~0xFF 직접 송신 및 UART 프레임 검증</small>
+            </div>
+
+            <div id="uiStreamInput" style="display:none; flex-direction:column; gap:4px;">
+              <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="handleAisCsvFileSelect(event)" />
+              <div class="file-upload-box" onclick="document.getElementById('csvFileInput').click()">
+                <div style="font-size:10.5px; font-weight:700; color:var(--accent-blue);" id="csvFileNameText">📂 AIS CSV 파일 선택 (Denmark_AIS 등)</div>
+              </div>
+              <div class="stream-progress-container"><div class="stream-progress-bar" id="streamProgressBar"></div></div>
+              <div class="stream-btn-grid">
+                <button style="background:#1b2a3a; color:var(--accent-blue);" onclick="toggleAisPlayPause()" id="btnStreamPlayPause" disabled>▶ 재생</button>
+                <button style="background:#2a1b24; color:var(--accent-red);" onclick="stopAisStream()" id="btnStreamStop" disabled>⏹ 정지</button>
+                <button style="background:#242c3d; color:var(--text-muted);" onclick="resetAisStream()">↺ 리셋</button>
+                <select id="streamSpeedSelect" onchange="updateAisSpeed()">
+                  <option value="1">1x (정밀 실시간)</option>
+                  <option value="5">5x (검증 모드)</option>
+                  <option value="60">60x</option>
+                  <option value="300" selected>300x</option>
+                  <option value="900">900x</option>
+                  <option value="1800">1800x</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="status-summary">
+            <div class="status-row"><span>RX Decoded:</span><strong id="statusDecoded" style="color:var(--accent-blue);">--</strong></div>
+            <div class="status-row"><span>Controller:</span><strong id="statusRxHw" class="status-val-err">LINE OPEN</strong></div>
+            <div class="status-row"><span>Framing(FE):</span><strong id="statusFraming" class="status-val-err">FAIL</strong></div>
+            <div class="status-row"><span>Parity(PE):</span><strong id="statusParity" class="status-val-err">FAIL</strong></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-clear" onclick="clearResults()">Clear</button>
+            <button class="btn-transmit" onclick="executeTransmission()">Transmit [Enter]</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 2: TRUE 3D VOLUMETRIC AIS MARITIME RADAR -->
+  <div id="view-radar" class="tab-content">
+    <div class="radar-master-layout">
+      
+      <div class="radar-viewport-card">
+        
+        <div class="ais-controls-strip">
+          <button id="btnProjGlobe" class="active" onclick="setMapProjection('globe')">🌐 둥근 지구본 뷰</button>
+          <button id="btnProjPort" onclick="setMapProjection('port')">⚓ 전술 3D 경사뷰</button>
+          <button onclick="fitToAisBounds()">항적 영역 맞춤</button>
+
+          <input type="text" id="mapTilerKey" placeholder="MapTiler API Key (위성/3D)" onchange="saveMapTilerKey(this.value)" style="width:140px;" />
+          <button id="btnSatellite" onclick="toggleSatelliteLayer()">🛰️ 위성지도 ON/OFF</button>
+          <button id="btnTerrain" onclick="toggle3DTerrain()">⛰️ 3D 지형 ON/OFF</button>
+
+          <label style="display:flex; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chkShowTrail" checked onchange="toggleAisTrail(this.checked)" /> 누적 항적
+          </label>
+          <label style="display:flex; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chkShowLabel" checked onchange="toggleAisLabel(this.checked)" /> 국기+선박명
+          </label>
+
+          <button id="btnRadarPlaySym" class="btn-radar-play-sym" onclick="toggleAisPlayPause()" title="재생 / 일시정지">▶</button>
+
+          <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:100px;">
+            <label style="color:var(--accent-green); font-weight:bold;">⏱</label>
+            <input type="range" id="sliderTimeSeek" class="time-seek-input" min="0" max="1000" step="1" value="0" oninput="handleAisSeek(this.value)" />
+            <span id="lblTimeClock" style="color:#8fffc9; font-size:9.5px; white-space:nowrap;">NO DATA</span>
+          </div>
+        </div>
+
+        <div class="map-canvas-container">
+          <div id="map"></div>
+
+          <div class="map-hud-overlay hud-banner">
+            <strong style="color:#adffdf;">GLOBE 3D VOLUMETRIC AIS VTS</strong>
+            <small style="display:block; color:#a4bdc9; margin-top:2px;">REAL MULTI-TIER 3D SHIPS & CURVED EARTH PROJECTION</small>
+          </div>
+
+          <div class="map-hud-overlay hud-camera">
+            PROJECTION: <span id="lblCamMode">GLOBE (둥근 지구)</span> | PITCH: <span id="lblCamPitch">52</span>° | ZOOM: <span id="lblCamZoom">3.2</span><br>
+            좌클릭: 이동 | 우클릭: 3D 회전·기울기 | 휠: 줌인·줌아웃
+          </div>
+        </div>
+
+      </div>
+
+      <div class="manifest-card">
+        <div class="panel-header">
+          <span>🚢 RECEIVED VESSELS</span>
+          <span id="vesselCountBadge" class="badge">0 / 0</span>
+        </div>
+
+        <div class="manifest-top-sticky">
+          <input type="text" id="manifestSearchInput" placeholder="선박명 / MMSI / 선종 검색..." oninput="filterAisVesselList(this.value)" />
+          
+          <div class="master-checkbox-bar">
+            <label>
+              <input type="checkbox" id="chkSelectAllVessels" checked onchange="toggleSelectAllAisVessels(this.checked)" />
+              <span>모든 선박 표시 (Show All)</span>
+            </label>
+            <span id="lblRxOkCount" style="color:var(--accent-green); font-size:9.5px;">RX: 0</span>
+          </div>
+        </div>
+
+        <div class="vessel-list-box" id="vesselListBox">
+          <div style="color:var(--text-muted); font-size:10px; padding:12px; text-align:center;">
+            CSV 파일을 로드하면 선박 목록이 자동으로 나타납니다.
+          </div>
+        </div>
+
+        <div id="vesselDetailPanel">
+          <strong style="color:var(--accent-blue);">선박 상세 제원 (Globe 3D VTS)</strong><br>
+          <span style="color:var(--text-muted);">지도 상의 3D 선박이나 목록을 클릭하면 상세 제원과 팝업이 표출됩니다.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       MODULE 1: RS-232 PHYSICAL LAYER & EMULATOR ENGINE (PRESERVED)
+       ========================================================= */
+    let isCableConnected = false;
+    let sessionCounter = 0;
+    let currentInputMode = 'manual';
+
+    let animFrameId = null;
+    let sweepProgress = 1.0;
+    let sweepStartTime = 0;
+    const SWEEP_DURATION_MS = 600;
+    let currentDisplayIntervals = [];
+    let currentDisplaySamples = [];
+    let currentTotalDisplayTime = 0;
+
+    function switchMainTab(target) {
+      document.getElementById('view-comm').classList.toggle('active', target === 'comm');
+      document.getElementById('view-radar').classList.toggle('active', target === 'radar');
+      document.getElementById('tab-rs232').classList.toggle('active', target === 'comm');
+      document.getElementById('tab-radar').classList.toggle('active', target === 'radar');
+
+      if (target === 'radar' && aisMap) {
+        setTimeout(() => { aisMap.resize(); }, 60);
+      } else if (target === 'comm') {
+        setTimeout(() => { resizeAllCanvases(); }, 50);
+      }
+    }
+
+    function toggleCableConnection() {
+      isCableConnected = !isCableConnected;
+      const group = document.getElementById('cableMovingGroup');
+      const title = document.getElementById('cableStatusTitle');
+      const led = document.getElementById('cableLedBadge');
+      const hint = document.getElementById('cableActionHint');
+
+      if (isCableConnected) {
+        group.setAttribute('class', 'connector-moving-group connector-plugged');
+        title.innerText = "PHYSICAL RS-232 HARNESS: CONNECTED";
+        led.style.background = "#00e676";
+        led.style.boxShadow = "0 0 8px #00e676";
+        hint.innerText = "케이블이 연결되었습니다. 클릭하면 다시 포트에서 분리(Line Open)됩니다.";
+        hint.style.color = "var(--text-muted)";
+        addTerminalLog('LINE LINK', '물리 RS-232 하네스 결속 완료 (Line Closed). 통신 루프 활성화.', 'pass');
+
+        document.getElementById('statusRxHw').className = "status-val-ok";
+        document.getElementById('statusRxHw').innerText = "READY";
+        document.getElementById('statusFraming').className = "status-val-ok";
+        document.getElementById('statusFraming').innerText = "READY";
+        document.getElementById('statusParity').className = "status-val-ok";
+        document.getElementById('statusParity').innerText = "READY";
+        document.getElementById('commBadge').innerText = "READY";
+        document.getElementById('commBadge').style.color = "var(--accent-blue)";
+        document.getElementById('commBadge').style.background = "rgba(0, 210, 255, 0.15)";
+        
+        drawEmptyCanvas();
+      } else {
+        group.setAttribute('class', 'connector-moving-group connector-unplugged');
+        title.innerText = "PHYSICAL RS-232 HARNESS: DISCONNECTED (OPEN)";
+        led.style.background = "#ff3d71";
+        led.style.boxShadow = "0 0 8px #ff3d71";
+        hint.innerText = "⚠️ 선로가 분리되어 있습니다. 커넥터를 클릭하여 장비 포트에 결속(Plug-in)하세요!";
+        hint.style.color = "var(--accent-amber)";
+        addTerminalLog('LINE OPEN', '⚠️ 물리 케이블 분리됨: 수신 핀 무신호(High-Z Floating). 선로 단선.', 'fail');
+
+        if (aisStreamPlaying) stopAisStream();
+
+        document.getElementById('statusRxHw').className = "status-val-err";
+        document.getElementById('statusRxHw').innerText = "LINE OPEN";
+        document.getElementById('statusFraming').className = "status-val-err";
+        document.getElementById('statusFraming').innerText = "FAIL (LINE OPEN)";
+        document.getElementById('statusParity').className = "status-val-err";
+        document.getElementById('statusParity').innerText = "FAIL (LINE OPEN)";
+        document.getElementById('commBadge').innerText = "NO CARRIER";
+        document.getElementById('commBadge').style.color = "var(--accent-red)";
+        document.getElementById('commBadge').style.background = "rgba(255, 61, 113, 0.15)";
+
+        drawFloatingWaveform();
+      }
+    }
+
+    function setInputMode(mode) {
+      currentInputMode = mode;
+      document.getElementById('btnModeManual').classList.toggle('active', mode === 'manual');
+      document.getElementById('btnModeStream').classList.toggle('active', mode === 'stream');
+      document.getElementById('uiManualInput').style.display = mode === 'manual' ? 'flex' : 'none';
+      document.getElementById('uiStreamInput').style.display = mode === 'stream' ? 'flex' : 'none';
+    }
+
+    function updateLiveFrameSpecBadge() {
+      const rxDataBits = parseInt(document.getElementById('rxDataBits').value);
+      const rxParity = document.getElementById('rxParity').value;
+      const rxStopBits = parseFloat(document.getElementById('rxStopBits').value);
+
+      const hasParity = (rxParity !== 'None');
+      const maxDataSlots = hasParity ? 7 : 8;
+      const effectiveDataBits = Math.min(rxDataBits, maxDataSlots);
+      const padBits = hasParity ? (7 - effectiveDataBits) : (8 - effectiveDataBits);
+
+      let totalBits = 1 + 8 + rxStopBits;
+      let padText = padBits > 0 ? ` + Pad ${padBits}` : '';
+      let parityText = hasParity ? ' + Parity 1' : '';
+      document.getElementById('frameSpecBadge').innerText = `RX Frame: ${totalBits} Bits (Start 1 + Data ${effectiveDataBits}${padText}${parityText} + Stop ${rxStopBits})`;
+    }
+
+    function parseInputDataStrict(val) {
+      val = val.trim();
+      if (val === '') return null;
+      if (/^0[xX][0-9a-fA-F]{1,2}$/.test(val)) return parseInt(val, 16);
+      if (/^(0|[1-9][0-9]*)$/.test(val)) {
+        const num = parseInt(val, 10);
+        return (num >= 0 && num <= 255) ? num : null;
+      }
+      return val.length === 1 ? val.charCodeAt(0) : null;
+    }
+
+    function computeParity(dataInt, bitLength, parityType) {
+      if (parityType === 'None') return null;
+      let ones = 0;
+      for (let i = 0; i < bitLength; i++) {
+        if ((dataInt >> i) & 1) ones++;
+      }
+      return parityType === 'Even' ? (ones % 2 === 0 ? 0 : 1) : (ones % 2 === 0 ? 1 : 0);
+    }
+
+    function executeTransmission() {
+      const rawInput = document.getElementById('txDataInput').value;
+      const dataByte = parseInputDataStrict(rawInput);
+      if (dataByte === null) {
+        addTerminalLog('FAIL: INPUT', '유효하지 않은 입력 (0~255, 0x00~0xFF, 또는 단일 문자 필수)', 'fail');
+        return;
+      }
+      executeTransmissionInternal(dataByte, null);
+    }
+
+    function executeTransmissionInternal(dataByte, streamObj) {
+      sessionCounter++;
+      const term = document.getElementById('terminalLog');
+      const sessionBox = document.createElement('div');
+      sessionBox.className = 'session-block';
+      const nowTime = new Date().toISOString().substring(11, 23);
+
+      const txBaud = parseInt(document.getElementById('txBaud').value);
+      const rxBaud = parseInt(document.getElementById('rxBaud').value);
+      const txDataBits = parseInt(document.getElementById('txDataBits').value);
+      const rxDataBits = parseInt(document.getElementById('rxDataBits').value);
+      const txParity = document.getElementById('txParity').value;
+      const rxParity = document.getElementById('rxParity').value;
+      const txStopBits = parseFloat(document.getElementById('txStopBits').value);
+      const rxStopBits = parseFloat(document.getElementById('rxStopBits').value);
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'session-header';
+      headerDiv.innerHTML = `<span><strong>[LOG #${sessionCounter}]</strong> ${nowTime}</span><span>TX: ${txBaud}-${txDataBits}-${txParity[0]}-${txStopBits} | RX: ${rxBaud}-${rxDataBits}-${rxParity[0]}-${rxStopBits}</span>`;
+      sessionBox.appendChild(headerDiv);
+
+      function addLog(tag, msg, level) {
+        const card = document.createElement('div');
+        card.className = `log-card card-${level}`;
+        card.innerHTML = `<span class="tag-badge tag-${level}">${tag}</span><span>${msg}</span>`;
+        sessionBox.appendChild(card);
+      }
+
+      const txHasParity = (txParity !== 'None');
+      const txDataSlots = txHasParity ? Math.min(txDataBits, 7) : txDataBits;
+      const txPadSlots = txHasParity ? (7 - txDataSlots) : (8 - txDataSlots);
+
+      const txMask = (1 << txDataSlots) - 1;
+      const txEffectiveData = dataByte & txMask;
+
+      let txPayloadArray = [];
+      for (let i = 0; i < txDataSlots; i++) txPayloadArray.push((txEffectiveData >> i) & 1);
+      for (let i = 0; i < txPadSlots; i++) txPayloadArray.push(0);
+
+      let txParityBit = null;
+      if (txHasParity) {
+        txParityBit = computeParity(txEffectiveData, txDataSlots, txParity);
+        txPayloadArray.push(txParityBit);
+      }
+
+      if (!isCableConnected) {
+        addLog('LINE OPEN', '⚠️ 물리 케이블 분리 상태: RX 핀 전압 부유(Floating). 프레임 수신 차단.', 'fail');
+        finishExecution(sessionBox, "--", false, true, true);
+        drawFloatingWaveform();
+        return false;
+      }
+
+      const SHARED_IDLE_BITS = 6;
+      const T_tx = 1.0 / txBaud;
+      const T_rx = 1.0 / rxBaud;
+
+      const txStream = [];
+      for (let i = 0; i < SHARED_IDLE_BITS; i++) txStream.push({ duration: T_tx, bit: 1, type: 'idle' });
+      txStream.push({ duration: T_tx, bit: 0, type: 'start' });
+
+      for (let i = 0; i < 8; i++) {
+        let bitType = 'data';
+        if (i >= txDataSlots && i < txDataSlots + txPadSlots) bitType = 'pad';
+        else if (i === 7 && txHasParity) bitType = 'parity';
+
+        txStream.push({ duration: T_tx, bit: txPayloadArray[i], type: bitType });
+      }
+
+      txStream.push({ duration: txStopBits * T_tx, bit: 1, type: 'stop' });
+
+      let totalTxTime = 0;
+      const txIntervals = [];
+      for (let i = 0; i < txStream.length; i++) {
+        const item = txStream[i];
+        txIntervals.push({ startTime: totalTxTime, endTime: totalTxTime + item.duration, bit: item.bit });
+        totalTxTime += item.duration;
+      }
+
+      function getLineVoltageAtTime(t) {
+        for (let i = 0; i < txIntervals.length; i++) {
+          if (t >= txIntervals[i].startTime && t < txIntervals[i].endTime) return txIntervals[i].bit;
+        }
+        return 1;
+      }
+
+      const rxHasParity = (rxParity !== 'None');
+      const rxDataSlots = rxHasParity ? Math.min(rxDataBits, 7) : rxDataBits;
+      const rxPadSlots = rxHasParity ? (7 - rxDataSlots) : (8 - rxDataSlots);
+
+      const rxDisplayIntervals = [];
+      let cursorTime = 0;
+
+      for (let i = 0; i < SHARED_IDLE_BITS; i++) {
+        rxDisplayIntervals.push({ startTime: cursorTime, endTime: cursorTime + T_rx, bit: 1, type: 'idle', label: 'Idle' });
+        cursorTime += T_rx;
+      }
+
+      const startSlotBegin = cursorTime;
+      const startSlotEnd = cursorTime + T_rx;
+      const startSampleTime = startSlotBegin + 0.5 * T_rx;
+      const startSampledBit = getLineVoltageAtTime(startSampleTime);
+
+      rxDisplayIntervals.push({ startTime: startSlotBegin, endTime: startSlotEnd, bit: startSampledBit, type: 'start', label: 'Start(0)' });
+      cursorTime += T_rx;
+
+      const rxSamples = [];
+      rxSamples.push({ time: startSampleTime, sampledBit: startSampledBit, name: 'Start' });
+
+      const rxSampledBits = [];
+      for (let i = 0; i < rxDataSlots; i++) {
+        const slotBegin = cursorTime;
+        const slotEnd = cursorTime + T_rx;
+        const sampleTime = slotBegin + 0.5 * T_rx;
+        const b = getLineVoltageAtTime(sampleTime);
+
+        let bitLabel = `D${i}`;
+        if (i === 0) bitLabel = `D0 (LSB)`;
+        else if (i === rxDataSlots - 1 && rxPadSlots === 0 && !rxHasParity) bitLabel = `D${i} (MSB)`;
+
+        rxSampledBits.push(b);
+        rxSamples.push({ time: sampleTime, sampledBit: b, name: `D${i}` });
+        rxDisplayIntervals.push({ startTime: slotBegin, endTime: slotEnd, bit: b, type: 'data', label: bitLabel });
+        cursorTime += T_rx;
+      }
+
+      const rxPadBitsArray = [];
+      for (let i = 0; i < rxPadSlots; i++) {
+        const slotBegin = cursorTime;
+        const slotEnd = cursorTime + T_rx;
+        const sampleTime = slotBegin + 0.5 * T_rx;
+
+        rxPadBitsArray.push(0);
+        rxSamples.push({ time: sampleTime, sampledBit: 0, name: `Pad${i}` });
+        rxDisplayIntervals.push({ startTime: slotBegin, endTime: slotEnd, bit: 0, type: 'pad', label: `Pad(0)` });
+        cursorTime += T_rx;
+      }
+
+      let rxParitySampledBit = null;
+      if (rxHasParity) {
+        const slotBegin = cursorTime;
+        const slotEnd = cursorTime + T_rx;
+        const sampleTime = slotBegin + 0.5 * T_rx;
+        rxParitySampledBit = getLineVoltageAtTime(sampleTime);
+
+        rxSamples.push({ time: sampleTime, sampledBit: rxParitySampledBit, name: 'Parity' });
+        rxDisplayIntervals.push({
+          startTime: slotBegin,
+          endTime: slotEnd,
+          bit: rxParitySampledBit,
+          type: 'parity',
+          label: 'Parity'
+        });
+        cursorTime += T_rx;
+      }
+
+      const stopSlotBegin = cursorTime;
+      const stopSlotEnd = cursorTime + rxStopBits * T_rx;
+      const stopSampleTime = stopSlotBegin + 0.5 * T_rx;
+
+      let stopSampledBit = 1;
+      if (txBaud !== rxBaud) {
+        stopSampledBit = getLineVoltageAtTime(stopSampleTime);
+      } else {
+        stopSampledBit = 1;
+      }
+
+      rxSamples.push({ time: stopSampleTime, sampledBit: stopSampledBit, name: 'Stop' });
+      rxDisplayIntervals.push({
+        startTime: stopSlotBegin,
+        endTime: stopSlotEnd,
+        bit: stopSampledBit,
+        type: 'stop',
+        label: `Stop(${rxStopBits}b)`
+      });
+      cursorTime += rxStopBits * T_rx;
+
+      let rxDecodedByte = 0;
+      let rxFull8BitStream = [];
+
+      for (let i = 0; i < rxDataSlots; i++) {
+        rxDecodedByte |= (rxSampledBits[i] << i);
+        rxFull8BitStream.push(rxSampledBits[i]);
+      }
+      for (let i = 0; i < rxPadSlots; i++) rxFull8BitStream.push(0);
+      if (rxHasParity) rxFull8BitStream.push(rxParitySampledBit !== null ? rxParitySampledBit : 0);
+
+      let rxBinaryMsbFirst = "";
+      for (let i = 7; i >= 0; i--) rxBinaryMsbFirst += rxFull8BitStream[i];
+      const rxHexStr = '0x' + rxDecodedByte.toString(16).toUpperCase().padStart(2, '0');
+
+      let framingError = (stopSampledBit !== 1) || (startSampledBit !== 0);
+      let parityError = false;
+      let expectedP = 0;
+
+      if (rxHasParity) {
+        expectedP = computeParity(rxDecodedByte, rxDataSlots, rxParity);
+        if (rxParitySampledBit !== expectedP) parityError = true;
+      }
+
+      const hasHwFault = framingError || parityError;
+
+      addLog('1. LINE STATE', `선로 동기화 검출 완료 | 버스 전위 정상`, 'line');
+      addLog('2. RX REGISTER', `수신 시프트 레지스터 래칭 &rarr; <strong>${rxHexStr}</strong> [8-bit Reg: ${rxBinaryMsbFirst}]`, 'reg');
+
+      let padInfoStr = `프레임 구조: Start(0) + Data(${rxDataSlots}b: [${rxSampledBits.join('')}])`;
+      if (rxPadSlots > 0) padInfoStr += ` + ZeroPad(${rxPadSlots}b: [${rxPadBitsArray.join('')}])`;
+      if (rxHasParity) padInfoStr += ` + Parity(${rxParitySampledBit})`;
+      padInfoStr += ` + Stop(${rxStopBits}b)`;
+      addLog('2-1. FRAME ARCH', padInfoStr, 'pad');
+
+      if (!hasHwFault) {
+        addLog('3. RX EMULATOR', `수신 칩셋: 물리 에러 플래그(FE/PE) 없음 &rarr; <span style="color:#00e676; font-weight:bold;">NORMAL (ACK)</span>`, 'emu');
+      } else {
+        let errDesc = [];
+        if (framingError) errDesc.push("Framing Error (스톱 비트 검출 실패)");
+        if (parityError) errDesc.push(`Parity Error (패리티 비트 불일치: 기대값 ${expectedP} != 수신값 ${rxParitySampledBit})`);
+        addLog('3. RX HW FAULT', `<strong>[하드웨어 결함 검출]:</strong> ${errDesc.join(' / ')} &rarr; 패킷 폐기(Drop)`, 'fail');
+      }
+
+      while (term.children.length > 40) term.removeChild(term.firstChild);
+
+      finishExecution(sessionBox, rxHexStr, !hasHwFault, framingError, parityError);
+      startWaveformSweep(rxDisplayIntervals, cursorTime, rxSamples);
+
+      return !hasHwFault;
+    }
+
+    function addTerminalLog(tag, msg, level) {
+      const term = document.getElementById('terminalLog');
+      const card = document.createElement('div');
+      card.className = `log-card card-${level}`;
+      card.innerHTML = `<span class="tag-badge tag-${level}">${tag}</span><span>${msg}</span>`;
+      term.appendChild(card);
+      term.scrollTop = term.scrollHeight;
+
+      while (term.children.length > 40) term.removeChild(term.firstChild);
+    }
+
+    function finishExecution(sessionBox, rxHexStr, rxOk, framingErr, parityErr) {
+      const term = document.getElementById('terminalLog');
+      term.appendChild(sessionBox);
+      term.scrollTop = term.scrollHeight;
+
+      document.getElementById('statusDecoded').innerText = rxHexStr;
+
+      const statusFraming = document.getElementById('statusFraming');
+      statusFraming.className = framingErr ? "status-val-err" : "status-val-ok";
+      statusFraming.innerText = framingErr ? "FAIL (FE)" : "PASS";
+
+      const statusParity = document.getElementById('statusParity');
+      statusParity.className = parityErr ? "status-val-err" : "status-val-ok";
+      statusParity.innerText = parityErr ? "FAIL (PE)" : "PASS";
+
+      const statusRxHw = document.getElementById('statusRxHw');
+      statusRxHw.className = rxOk ? "status-val-ok" : "status-val-err";
+      statusRxHw.innerText = rxOk ? "NORMAL (ACK)" : "FAULT (DROP)";
+
+      const badge = document.getElementById('commBadge');
+      if (!isCableConnected || !rxOk) {
+        badge.innerText = !isCableConnected ? "NO CARRIER" : "RX: FAULT";
+        badge.style.color = "var(--accent-red)";
+        badge.style.background = "rgba(255, 61, 113, 0.15)";
+      } else {
+        badge.innerText = "RX: NORMAL";
+        badge.style.color = "var(--accent-green)";
+        badge.style.background = "rgba(0, 230, 118, 0.15)";
+      }
+    }
+
+    function drawEmptyCanvas() {
+      const c = document.getElementById('waveformCanvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = c.width / dpr;
+      const H = c.height / dpr;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#182030';
+      ctx.beginPath();
+      ctx.moveTo(80, 50); ctx.lineTo(W - 20, 50);
+      ctx.moveTo(80, 100); ctx.lineTo(W - 20, 100);
+      ctx.moveTo(80, 150); ctx.lineTo(W - 20, 150);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6e7a91';
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillText('Mark(1)', 25, 53);
+      ctx.fillText('0V Ref', 25, 103);
+      ctx.fillText('Space(0)', 25, 153);
+      ctx.restore();
+    }
+
+    function drawFloatingWaveform() {
+      const c = document.getElementById('waveformCanvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = c.width / dpr;
+      const H = c.height / dpr;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#ff3d71';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(80, 100);
+      ctx.lineTo(W - 20, 100);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#ff80ab';
+      ctx.font = '11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚠️ OPEN LINE: NO CARRIER DETECTED (HIGH-Z FLOATING)', W / 2 + 30, 90);
+      ctx.restore();
+    }
+
+    function startWaveformSweep(intervals, totalTime, samples) {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      currentDisplayIntervals = intervals;
+      currentTotalDisplayTime = totalTime;
+      currentDisplaySamples = samples;
+      sweepProgress = 0.0;
+      sweepStartTime = performance.now();
+
+      function stepSweep(now) {
+        const elapsed = now - sweepStartTime;
+        sweepProgress = Math.min(1.0, elapsed / SWEEP_DURATION_MS);
+        renderWaveformFrame(sweepProgress);
+        if (sweepProgress < 1.0) animFrameId = requestAnimationFrame(stepSweep);
+        else animFrameId = null;
+      }
+      animFrameId = requestAnimationFrame(stepSweep);
+    }
+
+    function renderWaveformFrame(progress) {
+      const c = document.getElementById('waveformCanvas');
+      if (!c || c.width === 0) return;
+      const ctx = c.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = c.width / dpr;
+      const H = c.height / dpr;
+      ctx.clearRect(0, 0, W, H);
+
+      const paddingLeft = 80;
+      const paddingRight = 20;
+      const usableW = W - paddingLeft - paddingRight;
+      const yHigh = 50;
+      const yLow = 150;
+
+      ctx.strokeStyle = '#182030';
+      ctx.beginPath();
+      ctx.moveTo(paddingLeft, yHigh); ctx.lineTo(W - paddingRight, yHigh);
+      ctx.moveTo(paddingLeft, 100); ctx.lineTo(W - paddingRight, 100);
+      ctx.moveTo(paddingLeft, yLow); ctx.lineTo(W - paddingRight, yLow);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6e7a91';
+      ctx.font = '10px Consolas, monospace';
+      ctx.fillText('Mark(1)', 25, yHigh + 3);
+      ctx.fillText('Space(0)', 25, yLow + 3);
+
+      const totalTime = currentTotalDisplayTime * 1.05;
+      function timeToX(t) { return paddingLeft + (t / totalTime) * usableW; }
+      const curX = paddingLeft + progress * usableW;
+
+      for (let i = 0; i < currentDisplayIntervals.length; i++) {
+        const item = currentDisplayIntervals[i];
+        const x1 = timeToX(item.startTime);
+        const x2 = timeToX(item.endTime);
+        if (x1 > curX) continue;
+        const rx2 = Math.min(x2, curX);
+
+        ctx.fillStyle = item.type === 'start' ? 'rgba(233,30,99,0.15)' : 
+                       (item.type === 'data' ? 'rgba(76,175,80,0.15)' : 
+                       (item.type === 'pad' ? 'rgba(2,136,209,0.2)' : 
+                       (item.type === 'parity' ? 'rgba(33,150,243,0.18)' : 'rgba(255,152,0,0.15)')));
+        ctx.fillRect(x1, 25, rx2 - x1, H - 45);
+
+        if (curX >= (x1 + x2) / 2) {
+          ctx.fillStyle = (item.label.includes('LSB') || item.label.includes('MSB') || item.type === 'parity' || item.type === 'pad') ? '#00d2ff' : '#90a4ae';
+          ctx.font = (item.label.includes('LSB') || item.label.includes('MSB')) ? 'bold 8.5px Consolas, monospace' : '8px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(item.label, (x1 + x2) / 2, 20);
+
+          ctx.font = 'bold 11px Consolas, monospace';
+          ctx.fillStyle = item.bit === 1 ? '#00e676' : '#ff3d71';
+          ctx.fillText(`${item.bit}`, (x1 + x2) / 2, 100 + (item.bit === 1 ? -16 : 20));
+        }
+      }
+
+      ctx.beginPath();
+      ctx.strokeStyle = '#00d2ff';
+      ctx.lineWidth = 2.2;
+      ctx.moveTo(timeToX(0), currentDisplayIntervals[0].bit === 1 ? yHigh : yLow);
+
+      for (let i = 0; i < currentDisplayIntervals.length; i++) {
+        const item = currentDisplayIntervals[i];
+        const ty = item.bit === 1 ? yHigh : yLow;
+        const x1 = timeToX(item.startTime);
+        const x2 = timeToX(item.endTime);
+        if (curX <= x1) break;
+        ctx.lineTo(x1, ty);
+        if (curX < x2) { ctx.lineTo(curX, ty); break; }
+        else ctx.lineTo(x2, ty);
+      }
+      ctx.stroke();
+
+      for (let j = 0; j < currentDisplaySamples.length; j++) {
+        const s = currentDisplaySamples[j];
+        const sx = timeToX(s.time);
+        const sy = s.sampledBit === 1 ? yHigh : yLow;
+        if (sx > curX) continue;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#00d2ff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function clearResults() {
+      sessionCounter = 0;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      document.getElementById('terminalLog').innerHTML = `<div class="log-card card-sys"><span class="tag-badge tag-sys">RESET</span><span>에뮬레이터 로그 및 캔버스가 초기화되었습니다.</span></div>`;
+      if (isCableConnected) drawEmptyCanvas();
+      else drawFloatingWaveform();
+    }
+
+    function resizeAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const wCanvas = document.getElementById('waveformCanvas');
+      if (wCanvas && wCanvas.clientWidth > 0) {
+        wCanvas.width = wCanvas.clientWidth * dpr;
+        wCanvas.height = wCanvas.clientHeight * dpr;
+      }
+      if (isCableConnected) drawEmptyCanvas();
+      else drawFloatingWaveform();
+    }
+
+    /* =========================================================
+       MODULE 2: GLOBE 3D VOLUMETRIC AIS MARITIME ENGINE (Fill-Extrusion)
+       ========================================================= */
+    const CARTO_DARK_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+    let aisMap = null;
+    let currentMapProj = 'globe';
+    let isSatelliteVisible = false;
+    let isTerrainEnabled = false;
+    let activeMapPopup = null;
+
+    const ITU_MID_FLAGS = {
+      "219":"🇩🇰","220":"🇩🇰", "211":"🇩🇪","218":"🇩🇪", "230":"🇫🇮",
+      "232":"🇬🇧","233":"🇬🇧","234":"🇬🇧","235":"🇬🇧",
+      "244":"🇳🇱","245":"🇳🇱","246":"🇳🇱", "257":"🇳🇴","258":"🇳🇴","259":"🇳🇴",
+      "265":"🇸🇪","266":"🇸🇪", "273":"🇷🇺",
+      "351":"🇵🇦","352":"🇵🇦","353":"🇵🇦","354":"🇵🇦","355":"🇵🇦","356":"🇵🇦","357":"🇵🇦",
+      "370":"🇵🇦","371":"🇵🇦","372":"🇵🇦","373":"🇵🇦","374":"🇵🇦","375":"🇵🇦","376":"🇵🇦","377":"🇵🇦",
+      "412":"🇨🇳","413":"🇨🇳","414":"🇨🇳", "431":"🇯🇵","432":"🇯🇵",
+      "440":"🇰🇷","441":"🇰🇷","443":"🇰🇷", "538":"🇲🇭",
+      "563":"🇸🇬","564":"🇸🇬","565":"🇸🇬","566":"🇸🇬", "636":"🇱🇷","637":"🇱🇷"
+    };
+
+    function getFlagByMmsi(mmsi) {
+      if (!mmsi || mmsi.length < 3) return "🏳️";
+      return ITU_MID_FLAGS[mmsi.slice(0, 3)] || "🏳️";
+    }
+
+    function initMapLibre() {
+      if (typeof maplibregl === 'undefined') {
+        console.error("MapLibre GL library failed to load.");
+        return;
+      }
+
+      // Initialized in 3D GLOBE perspective with horizon curvature
+      aisMap = new maplibregl.Map({
+        container: 'map',
+        style: CARTO_DARK_STYLE,
+        center: [10.5, 56.2],
+        zoom: 3.2,
+        pitch: 52,
+        bearing: 0,
+        minZoom: 1,
+        maxZoom: 19,
+        maxPitch: 85,
+        renderWorldCopies: false,
+        canvasContextAttributes: { antialias: true }
+      });
+
+      aisMap.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+
+      aisMap.on('move', () => {
+        document.getElementById('lblCamPitch').innerText = aisMap.getPitch().toFixed(0);
+        document.getElementById('lblCamZoom').innerText = aisMap.getZoom().toFixed(1);
+      });
+
+      aisMap.on('style.load', () => {
+        installAisMapLayers();
+        setMapProjection(currentMapProj, false);
+        // Restore API Key from localStorage if exists
+        const savedKey = localStorage.getItem('maptiler_api_key');
+        if (savedKey) {
+          const keyInput = document.getElementById('mapTilerKey');
+          if (keyInput) keyInput.value = savedKey;
+        }
+        if (isAisLoaded) renderAisState(true);
+      });
+    }
+
+    function saveMapTilerKey(key) {
+      if (key) {
+        localStorage.setItem('maptiler_api_key', key.trim());
+      }
+    }
+
+    function setMapProjection(name, animate = true) {
+      if (!aisMap) return;
+      currentMapProj = name;
+      aisMap.setProjection({ type: name === 'globe' ? 'globe' : 'mercator' });
+
+      document.getElementById('btnProjGlobe').classList.toggle('active', name === 'globe');
+      document.getElementById('btnProjPort').classList.toggle('active', name === 'port');
+      document.getElementById('lblCamMode').innerText = name === 'globe' ? 'GLOBE (둥근 지구)' : 'PORT 3D (항만 전술)';
+
+      if (animate) {
+        if (name === 'globe') {
+          aisMap.easeTo({
+            pitch: 52,
+            zoom: Math.min(aisMap.getZoom(), 3.5),
+            duration: 700
+          });
+        } else {
+          aisMap.easeTo({
+            pitch: 62,
+            zoom: Math.max(aisMap.getZoom(), 8.5),
+            duration: 700
+          });
+        }
+      }
+    }
+
+    // High-performance Realistic Multi-Tier 3D Vessel Geometry (Hull + Bridge + Funnel)
+    function generateShip3DParts(mmsi, name, flag, color, lon, lat, lengthM, widthM, headDeg, vType) {
+      const headRad = (headDeg || 0) * Math.PI / 180.0;
+      const cosH = Math.cos(headRad);
+      const sinH = Math.sin(headRad);
+
+      const L = Math.max(16, lengthM);
+      const W = Math.max(6, widthM);
+      const latScale = 1.0 / 111000.0;
+      const lonScale = 1.0 / (111000.0 * Math.max(0.15, Math.cos(lat * Math.PI / 180.0)));
+
+      function toGeo(xM, yM) {
+        const rx = xM * cosH - yM * sinH;
+        const ry = xM * sinH + yM * cosH;
+        return [lon + rx * lonScale, lat + ry * latScale];
+      }
+
+      const features = [];
+      const halfW = W * 0.5;
+      const halfL = L * 0.5;
+
+      // 1. Realistic Vessel Hull (Tier 1: Base Hull)
+      const hullH = Math.max(6, Math.min(16, L * 0.08));
+      const hullPoly = [
+        toGeo(0, halfL),                  // Sharp Bow
+        toGeo(halfW, halfL * 0.45),       // Starboard forward shoulder
+        toGeo(halfW * 0.95, -halfL * 0.75),// Starboard mid-aft
+        toGeo(halfW * 0.65, -halfL),      // Starboard transom stern
+        toGeo(-halfW * 0.65, -halfL),     // Port transom stern
+        toGeo(-halfW * 0.95, -halfL * 0.75),// Port mid-aft
+        toGeo(-halfW, halfL * 0.45),      // Port forward shoulder
+        toGeo(0, halfL)
+      ];
+
+      features.push({
+        type: 'Feature',
+        properties: {
+          mmsi: mmsi,
+          name: `${flag} ${name}`,
+          color: color,
+          height: hullH,
+          base_height: 0
+        },
+        geometry: { type: 'Polygon', coordinates: [hullPoly] }
+      });
+
+      // 2. Realistic Superstructure / Deckhouse (Tier 2: Bridge) based on ship type
+      let bWidth = halfW * 0.65;
+      let bLen = halfL * 0.26;
+      let bCenterY = -halfL * 0.45; // Default aft for Tanker/Bulk
+      let bHeight = hullH + Math.max(6, Math.min(18, L * 0.08));
+
+      if (vType === 'Cargo') {
+        bCenterY = -halfL * 0.35;
+        bLen = halfL * 0.30;
+      } else if (vType === 'Pilot' || vType === 'Tug' || vType === 'HSC') {
+        bCenterY = 0;
+        bLen = halfL * 0.40;
+        bWidth = halfW * 0.75;
+        bHeight = hullH + 8;
+      }
+
+      const bridgePoly = [
+        toGeo(bWidth, bCenterY + bLen),
+        toGeo(bWidth, bCenterY - bLen),
+        toGeo(-bWidth, bCenterY - bLen),
+        toGeo(-bWidth, bCenterY + bLen),
+        toGeo(bWidth, bCenterY + bLen)
+      ];
+
+      features.push({
+        type: 'Feature',
+        properties: {
+          mmsi: mmsi,
+          name: `${flag} ${name}`,
+          color: '#ffffff', // Marine White Wheelhouse
+          height: bHeight,
+          base_height: hullH
+        },
+        geometry: { type: 'Polygon', coordinates: [bridgePoly] }
+      });
+
+      return features;
+    }
+
+    function installAisMapLayers() {
+      if (!aisMap.getSource('ais-tracks')) {
+        aisMap.addSource('ais-tracks', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      }
+      if (!aisMap.getSource('ais-ships-3d')) {
+        aisMap.addSource('ais-ships-3d', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      }
+      if (!aisMap.getSource('ais-ships-point')) {
+        aisMap.addSource('ais-ships-point', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      }
+
+      if (!aisMap.getLayer('ais-track-lines')) {
+        aisMap.addLayer({
+          id: 'ais-track-lines',
+          type: 'line',
+          source: 'ais-tracks',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 2.6,
+            'line-opacity': 0.85
+          }
+        });
+      }
+
+      // True 3D Volumetric Extrusion Layer with real volumetric shadow & shading
+      if (!aisMap.getLayer('ais-ship-extrusions')) {
+        aisMap.addLayer({
+          id: 'ais-ship-extrusions',
+          type: 'fill-extrusion',
+          source: 'ais-ships-3d',
+          paint: {
+            'fill-extrusion-color': ['get', 'color'],
+            'fill-extrusion-height': ['get', 'height'],
+            'fill-extrusion-base': ['get', 'base_height'],
+            'fill-extrusion-opacity': 0.95
+          }
+        });
+      }
+
+      // Floating Flag + Name Tag
+      if (!aisMap.getLayer('ais-ship-labels')) {
+        aisMap.addLayer({
+          id: 'ais-ship-labels',
+          type: 'symbol',
+          source: 'ais-ships-point',
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-size': 11,
+            'text-offset': [0, -2.5],
+            'text-anchor': 'bottom',
+            'text-pitch-alignment': 'viewport',
+            'text-rotation-alignment': 'viewport'
+          },
+          paint: {
+            'text-color': '#ffffff',
+            'text-halo-color': '#081621',
+            'text-halo-width': 2.2
+          }
+        });
+      }
+
+      aisMap.on('click', 'ais-ship-extrusions', (e) => {
+        const mmsi = e.features?.[0]?.properties?.mmsi;
+        if (mmsi) selectAisShip(String(mmsi));
+      });
+      aisMap.on('mouseenter', 'ais-ship-extrusions', () => { aisMap.getCanvas().style.cursor = 'pointer'; });
+      aisMap.on('mouseleave', 'ais-ship-extrusions', () => { aisMap.getCanvas().style.cursor = ''; });
+    }
+
+    // Foolproof Satellite Raster Layer Toggle (Style is NEVER destroyed, zero-risk of disappearing ships/tracks)
+    function toggleSatelliteLayer() {
+      const key = (document.getElementById('mapTilerKey').value || localStorage.getItem('maptiler_api_key') || '').trim();
+      if (!key) {
+        alert("MapTiler API 키를 상단 입력창에 입력해 주세요.");
+        return;
+      }
+      saveMapTilerKey(key);
+
+      if (!aisMap.getSource('maptiler-satellite-raster')) {
+        aisMap.addSource('maptiler-satellite-raster', {
+          type: 'raster',
+          tiles: [`https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=${encodeURIComponent(key)}`],
+          tileSize: 256
+        });
+        // Place satellite raster BELOW track lines and ship extrusions
+        aisMap.addLayer({
+          id: 'maptiler-satellite-layer',
+          type: 'raster',
+          source: 'maptiler-satellite-raster',
+          paint: { 'raster-opacity': 1.0 }
+        }, 'ais-track-lines');
+        isSatelliteVisible = true;
+      } else {
+        isSatelliteVisible = !isSatelliteVisible;
+        aisMap.setLayoutProperty('maptiler-satellite-layer', 'visibility', isSatelliteVisible ? 'visible' : 'none');
+      }
+
+      const btn = document.getElementById('btnSatellite');
+      btn.classList.toggle('active', isSatelliteVisible);
+    }
+
+    function toggle3DTerrain() {
+      const key = (document.getElementById('mapTilerKey').value || localStorage.getItem('maptiler_api_key') || '').trim();
+      if (!key && !isTerrainEnabled) {
+        alert("3D 지형을 활성화하려면 MapTiler API 키가 필요합니다.");
+        return;
+      }
+      saveMapTilerKey(key);
+
+      isTerrainEnabled = !isTerrainEnabled;
+      const btn = document.getElementById('btnTerrain');
+      btn.classList.toggle('active', isTerrainEnabled);
+
+      if (isTerrainEnabled) {
+        if (!aisMap.getSource('maptiler-terrain')) {
+          aisMap.addSource('maptiler-terrain', {
+            type: 'raster-dem',
+            url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${encodeURIComponent(key)}`,
+            tileSize: 256
+          });
+        }
+        aisMap.setTerrain({ source: 'maptiler-terrain', exaggeration: 1.25 });
+      } else {
+        try { aisMap.setTerrain(null); } catch (e) {}
+      }
+    }
+
+    /* =========================================================
+       MODULE 3: AIS DATA NORMALIZATION & REALISTIC VOLUMES
+       ========================================================= */
+    const aisShips = new Map();
+    let aisPackets = [];
+    const aisVisibleSet = new Set();
+    const aisReceivedMap = new Map();
+    let aisSelectedMmsi = null;
+
+    let aisTimeBegin = 0;
+    let aisTimeEnd = 0;
+    let aisTimeNow = 0;
+    let aisNextPacketIdx = 0;
+
+    let isAisLoaded = false;
+    let aisStreamPlaying = false;
+    let aisSpeedMultiplier = 300;
+    let aisLastFrameTime = 0;
+    let aisLastMapRender = 0;
+    let aisDirtyTrail = true;
+    let aisAcceptedCount = 0;
+
+    function getVesselColor(id) {
+      let h = 0;
+      for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+      return `hsl(${h % 360}, 85%, 64%)`;
+    }
+
+    function parseAisTimestamp(str) {
+      if (!str) return NaN;
+      str = String(str).trim();
+      let m = str.match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d):(\d\d)/);
+      if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+      m = str.match(/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)/);
+      if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]);
+      return Date.parse(str);
+    }
+
+    function parseUniversalCsv(text) {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '"') {
+          if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+          else quoted = !quoted;
+        } else if (c === ',' && !quoted) {
+          row.push(field); field = "";
+        } else if ((c === '\n' || c === '\r') && !quoted) {
+          if (c === '\r' && text[i + 1] === '\n') i++;
+          row.push(field); field = "";
+          if (row.some(x => x.trim())) rows.push(row);
+          row = [];
+        } else field += c;
+      }
+      row.push(field);
+      if (row.some(x => x.trim())) rows.push(row);
+      if (!rows.length) return [];
+
+      const headers = rows.shift().map(x => x.replace(/^\uFEFF/, '').replace(/^#/, '').trim().toLowerCase());
+      return rows.map(vals => {
+        const r = {};
+        headers.forEach((k, idx) => r[k] = vals[idx] !== undefined ? vals[idx].trim() : "");
+        return r;
+      });
+    }
+
+    function handleAisCsvFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const rawRows = parseUniversalCsv(e.target.result);
+          loadAisRows(rawRows, file.name);
+        } catch (err) {
+          alert("CSV 분석 오류: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadAisRows(rawRows, fileName) {
+      aisShips.clear();
+      aisVisibleSet.clear();
+      aisReceivedMap.clear();
+      aisSelectedMmsi = null;
+      aisPackets = [];
+
+      for (const row of rawRows) {
+        const mmsi = String(row["mmsi"] || row["uid"] || "").trim();
+        const t = parseAisTimestamp(row["timestamp"] || row["tod"] || row["time"]);
+        const lat = parseFloat(row["latitude"] || row["lat"]);
+        const lon = parseFloat(row["longitude"] || row["lon"]);
+
+        if (!/^\d{9}$/.test(mmsi)) continue;
+        if (isNaN(t) || isNaN(lat) || isNaN(lon)) continue;
+        if (Math.abs(lat) > 85 || Math.abs(lon) > 180 || (lat === 0 && lon === 0)) continue;
+
+        const sog = parseFloat(row["sog"]) || 0;
+        const cog = parseFloat(row["cog"]) || 0;
+        const heading = parseFloat(row["heading"]) || cog;
+        const length = parseFloat(row["length"]) || 100;
+        const width = parseFloat(row["width"]) || 20;
+
+        if (!aisShips.has(mmsi)) {
+          aisShips.set(mmsi, {
+            mmsi: mmsi,
+            flag: getFlagByMmsi(mmsi),
+            color: getVesselColor(mmsi),
+            length: length,
+            width: width,
+            meta: {
+              name: row["vessel_name"] || row["name"] || `MMSI ${mmsi}`,
+              callsign: row["callsign"] || "-",
+              imo: row["imo"] || "-",
+              type: row["vessel_type"] || "-",
+              destination: row["destination"] || "-",
+              eta: row["eta"] || "-"
+            },
+            observations: []
+          });
+        }
+
+        const ship = aisShips.get(mmsi);
+        ship.observations.push({
+          mmsi, t, lat, lon, sog, cog, heading, length, width
+        });
+      }
+
+      for (const ship of aisShips.values()) {
+        ship.observations.sort((a, b) => a.t - b.t);
+        aisVisibleSet.add(ship.mmsi);
+
+        let lastT = NaN;
+        for (const obs of ship.observations) {
+          if (obs.t === lastT) continue;
+          aisPackets.push(obs);
+          lastT = obs.t;
+        }
+      }
+
+      aisPackets.sort((a, b) => a.t - b.t || a.mmsi.localeCompare(b.mmsi));
+
+      if (aisPackets.length === 0) {
+        alert("유효한 AIS 선박 관측 데이터가 없습니다.");
+        return;
+      }
+
+      aisTimeBegin = aisPackets[0].t;
+      aisTimeEnd = aisPackets[aisPackets.length - 1].t;
+      aisTimeNow = aisTimeBegin;
+      isAisLoaded = true;
+
+      document.getElementById('csvFileNameText').innerText = `📄 ${fileName}`;
+      document.getElementById('csvFileNameText').style.color = "var(--accent-green)";
+      document.getElementById('btnStreamPlayPause').disabled = false;
+      document.getElementById('btnStreamStop').disabled = false;
+
+      resetAisStream();
+      populateAisManifest();
+      fitToAisBounds();
+
+      addTerminalLog('AIS LOADED', `<strong>${fileName}</strong> 로드 성공: ${aisShips.size}척 선박 제원 및 3D 모델 탑재.`, 'pass');
+    }
+
+    function distanceKm(a, b) {
+      const r = Math.PI / 180;
+      const dlat = (b.lat - a.lat) * r;
+      const dlon = (b.lon - a.lon) * r;
+      const q = Math.sin(dlat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dlon / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(q), Math.sqrt(Math.max(0, 1 - q)));
+    }
+
+    function isContinuousTrack(prev, curr) {
+      const dtSec = (curr.t - prev.t) / 1000;
+      if (dtSec <= 0 || dtSec > 900) return false;
+      if (distanceKm(prev, curr) / (dtSec / 3600) > 110) return false;
+      return true;
+    }
+
+    function applyAisObservation(obs) {
+      let entry = aisReceivedMap.get(obs.mmsi);
+      if (!entry) {
+        entry = { latest: null, segments: [], currentSegment: [], points: 0 };
+        aisReceivedMap.set(obs.mmsi, entry);
+      }
+
+      if (entry.latest && !isContinuousTrack(entry.latest, obs)) {
+        entry.currentSegment = [];
+        entry.segments.push(entry.currentSegment);
+      }
+
+      if (!entry.segments.length) {
+        entry.segments.push(entry.currentSegment);
+      }
+
+      entry.currentSegment.push([obs.lon, obs.lat]);
+      entry.latest = obs;
+      entry.points++;
+      aisAcceptedCount++;
+
+      aisDirtyTrail = true;
+    }
+
+    function processDueAisPackets() {
+      while (aisNextPacketIdx < aisPackets.length && aisPackets[aisNextPacketIdx].t <= aisTimeNow) {
+        const obs = aisPackets[aisNextPacketIdx];
+        const mappedByte = Math.round(obs.lat) & 0xFF;
+        const rxOk = executeTransmissionInternal(mappedByte, obs);
+
+        if (rxOk) {
+          applyAisObservation(obs);
+        } else {
+          addTerminalLog('RX DROP', `MMSI ${obs.mmsi} 패킷 하드웨어 에러로 드롭됨`, 'fail');
+        }
+        aisNextPacketIdx++;
+      }
+    }
+
+    /* =========================================================
+       MODULE 4: MAP RENDERING, VOLUMES & POPUPS
+       ========================================================= */
+    function renderAisState(force = false) {
+      if (!isAisLoaded || !aisMap || !aisMap.isStyleLoaded()) return;
+
+      const ship3DSource = aisMap.getSource('ais-ships-3d');
+      const shipPointSource = aisMap.getSource('ais-ships-point');
+      const trackSource = aisMap.getSource('ais-tracks');
+      if (!ship3DSource || !shipPointSource || !trackSource) return;
+
+      const extrusionFeatures = [];
+      const pointFeatures = [];
+
+      for (const [mmsi, entry] of aisReceivedMap) {
+        if (!aisVisibleSet.has(mmsi)) continue;
+        const p = entry.latest;
+        if (!p) continue;
+        const ship = aisShips.get(mmsi);
+
+        // Multi-tier 3D Real Ship Silhouette Extrusion
+        const parts = generateShip3DParts(
+          mmsi, ship.meta.name, ship.flag, ship.color,
+          p.lon, p.lat, ship.length, ship.width, p.heading || p.cog || 0, ship.meta.type
+        );
+        extrusionFeatures.push(...parts);
+
+        // Point for Floating Text Tag
+        pointFeatures.push({
+          type: 'Feature',
+          properties: {
+            mmsi: mmsi,
+            name: `${ship.flag} ${ship.meta.name}`
+          },
+          geometry: { type: 'Point', coordinates: [p.lon, p.lat] }
+        });
+      }
+
+      ship3DSource.setData({ type: 'FeatureCollection', features: extrusionFeatures });
+      shipPointSource.setData({ type: 'FeatureCollection', features: pointFeatures });
+
+      const now = performance.now();
+      const showTrail = document.getElementById('chkShowTrail').checked;
+
+      if (showTrail && (force || (aisDirtyTrail && now - (aisMap._lastTrailTime || 0) > 800))) {
+        const trackFeatures = [];
+        for (const [mmsi, entry] of aisReceivedMap) {
+          if (!aisVisibleSet.has(mmsi)) continue;
+          const ship = aisShips.get(mmsi);
+
+          for (const seg of entry.segments) {
+            if (seg.length < 2) continue;
+            trackFeatures.push({
+              type: 'Feature',
+              properties: { color: ship.color, mmsi: mmsi },
+              geometry: { type: 'LineString', coordinates: seg }
+            });
+          }
+        }
+        trackSource.setData({ type: 'FeatureCollection', features: trackFeatures });
+        aisMap._lastTrailTime = now;
+        aisDirtyTrail = false;
+      } else if (!showTrail) {
+        trackSource.setData({ type: 'FeatureCollection', features: [] });
+      }
+
+      document.getElementById('lblTimeClock').innerText = new Date(aisTimeNow).toISOString().replace('T', ' ').slice(0, 19) + " UTC";
+      document.getElementById('vesselCountBadge').innerText = `${aisReceivedMap.size} / ${aisShips.size}`;
+      document.getElementById('lblRxOkCount').innerText = `RX: ${aisAcceptedCount}`;
+
+      if (aisTimeEnd > aisTimeBegin) {
+        const frac = (aisTimeNow - aisTimeBegin) / (aisTimeEnd - aisTimeBegin);
+        document.getElementById('sliderTimeSeek').value = Math.round(frac * 1000);
+        document.getElementById('streamProgressBar').style.width = `${(frac * 100).toFixed(1)}%`;
+      }
+
+      updateAisDetailPanel();
+    }
+
+    function populateAisManifest() {
+      const box = document.getElementById('vesselListBox');
+      const query = document.getElementById('manifestSearchInput').value.toLowerCase().trim();
+      box.innerHTML = '';
+
+      for (const ship of aisShips.values()) {
+        const name = ship.meta.name || "UNNAMED";
+        const searchStr = `${name} ${ship.mmsi} ${ship.meta.type} ${ship.meta.destination}`.toLowerCase();
+        if (query && !searchStr.includes(query)) continue;
+
+        const isRx = aisReceivedMap.has(ship.mmsi);
+        const item = document.createElement('div');
+        item.className = `vessel-item ${aisSelectedMmsi === ship.mmsi ? 'selected' : ''}`;
+
+        item.innerHTML = `
+          <div class="vessel-meta-left" onclick="event.stopPropagation()">
+            <input type="checkbox" id="chk-ais-${ship.mmsi}" ${aisVisibleSet.has(ship.mmsi) ? 'checked' : ''} onchange="toggleAisVesselVisibility('${ship.mmsi}', this.checked)" />
+            <span class="vessel-flag-badge">${ship.flag}</span>
+            <span class="vessel-color-dot" style="background:${ship.color};"></span>
+            <div>
+              <strong>${name}</strong>
+              <span class="vessel-route-tag">${ship.meta.type} | 길이 ${ship.length}m</span>
+            </div>
+          </div>
+          <span style="font-size:9px; color:${isRx ? 'var(--accent-green)' : 'var(--text-muted)'};">${isRx ? '수신됨' : '대기'}</span>
+        `;
+
+        item.onclick = () => selectAisShip(ship.mmsi);
+        box.appendChild(item);
+      }
+    }
+
+    function toggleAisVesselVisibility(mmsi, isChecked) {
+      if (isChecked) aisVisibleSet.add(mmsi);
+      else aisVisibleSet.delete(mmsi);
+      aisDirtyTrail = true;
+      renderAisState(true);
+    }
+
+    function toggleSelectAllAisVessels(isChecked) {
+      aisVisibleSet.clear();
+      if (isChecked) {
+        for (const m of aisShips.keys()) aisVisibleSet.add(m);
+      }
+      for (const m of aisShips.keys()) {
+        const chk = document.getElementById(`chk-ais-${m}`);
+        if (chk) chk.checked = isChecked;
+      }
+      aisDirtyTrail = true;
+      renderAisState(true);
+    }
+
+    function selectAisShip(mmsi) {
+      aisSelectedMmsi = mmsi;
+      const ship = aisShips.get(mmsi);
+      const entry = aisReceivedMap.get(mmsi);
+
+      if (entry && entry.latest && aisMap) {
+        const p = entry.latest;
+        aisMap.easeTo({
+          center: [p.lon, p.lat],
+          zoom: Math.max(aisMap.getZoom(), 8.5),
+          pitch: 58,
+          duration: 600
+        });
+
+        // Show Interactive 3D Tactical Popup on Map
+        if (activeMapPopup) activeMapPopup.remove();
+        activeMapPopup = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: [0, -18] })
+          .setLngLat([p.lon, p.lat])
+          .setHTML(`
+            <div style="font-family:Consolas,monospace; font-size:10.5px; line-height:1.6;">
+              <strong style="color:var(--accent-blue); font-size:12px;">${ship.flag} ${ship.meta.name}</strong><br>
+              <span style="color:var(--text-muted);">MMSI:</span> <b>${ship.mmsi}</b> | <span style="color:var(--text-muted);">호출부호:</span> ${ship.meta.callsign}<br>
+              <span style="color:var(--text-muted);">선종:</span> <b style="color:var(--accent-amber);">${ship.meta.type}</b> (길이 ${ship.length}m × 너비 ${ship.width}m)<br>
+              <span style="color:var(--text-muted);">속력 / 침로:</span> <b>${p.sog.toFixed(1)} kn</b> / ${p.cog.toFixed(1)}°<br>
+              <span style="color:var(--text-muted);">목적항:</span> <b style="color:var(--accent-green);">${ship.meta.destination}</b> (ETA: ${ship.meta.eta})<br>
+              <span style="color:var(--text-muted);">수신 좌표:</span> ${p.lat.toFixed(5)}°N, ${p.lon.toFixed(5)}°E
+            </div>
+          `)
+          .addTo(aisMap);
+      }
+      populateAisManifest();
+      updateAisDetailPanel();
+    }
+
+    function updateAisDetailPanel() {
+      const panel = document.getElementById('vesselDetailPanel');
+      if (!aisSelectedMmsi || !aisShips.has(aisSelectedMmsi)) {
+        panel.innerHTML = `<strong style="color:var(--accent-blue);">선박 상세 제원 (Globe 3D VTS)</strong><br><span style="color:var(--text-muted);">선택된 선박이 없습니다.</span>`;
+        return;
+      }
+
+      const ship = aisShips.get(aisSelectedMmsi);
+      const entry = aisReceivedMap.get(aisSelectedMmsi);
+      const p = entry?.latest;
+
+      panel.innerHTML = `
+        <strong style="color:#adffdf;">${ship.flag} ${ship.meta.name}</strong><br>
+        MMSI: <strong>${ship.mmsi}</strong> | IMO: ${ship.meta.imo} | CallSign: ${ship.meta.callsign}<br>
+        • 선종: ${ship.meta.type} (3D 모델 길이 ${ship.length}m × 너비 ${ship.width}m)<br>
+        • 수신 상태: <span style="color:${p ? 'var(--accent-green)' : 'var(--accent-amber)'};">${p ? 'ACTIVE (정상 수신 중)' : 'AWAITING (수신 대기)'}</span><br>
+        • GPS 위치: ${p ? `${p.lat.toFixed(5)}°N, ${p.lon.toFixed(5)}°E` : '-'}<br>
+        • 속력/침로: ${p ? `${p.sog.toFixed(1)} kn / ${p.cog.toFixed(1)}°` : '-'}<br>
+        • 목적항: ${ship.meta.destination} (ETA: ${ship.meta.eta})<br>
+        • 누적 관측점: ${entry ? entry.points : 0} pts
+      `;
+    }
+
+    function filterAisVesselList(q) {
+      populateAisManifest();
+    }
+
+    // Fitting kept at curved Regional Globe perspective
+    function fitToAisBounds() {
+      if (!isAisLoaded || !aisMap) return;
+      const bounds = new maplibregl.LngLatBounds();
+      let count = 0;
+
+      for (const ship of aisShips.values()) {
+        for (const obs of ship.observations) {
+          bounds.extend([obs.lon, obs.lat]);
+          count++;
+        }
+      }
+
+      if (count > 0) {
+        aisMap.fitBounds(bounds, {
+          padding: 80,
+          maxZoom: 6.5, // Kept at curved earth zoom level
+          pitch: 52,    // Always tilted in 3D globe curve
+          duration: 700
+        });
+      }
+    }
+
+    function toggleAisTrail(checked) {
+      aisDirtyTrail = true;
+      renderAisState(true);
+    }
+
+    function toggleAisLabel(checked) {
+      if (aisMap && aisMap.getLayer('ais-ship-labels')) {
+        aisMap.setLayoutProperty('ais-ship-labels', 'visibility', checked ? 'visible' : 'none');
+      }
+    }
+
+    /* =========================================================
+       MODULE 5: TIMELINE, 1X SLOW PLAYBACK & STREAMING REPLAY
+       ========================================================= */
+    function toggleAisPlayPause() {
+      if (!isAisLoaded) {
+        alert("AIS CSV 파일을 먼저 로드해 주세요.");
+        return;
+      }
+
+      if (!isCableConnected) {
+        addTerminalLog('STREAM ERROR', '물리 케이블이 분리되어 있어 전송할 수 없습니다. 상단 하네스를 결속하세요.', 'fail');
+        return;
+      }
+
+      if (aisTimeNow >= aisTimeEnd) resetAisStream();
+
+      aisStreamPlaying = !aisStreamPlaying;
+      aisLastFrameTime = performance.now();
+
+      const btn1 = document.getElementById('btnStreamPlayPause');
+      const btn2 = document.getElementById('btnRadarPlaySym');
+
+      btn1.innerText = aisStreamPlaying ? "⏸ 일시정지" : "▶ 재생";
+      btn1.style.background = aisStreamPlaying ? "#e65100" : "#0077b6";
+      btn2.innerText = aisStreamPlaying ? "⏸" : "▶";
+      btn2.classList.toggle('playing', aisStreamPlaying);
+    }
+
+    function stopAisStream() {
+      aisStreamPlaying = false;
+      const btn1 = document.getElementById('btnStreamPlayPause');
+      const btn2 = document.getElementById('btnRadarPlaySym');
+      btn1.innerText = "▶ 재생";
+      btn1.style.background = "#0077b6";
+      btn2.innerText = "▶";
+      btn2.classList.remove('playing');
+    }
+
+    function resetAisStream() {
+      stopAisStream();
+      if (activeMapPopup) activeMapPopup.remove();
+      aisReceivedMap.clear();
+      aisNextPacketIdx = 0;
+      aisAcceptedCount = 0;
+      aisTimeNow = aisTimeBegin;
+      aisDirtyTrail = true;
+
+      processDueAisPackets();
+      renderAisState(true);
+      populateAisManifest();
+      addTerminalLog('AIS RESET', '수신 상태 및 항적이 시작 시점으로 초기화되었습니다.', 'sys');
+    }
+
+    function handleAisSeek(val) {
+      if (!isAisLoaded) return;
+      stopAisStream();
+      if (activeMapPopup) activeMapPopup.remove();
+
+      const frac = parseFloat(val) / 1000.0;
+      const targetTime = aisTimeBegin + (aisTimeEnd - aisTimeBegin) * frac;
+
+      aisReceivedMap.clear();
+      aisNextPacketIdx = 0;
+      aisAcceptedCount = 0;
+      aisTimeNow = targetTime;
+      aisDirtyTrail = true;
+
+      processDueAisPackets();
+      renderAisState(true);
+      populateAisManifest();
+    }
+
+    function updateAisSpeed() {
+      aisSpeedMultiplier = parseInt(document.getElementById('streamSpeedSelect').value) || 300;
+    }
+
+    function aisMainLoop(now) {
+      requestAnimationFrame(aisMainLoop);
+
+      if (!isAisLoaded || !aisStreamPlaying) {
+        aisLastFrameTime = now;
+        return;
+      }
+
+      const dt = Math.min(250, now - (aisLastFrameTime || now));
+      aisLastFrameTime = now;
+
+      aisTimeNow = Math.min(aisTimeEnd, aisTimeNow + dt * aisSpeedMultiplier);
+      processDueAisPackets();
+
+      if (now - aisLastMapRender >= 200) {
+        renderAisState();
+        aisLastMapRender = now;
+      }
+
+      if (aisTimeNow >= aisTimeEnd) {
+        stopAisStream();
+        renderAisState(true);
+        populateAisManifest();
+      }
+    }
+
+    requestAnimationFrame(aisMainLoop);
+
+    /* =========================================================
+       MODULE 6: INITIALIZATION & EVENTS
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('txDataBits').value = "8";
+      document.getElementById('rxDataBits').value = "8";
+
+      document.getElementById('txDataInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeTransmission();
+        }
+      });
+
+      updateLiveFrameSpecBadge();
+      resizeAllCanvases();
+      initMapLibre();
+    });
+
+    window.addEventListener('resize', () => {
+      resizeAllCanvases();
+      if (aisMap) aisMap.resize();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {parseCSV,detectProfile} from '../data/data-hub.js';
+test('AT-01 generic CSV quoted delimiter multiline and escaped quotes',()=>{let x=parseCSV('id,note,value\r\n1,"hello, world",2\r\n2,"line1\nline2",3\r\n3,"He said ""hi""",4\r\n');assert.equal(x.records.length,3);assert.equal(x.records[0].note,'hello, world');assert.equal(x.records[1].note,'line1\nline2');assert.equal(x.records[2].note,'He said "hi"');assert.equal(x.errors.length,0);assert.equal(detectProfile(x.headers),'GENERIC');});
+test('AT-01 malformed row reported (not silently padded)',()=>{const x=parseCSV('a,b\n1,2\n3\n');assert.equal(x.errors.length,1);assert.equal(x.errors[0].row,3);});
+test('AT-03 flight profile detection',()=>{assert.equal(detectProfile(['t_s','lat_deg','lon_deg']),'FLIGHT');assert.equal(detectProfile(['MMSI','Latitude']),'AIS');});

@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {changedBits,renderBitString,toDiagnosticEvent,selectDiagnosticEvents,diagnosticCsv,equipmentSummary} from '../src/diagnostics.mjs';
+test('single label bit diff from actual sample',()=>assert.deepEqual(changedBits('E40000C2','E40000C3'),[1]));
+test('same hex word has zero bit differences for metadata faults',()=>assert.deepEqual(changedBits('E40000C2','E40000C2'),[]));
+test('render 32-bit word',()=>assert.equal(renderBitString('00000001'),'00000000000000000000000000000001'));
+test('invalid hex handled without incorrect bit difference',()=>assert.deepEqual(changedBits('BAD','00000000'),[]));
+const normal=toDiagnosticEvent({time_seconds_relative:'1.5',record_index:'2',equipment_id:'004',equipment_name:'Inertial Reference System',label_octal:'324',parameter_name:'Pitch',raw_hex:'00000000'},{status:'ACCEPT',accepted:true},2);
+const fault={...normal,ordinal:3,kind:'FAULT',origin:'SYNTHETIC_INJECTION',detected:'PARITY_ERROR',scenario:'LABEL_BIT_FLIP',received:'00000001'};
+test('normal event labeled by source and outcome',()=>assert.equal(normal.origin,'NASA_DERIVED'));
+test('filter fault only',()=>assert.deepEqual(selectDiagnosticEvents([normal,fault],{view:'FAULT'}),[fault]));
+test('filter normal only',()=>assert.deepEqual(selectDiagnosticEvents([normal,fault],{view:'NORMAL'}),[normal]));
+test('filter all with equipment and text query',()=>assert.equal(selectDiagnosticEvents([normal,fault],{view:'ALL',equipment:'004',text:'pitch'}).length,2));
+test('filter status',()=>assert.deepEqual(selectDiagnosticEvents([normal,fault],{view:'ALL',status:'PARITY_ERROR'}),[fault]));
+test('CSV contains quoted fields, changed bit number, BOM',()=>{const out=diagnosticCsv([fault]);assert.ok(out.startsWith('\uFEFF'));assert.match(out,/changed_bits/);assert.match(out,/"1"/);});
+test('equipment aggregate',()=>assert.deepEqual(equipmentSummary([normal,fault]).map(e=>e.count),[2]));

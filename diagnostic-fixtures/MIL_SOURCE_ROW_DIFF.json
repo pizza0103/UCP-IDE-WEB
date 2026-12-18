@@ -1,0 +1,367 @@
+{
+  "source_sha256": "32bbf53c2835e1243602db46250d3116895c3a7fab34108391d21042fd3532c6",
+  "target_sha256": "f6d9e4e65def07916f318eb0ad26ebb4110101a1c724be7d854fe07a4d7c2809",
+  "original_rows": 210,
+  "changed_rows": 30,
+  "changed_fields": 30,
+  "original_header_count": 52,
+  "target_header_count": 55,
+  "original_wc_distribution": {
+    "N/A": 82,
+    "01": 60,
+    "32": 15,
+    "02": 8,
+    "09": 40,
+    "20": 5
+  },
+  "target_wc_distribution": {
+    "N/A": 82,
+    "01": 60,
+    "32": 15,
+    "02": 8,
+    "09": 40,
+    "20": 5
+  },
+  "original_routes": {
+    "BC->RT": 107,
+    "RT->BC": 63,
+    "RT->RT": 40
+  },
+  "target_routes": {
+    "BC->RT": 107,
+    "RT->BC": 63,
+    "RT->RT": 40
+  },
+  "changes": [
+    {
+      "source_line": 8,
+      "msgId": "7",
+      "type": "MESSAGE_LENGTH_MISMATCH",
+      "field_change": {
+        "dw0": {
+          "before": "0x0000",
+          "after": "N/A"
+        }
+      }
+    },
+    {
+      "source_line": 15,
+      "msgId": "14",
+      "type": "STATUS_FORMAT_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1800",
+          "after": "0x1820"
+        }
+      }
+    },
+    {
+      "source_line": 21,
+      "msgId": "20",
+      "type": "RT_MESSAGE_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x0800",
+          "after": "0x0C00"
+        }
+      }
+    },
+    {
+      "source_line": 28,
+      "msgId": "27",
+      "type": "RT_BUSY",
+      "field_change": {
+        "txSts": {
+          "before": "0x1800",
+          "after": "0x1808"
+        }
+      }
+    },
+    {
+      "source_line": 35,
+      "msgId": "34",
+      "type": "PARITY_ERROR",
+      "field_change": {
+        "rxStsParity": {
+          "before": "",
+          "after": "0"
+        }
+      }
+    },
+    {
+      "source_line": 42,
+      "msgId": "41",
+      "type": "RESPONSE_TIMEOUT",
+      "field_change": {
+        "responseDeadlineUs": {
+          "before": "",
+          "after": "4.25"
+        }
+      }
+    },
+    {
+      "source_line": 48,
+      "msgId": "47",
+      "type": "MESSAGE_LENGTH_MISMATCH",
+      "field_change": {
+        "dw0": {
+          "before": "0x0000",
+          "after": "N/A"
+        }
+      }
+    },
+    {
+      "source_line": 55,
+      "msgId": "54",
+      "type": "STATUS_FORMAT_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1000",
+          "after": "0x1020"
+        }
+      }
+    },
+    {
+      "source_line": 62,
+      "msgId": "61",
+      "type": "RT_MESSAGE_ERROR",
+      "field_change": {
+        "txSts": {
+          "before": "0x2000",
+          "after": "0x2400"
+        }
+      }
+    },
+    {
+      "source_line": 68,
+      "msgId": "67",
+      "type": "RT_BUSY",
+      "field_change": {
+        "rxSts": {
+          "before": "0x2000",
+          "after": "0x2008"
+        }
+      }
+    },
+    {
+      "source_line": 75,
+      "msgId": "74",
+      "type": "PARITY_ERROR",
+      "field_change": {
+        "rxStsParity": {
+          "before": "",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "source_line": 83,
+      "msgId": "82",
+      "type": "RESPONSE_TIMEOUT",
+      "field_change": {
+        "responseDeadlineUs": {
+          "before": "",
+          "after": "4.25"
+        }
+      }
+    },
+    {
+      "source_line": 89,
+      "msgId": "88",
+      "type": "MESSAGE_LENGTH_MISMATCH",
+      "field_change": {
+        "dw0": {
+          "before": "0x0000",
+          "after": "N/A"
+        }
+      }
+    },
+    {
+      "source_line": 95,
+      "msgId": "94",
+      "type": "STATUS_FORMAT_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x0800",
+          "after": "0x0820"
+        }
+      }
+    },
+    {
+      "source_line": 102,
+      "msgId": "101",
+      "type": "RT_MESSAGE_ERROR",
+      "field_change": {
+        "txSts": {
+          "before": "0x2000",
+          "after": "0x2400"
+        }
+      }
+    },
+    {
+      "source_line": 108,
+      "msgId": "107",
+      "type": "RT_BUSY",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1800",
+          "after": "0x1808"
+        }
+      }
+    },
+    {
+      "source_line": 115,
+      "msgId": "114",
+      "type": "PARITY_ERROR",
+      "field_change": {
+        "rxStsParity": {
+          "before": "",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "source_line": 119,
+      "msgId": "118",
+      "type": "RESPONSE_TIMEOUT",
+      "field_change": {
+        "responseDeadlineUs": {
+          "before": "",
+          "after": "4.25"
+        }
+      }
+    },
+    {
+      "source_line": 131,
+      "msgId": "130",
+      "type": "MESSAGE_LENGTH_MISMATCH",
+      "field_change": {
+        "dw0": {
+          "before": "0x0000",
+          "after": "N/A"
+        }
+      }
+    },
+    {
+      "source_line": 135,
+      "msgId": "134",
+      "type": "STATUS_FORMAT_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1800",
+          "after": "0x1820"
+        }
+      }
+    },
+    {
+      "source_line": 142,
+      "msgId": "141",
+      "type": "RT_MESSAGE_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1000",
+          "after": "0x1400"
+        }
+      }
+    },
+    {
+      "source_line": 149,
+      "msgId": "148",
+      "type": "RT_BUSY",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1000",
+          "after": "0x1008"
+        }
+      }
+    },
+    {
+      "source_line": 156,
+      "msgId": "155",
+      "type": "PARITY_ERROR",
+      "field_change": {
+        "rxStsParity": {
+          "before": "",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "source_line": 161,
+      "msgId": "160",
+      "type": "RESPONSE_TIMEOUT",
+      "field_change": {
+        "responseDeadlineUs": {
+          "before": "",
+          "after": "4.25"
+        }
+      }
+    },
+    {
+      "source_line": 167,
+      "msgId": "166",
+      "type": "MESSAGE_LENGTH_MISMATCH",
+      "field_change": {
+        "dw8": {
+          "before": "0x0000",
+          "after": "N/A"
+        }
+      }
+    },
+    {
+      "source_line": 176,
+      "msgId": "175",
+      "type": "STATUS_FORMAT_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x1800",
+          "after": "0x1820"
+        }
+      }
+    },
+    {
+      "source_line": 182,
+      "msgId": "181",
+      "type": "RT_MESSAGE_ERROR",
+      "field_change": {
+        "rxSts": {
+          "before": "0x2000",
+          "after": "0x2400"
+        }
+      }
+    },
+    {
+      "source_line": 189,
+      "msgId": "188",
+      "type": "RT_BUSY",
+      "field_change": {
+        "rxSts": {
+          "before": "0x0800",
+          "after": "0x0808"
+        }
+      }
+    },
+    {
+      "source_line": 198,
+      "msgId": "197",
+      "type": "PARITY_ERROR",
+      "field_change": {
+        "rxStsParity": {
+          "before": "",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "source_line": 202,
+      "msgId": "201",
+      "type": "RESPONSE_TIMEOUT",
+      "field_change": {
+        "responseDeadlineUs": {
+          "before": "",
+          "after": "4.25"
+        }
+      }
+    }
+  ]
+}

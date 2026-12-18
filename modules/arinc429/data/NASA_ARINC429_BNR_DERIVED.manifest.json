@@ -1,0 +1,14 @@
+{
+  "type": "ARINC429_BNR_DERIVED_SIDECAR",
+  "sourceFile": "NASA_ARINC429_FULL_ICD_ENRICHED.csv",
+  "sourceSha256": "dbf1675fec78e423b779d3537da1200d4016594d7940b51c38efd0eebc9eef45",
+  "sourceRows": 1775232,
+  "sourceIndex": "record_index (1-based)",
+  "algorithm": "raw_hex -> ICD bus/label/SDI -> signed field bits -> coefficient0 + signed * coefficient1",
+  "outputSha256": "d65c9ae4d47817a5652a484896582477badcb3d0a288bfad04f5b8eeb762055e",
+  "unmapped": 0,
+  "rxNotAcceptable": 0,
+  "referenceMismatch": 0,
+  "sourceImmutable": true,
+  "notAirframeCapture": true
+}

@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {FlightSimulator} from '../core/simulator.js';
+import {DirectDBCSimulator} from '../core/direct-dbc-simulator.js';
+import {FlightUartOnly} from '../core/flight-uart-only.js';
+import {parseFlightCSV} from '../data/flight-csv-parser.js';
+import {readFileSync} from 'node:fs';
+test('Flight CAN RX cannot bypass actual bus fault and receiver state',()=>{const s=new FlightSimulator([]);s.canFault='CRC_ERROR';s.queueFrame(16,Array(8).fill(0),0);s.deliverDue(1e6);assert.equal(s.canRx,0);assert.equal(s.signals[16],undefined);assert.equal(s.frames[0].delivered,false);assert.ok(s.frames[0].errors.some(e=>e.type==='CRC_ERROR'));s.canFault=null;s.bus.nodes.get('FLIGHT_GCS').isListenOnly=true;s.queueFrame(16,Array(8).fill(0),1e6);s.deliverDue(2e6);assert.equal(s.canRx,0);});
+test('Direct DBC inherits the same authoritative bus and sessions',()=>{const d=new DirectDBCSimulator([]);d.queueFrame(16,Array(8).fill(0),0);d.deliverDue(1e6);assert.equal(d.canRx,1);assert.ok(d.frames[0].attemptId);assert.equal(d.frames[0].sessionId,'DIRECT_DBC_CAN');assert.equal(d.frames[0].frame.wire.find(x=>x.field==='ACK').bit,0);});
+test('Flight retries retain source-row evidence and release only actual successful RX',()=>{const s=new FlightSimulator([{t_s:2}]);s.canFault='CRC_ERROR';s.canRetryLimit=1;s.queueFrame(16,Array(8).fill(0),2100000,{sourceUs:2000000});assert.equal(s.frames.length,2);assert.equal(s.frames[0].delivered,false);assert.equal(s.frames[1].delivered,false);assert.equal(s.frames[1].deliveryEligible,true);assert.equal(s.frames[1].rxCompleted,false);assert.equal(s.frames[0].sourceRow,0);assert.equal(s.frames[1].sourceUs,2000000);assert.equal(s.frames[0].messageId,s.frames[1].messageId);s.deliverDue(s.frames[1].endUs-1);assert.equal(s.signals[16],undefined);s.deliverDue(s.frames[1].endUs);assert.equal(s.canRx,1);assert.ok(s.signals[16]);});
+test('UART conversion schedules new CAN after switch, preserves controls and waits for completion',()=>{const rows=parseFlightCSV(readFileSync(new URL('../../verification/fixtures/flight_3min.csv',import.meta.url),'utf8')).slice(0,4);const uart=new FlightUartOnly(rows).runAll();const s=new FlightSimulator(rows);s.canRetryLimit=1;s.gcsFilter.delete(80);s.adoptVerifiedUart(uart);assert.equal(s.canRetryLimit,1);assert.equal(s.gcsFilter.has(80),false);assert.ok(s.frames.length);assert.ok(s.frames.every(f=>f.timeUs>=uart.simUs&&!f.rxCompleted&&!f.delivered));assert.equal(s.canRx,0);assert.deepEqual(s.signals,{});s.processThrough(s.busFreeUs);assert.ok(s.canRx>0);assert.ok(s.signals[64]);});
+test('slow UART drain followed by CAN conversion and next row cannot rewind simulation time',()=>{
+ const rows=parseFlightCSV(readFileSync(new URL('../../verification/fixtures/flight_3min.csv',import.meta.url),'utf8')).slice(0,3),uart=new FlightUartOnly(rows,{baud:2400});uart.next();uart.flush();const s=new FlightSimulator(rows).adoptVerifiedUart(uart),boundary=s.simUs;assert.ok(boundary>rows[1].t_s*1e6);s.next();assert.ok(s.simUs>=boundary,'draining a slow channel must not make the next source row rewind RX time');
+});
+

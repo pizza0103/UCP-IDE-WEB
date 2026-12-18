@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UCP-IDE · RS-232 / CAN / ARINC 429 / Flight / AIS</title>
+  <link rel="icon" href="data:," /><!-- no favicon request: static hosts answer /favicon.ico with 404 -->
+
+  <!-- Bundled MapLibre GL JS from maplibre-gl@5.6.2; license + source hashes in vendor/ -->
+  <link rel="stylesheet" href="./vendor/maplibre-gl-5.6.2/maplibre-gl.css" />
+  <script src="./vendor/maplibre-gl-5.6.2/maplibre-gl.js"></script>
+
+  <link rel="stylesheet" href="./ui/app.css">
+<link rel="stylesheet" href="./flight-gateway/ui/workspace.css">
+<link rel="stylesheet" href="./mission-console/integration.css">
+<link rel="stylesheet" href="./flight-gateway/ui/diagnostic-center.css">
+</head>
+<body>
+  <!-- Browsers block ES modules on file://, so most labs would render blank: say so instead. -->
+  <div id="file-protocol-notice" role="alert" hidden style="margin:12px 20px;padding:14px 18px;border:1px solid #f0b44a;border-radius:8px;background:#0e1b27;color:#f8d898;font:15px/1.6 system-ui,sans-serif">
+    <strong>이 파일을 직접 열면 Data Hub·CAN·ARINC 429·MIL-STD-1553B·Flight GCS가 비어 보입니다.</strong><br>
+    브라우저 보안 정책상 파일(file://)로 연 페이지는 모듈 스크립트를 불러오지 못합니다. 이 폴더의 <b>START.cmd</b>를 더블클릭하면 서버가 켜지고 브라우저가 올바른 주소로 열립니다. 공개 웹 주소에서는 이 안내가 나오지 않습니다.
+  </div>
+  <script>if(location.protocol==='file:')document.getElementById('file-protocol-notice').hidden=false;</script>
+
+  <!-- Top Bus Navigation Tabs -->
+  <nav class="bus-tabs" aria-label="화면 이동">
+    <span class="app-brand"><i>U</i>UCP-IDE <small>항공 통신 프로토콜 실습</small></span>
+    <button type="button" class="bus-tab active" id="tab-datahub">◈ Data Hub</button>
+    <span class="tab-group">실습</span>
+    <button type="button" class="bus-tab" id="tab-rs232">RS-232</button>
+    <button type="button" class="bus-tab" id="tab-can">CAN</button>
+    <button type="button" class="bus-tab" id="tab-arinc429">ARINC 429</button>
+    <button type="button" class="bus-tab" id="tab-mil1553">MIL-STD-1553B</button>
+    <span class="tab-apps"><span class="tab-group">응용</span>
+    <button type="button" class="bus-tab" id="tab-flight">✈ Flight GCS</button>
+    <button type="button" class="bus-tab" id="tab-radar">📡 AIS Radar</button>
+    <button type="button" class="bus-tab" id="tab-mission">◇ Mission Console</button></span>
+  </nav>
+  <header class="screen-head" id="screen-head"><span class="screen-group" id="screen-group">데이터</span><h1 id="screen-title">Data Hub</h1><p id="screen-sub">① CSV 고르기 → ② 가상 하네스 연결 → ③ 통신 실습 열기 → ④ 재생·오류 진단 → ⑤ 응용 화면(GCS · Radar · Mission)에서 ▶</p></header>
+  </div>
+
+  <div id="view-arinc429" class="tab-content" aria-label="ARINC 429"></div>
+  <div id="view-mil1553" class="tab-content" aria-label="MIL-STD-1553B"></div>
+  <div id="view-datahub" class="tab-content active"></div>
+  <div id="view-can" class="tab-content"></div>
+  <div id="view-flight" class="tab-content"></div>
+  <div id="view-mission" class="tab-content" aria-label="Mission Console"><iframe id="app-mission-frame" src="./mission-console/index.html" loading="lazy" title="MIL-STD-1553B Mission Console"></iframe></div>
+
+  <!-- TAB 1: RS-232 View (Fully Preserved) -->
+  <div id="view-comm" class="tab-content">
+    <div class="app-container">
+      
+      <div class="cable-bay-panel">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11.5px; font-weight:800;" id="cableStatusTitle">VIRTUAL RS-232 HARNESS: DISCONNECTED (OPEN)</span>
+            <span id="cableLedBadge" style="width:7px; height:7px; border-radius:50%; background:#f06478; box-shadow:0 0 6px #f06478;"></span>
+          </div>
+          <span style="font-size:10px; color:var(--accent-amber);" id="cableActionHint">⚠️ 선로가 분리되어 있습니다. 커넥터를 클릭하여 장비 포트에 결속(Plug-in)하세요!</span>
+        </div>
+
+        <svg class="cable-stage-svg" viewBox="0 0 230 38">
+          <path d="M 0 12 C 28 12, 45 13, 80 13" stroke="#ff3d71" stroke-width="2" fill="none"/>
+          <path d="M 0 17 C 28 17, 45 18, 80 18" stroke="#00d2ff" stroke-width="2" fill="none"/>
+          <path d="M 0 22 C 28 22, 45 23, 80 23" stroke="#00e676" stroke-width="2" fill="none"/>
+          <path d="M 0 27 C 28 27, 45 28, 80 28" stroke="#ffb300" stroke-width="2" fill="none"/>
+
+          <g id="cableMovingGroup" class="connector-moving-group connector-unplugged">
+            <rect x="80" y="7" width="34" height="24" rx="3" fill="#4a5568" stroke="#2d3748" stroke-width="1.5"/>
+            <rect x="86" y="12" width="13" height="13" rx="2" fill="#2d3748"/>
+            <circle cx="106" cy="19" r="2.2" fill="#a0aec0"/>
+
+            <rect x="114" y="9" width="13" height="20" rx="1.5" fill="#edf2f7" stroke="#cbd5e0" stroke-width="1.2"/>
+            <line x1="127" y1="12" x2="132" y2="12" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="16" x2="132" y2="16" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="22" x2="132" y2="22" stroke="#d69e2e" stroke-width="2"/>
+            <line x1="127" y1="26" x2="132" y2="26" stroke="#d69e2e" stroke-width="2"/>
+          </g>
+
+          <g transform="translate(132, 6)">
+            <rect x="0" y="0" width="15" height="26" rx="2" fill="#1a202c" stroke="#4a5568" stroke-width="1.5"/>
+            <rect x="0" y="3" width="5" height="3" fill="#000"/>
+            <rect x="0" y="9" width="5" height="3" fill="#000"/>
+            <rect x="0" y="15" width="5" height="3" fill="#000"/>
+            <rect x="0" y="21" width="5" height="3" fill="#000"/>
+            <rect x="15" y="-3" width="70" height="32" rx="2" fill="#1b4332" stroke="#2d6a4f" stroke-width="1.5"/>
+            <text x="20" y="16" fill="#52b788" font-size="8.5" font-family="Consolas, monospace" font-weight="bold">DEVICE UART</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="panel uart-settings-grid">
+        <div class="panel-header"><span>1. Transmitter (TX)</span><span class="badge">HOST</span></div>
+        <div class="control-group"><label>Baud Rate</label>
+          <select id="txBaud">
+            <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Data Bits</label>
+          <select id="txDataBits">
+            <option value="5">5 Bits</option><option value="6">6 Bits</option><option value="7">7 Bits</option><option value="8" selected>8 Bits</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Parity</label>
+          <select id="txParity">
+            <option value="None" selected>None</option><option value="Even">Even</option><option value="Odd">Odd</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Stop Bits</label>
+          <select id="txStopBits">
+            <option value="1" selected>1 Bit</option><option value="2">2 Bits</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Receiver (RX) - Default 8 Bits -->
+      <div class="panel uart-settings-grid">
+        <div class="panel-header"><span>2. Receiver Emulator (RX)</span><span class="badge">DEVICE</span></div>
+        <div class="control-group"><label>Baud Rate</label>
+          <select id="rxBaud">
+            <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Data Bits</label>
+          <select id="rxDataBits">
+            <option value="5">5 Bits</option><option value="6">6 Bits</option><option value="7">7 Bits</option><option value="8" selected>8 Bits</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Parity</label>
+          <select id="rxParity">
+            <option value="None" selected>None</option><option value="Even">Even</option><option value="Odd">Odd</option>
+          </select>
+        </div>
+        <div class="control-group"><label>Stop Bits</label>
+          <select id="rxStopBits">
+            <option value="1" selected>1 Bit</option><option value="2">2 Bits</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel terminal-panel">
+        <div class="panel-header">
+          <span>3. UART Receiver / Protocol Observation</span>
+          <span id="commBadge" class="badge" style="color:var(--accent-red); background:rgba(240,100,120,0.15);">NO CARRIER</span>
+        </div>
+        <details class="app-uart-log-help"><summary>UART 로그 읽는 법</summary><p>TX = 송신 데이터 · RX REGISTER = 샘플링 후 복호화한 수신 바이트 · FRAME ARCH = 시작/데이터/패리티/정지 비트 구성 · FE = Framing Error · PE = Parity Error. 로그와 파형은 가상 통신 실습 결과이며 실제 RS-232 전압 측정이 아닙니다.</p></details>
+        <div id="app-flight-rx-dashboard" class="app-flight-rx-dashboard app-protocol" hidden aria-label="Verified UART communication evidence"></div>
+        <div id="app-ais-link-dashboard" class="app-ais-link" hidden aria-label="AIS virtual UART observation"></div>
+        <div class="terminal-screen" id="terminalLog">
+          <div class="log-card card-warn" id="initialCableAttention">
+            <span class="tag-badge tag-warn">ATTENTION</span>
+            <span>Data Hub에서 RS-232 가상 하네스를 연결하세요.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <span>UART Frame Waveform / Virtual Sampler</span>
+            <span id="frameSpecBadge" class="badge">RX Frame: 10 Bits</span>
+          </div>
+          <div id="app-rx-scope-source" aria-live="polite" style="font:11px Consolas,monospace;color:#9fb4c2;padding:3px 8px;min-height:14px;">Manual RS-232 scope · Flight Stream uses virtual verified UART RX</div>
+          <canvas id="waveformCanvas"></canvas>
+        </div>
+
+        <div class="panel" style="justify-content:space-between;">
+          <div class="control-group">
+            <div class="input-mode-tabs">
+              <button class="input-mode-btn active" id="btnModeManual">Direct Input</button>
+              <button class="input-mode-btn" id="btnModeStream">Data Hub Stream</button>
+            </div>
+
+            <div id="uiManualInput" style="display:flex; flex-direction:column; gap:4px;">
+              <input type="text" id="txDataInput" value="0x43" placeholder="예: 0b01000011 · 0x43 · 0x55 0xAA · Hello" />
+              <small style="color:var(--accent-blue); font-size:9.5px;">0b…·0x…·여러 바이트·문자열 · P=미사용(0 전송)</small>
+            </div>
+
+            <div id="uiStreamInput" style="display:none; flex-direction:column; gap:4px;">
+              <div class="file-upload-box" id="rs232OpenDataHub"><div style="font-size:10.5px;font-weight:700;color:var(--accent-blue)" id="csvFileNameText">Data Hub에서 AIS / Flight 데이터셋 등록·선택</div></div>
+              <div class="stream-progress-container"><div class="stream-progress-bar" id="streamProgressBar"></div></div>
+              <div class="stream-btn-grid">
+                <button style="background:#1a2e3f; color:var(--accent-blue);" id="btnStreamPlayPause" disabled>▶ 재생</button>
+                <button style="background:#132433; color:var(--accent-red);" id="btnStreamStop" disabled>⏹ 정지</button>
+                <button style="background:#1a2e3f; color:var(--text-muted);" id="btnStreamReset">↺ 리셋</button>
+                <select id="streamSpeedSelect">
+                  <option value="0.01">0.01x (파형 관찰)</option>
+                  <option value="0.05" selected>0.05x (기본 파형 관찰)</option>
+                  <option value="0.1">0.1x</option>
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="1">1x (실제 시간)</option>
+                  <option value="5">5x (검증 모드)</option>
+                  <option value="60">60x</option>
+                  <option value="300">300x</option>
+                  <option value="900">900x</option>
+                  <option value="1800">1800x</option>
+                </select>
+              </div>
+              <small id="streamModeHint" style="color:var(--text-muted); font-size:9.5px;">AIS / Flight 선택 데이터셋의 재생 상태를 동일한 UI로 표시합니다.</small>
+            </div>
+          </div>
+
+            <div id="app-flight-uart-panel" style="display:none;"></div>
+
+          <div class="status-summary">
+            <div class="status-row"><span>RX Decoded:</span><strong id="statusDecoded" style="color:var(--accent-blue);">--</strong></div>
+            <div class="status-row"><span>UART RX RESULT:</span><strong id="statusRxHw" class="status-val-err">LINE OPEN</strong></div>
+            <div class="status-row"><span>Framing(FE):</span><strong id="statusFraming" class="status-val-err">NOT SAMPLED</strong></div>
+            <div class="status-row"><span>Parity(PE):</span><strong id="statusParity" class="status-val-err">NOT SAMPLED</strong></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-clear" id="btnClearResults">Clear</button>
+            <button class="btn-transmit" id="btnTransmit">Transmit [Enter]</button>
+              <button style="grid-column:1/-1;background:#173d45;color:#fff;" id="app-convert-to-can" title="Flight UART RX 세션에서 CAN RX 세션으로 전환">CAN으로 변환</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 2: TRUE 3D VOLUMETRIC AIS MARITIME RADAR -->
+  <div id="view-radar" class="tab-content">
+    <div class="radar-master-layout">
+      
+      <div class="radar-viewport-card">
+        
+        <div class="ais-controls-strip">
+          <button id="btnProjGlobe">🌐 둥근 지구본 뷰</button>
+          <button id="btnProjPort" class="active">⚓ 항만 2D 지도</button><button id="btnProjShip3d">◈ 선박 3D</button>
+          <button id="btnFitAisBounds">항적 영역 맞춤</button>
+
+          <input type="text" id="mapTilerKey" placeholder="MapTiler API Key (위성/3D)" style="width:140px;" />
+          <button id="btnSatellite">🛰️ 위성지도 ON/OFF</button>
+          <button id="btnTerrain">⛰️ 3D 지형 ON/OFF</button>
+
+          <label style="display:flex; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chkShowTrail" checked /> 누적 항적
+          </label>
+          <label style="display:flex; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chkShowLabel" checked /> 국기+선박명
+          </label>
+
+          <button id="btnRadarPlaySym" class="btn-radar-play-sym" title="재생 / 일시정지">▶</button>
+
+          <div style="display:flex; align-items:center; gap:4px; flex:1; min-width:100px;">
+            <label style="color:var(--accent-green); font-weight:bold;">⏱</label>
+            <input type="range" id="sliderTimeSeek" class="time-seek-input" min="0" max="1000" step="1" value="0" />
+            <span id="lblTimeClock" style="color:#a3ecc4; font-size:9.5px; white-space:nowrap;">NO DATA</span>
+          </div>
+        </div>
+
+        <div class="map-canvas-container">
+          <div id="map"></div>
+
+          <div class="map-hud-overlay hud-banner">
+            <strong id="ais-view-title" style="color:#a3ecc4;">PORT 2D AIS VTS</strong>
+            <small id="ais-view-subtitle" style="display:block; color:#9fb4c2; margin-top:2px;">RECEIVED POSITIONS / TRACKS · OPTIONAL GLOBE VIEW</small>
+          </div>
+
+          <div class="map-hud-overlay hud-camera">
+            PROJECTION: <span id="lblCamMode">PORT 2D (항만 평면)</span> | PITCH: <span id="lblCamPitch">0</span>° | ZOOM: <span id="lblCamZoom">3.2</span><br>
+            좌클릭: 이동 | 우클릭: 3D 회전·기울기 | 휠: 줌인·줌아웃
+          </div>
+        </div>
+
+      </div>
+
+      <div class="manifest-card">
+        <div class="panel-header">
+          <span>🚢 RECEIVED VESSELS</span>
+          <span id="vesselCountBadge" class="badge">0 / 0</span>
+        </div>
+
+        <div class="manifest-top-sticky">
+          <input type="text" id="manifestSearchInput" placeholder="선박명 / MMSI / 선종 검색..." />
+          
+          <div class="master-checkbox-bar">
+            <label>
+              <input type="checkbox" id="chkSelectAllVessels" checked />
+              <span>모든 선박 표시 (Show All)</span>
+            </label>
+            <span id="lblRxOkCount" style="color:var(--accent-green); font-size:9.5px;">RX: 0</span><span id="app-ais-fault-status" style="font-size:10px;color:#f0b44a;margin-left:7px" role="status">SOURCE HOLD: 0</span>
+          </div>
+        </div>
+
+        <div class="vessel-list-box" id="vesselListBox">
+          <div style="color:var(--text-muted); font-size:10px; padding:12px; text-align:center;">
+            RS-232 실습에서 CSV를 고른 뒤 ▶을 누르면 그 CSV의 선박이 나타납니다.
+          </div>
+        </div>
+
+        <div id="vesselDetailPanel">
+          <strong style="color:var(--accent-blue);">선박 상세 제원 (Globe 3D VTS)</strong><br>
+          <span style="color:var(--text-muted);">지도 상의 3D 선박이나 목록을 클릭하면 상세 제원과 팝업이 표출됩니다.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Classic scripts: their functions are global because the buttons above call them by name. Order matters. -->
+  <script src="./modules/rs232/uart-lab.js"></script>
+  <script src="./modules/ais/radar.js"></script>
+  <script src="./ui/shell.js"></script>
+<script type="module" src="./ui/main.mjs"></script>
+
+<!-- Harness gate: protocol actions run only while that protocol's virtual harness is connected. -->
+<script type="module" src="./flight-gateway/ui/harness-gate.mjs"></script>
+</body>
+</html>

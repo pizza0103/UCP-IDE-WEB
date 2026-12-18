@@ -1,0 +1,153 @@
+<div class="shell">
+
+  <nav class="primary-tabs" aria-label="프로젝트 화면 전환">
+    <button id="tabEmulator" class="selected" type="button" aria-selected="true" aria-controls="emulatorWorkspace"><span class="tab-icon">◈</span> ARINC 429 에뮬레이터</button>
+    <button id="tabFms" type="button" aria-selected="false" aria-controls="fmsWorkspace"><span class="tab-icon">⚠</span> 오류 검출 및 원인 분석</button>
+    <div class="nav-caption">원본 워드 → 오류 주입 → 독립 검출 → 장비별 진단</div>
+  </nav>
+  <section class="transport" aria-label="데이터와 재생 제어">
+    <div class="dataset-block">
+      <button id="loadDataset" class="load-btn" type="button"><span class="load-icon">⇩</span><span>NASA CSV 자동 불러오기<small>프로젝트에 포함된 원본 보존본</small></span></button>
+      <div class="source-state"><span class="source-dot" id="sourceDot"></span><span id="sourceStatus">원본 무결성 확인 중…</span></div>
+    </div>
+    <div class="transport-play"><button id="play" class="primary" type="button" disabled>▶ 재생</button><button id="step" type="button" disabled>1워드</button><button id="restart" title="재생을 처음부터 시작 · 누적 오류 보존" type="button" disabled>↺</button></div>
+    <div class="timeline"><div class="timeline-top"><strong id="clock">00:00:00</strong><span id="duration">/ 01:50:24</span><span id="transportState">LOADING</span></div><input id="seek" type="range" min="0" max="6624" step="1" value="0" disabled aria-label="비행 기록 시간 이동"></div>
+    <label class="rate">속도<select id="speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select></label>
+  </section>
+  <section class="metrics" aria-label="데이터 검증 현황">
+    <div class="metric"><span>원본 ARINC 워드</span><strong id="sourceTotal">1,775,232</strong></div>
+    <div class="metric"><span>원본 수신·해석</span><strong id="rxCount">0</strong></div>
+    <div class="metric"><span>원본 검증 일치</span><strong class="good" id="passCount">0</strong></div>
+    <div class="metric"><span>원본 검증 거부</span><strong class="bad" id="failCount">0</strong></div>
+    <div class="metric"><span>독립 수신 검출</span><strong id="fmsCount">0</strong></div>
+    <div class="metric-status" id="lastStatus" role="status" aria-live="polite">원본과 제공 ICD 검증 준비 중</div>
+  </section>
+
+  <main class="emulator-workspace" id="emulatorWorkspace">
+    <div class="arinc-learning-nav" role="group" aria-label="ARINC 429 학습 모드">
+      <div><strong>ARINC 429 통신 실습</strong><span>CSV 없이 32비트 워드를 만들고 수신 오류를 시험합니다.</span></div>
+      <div class="arinc-learning-buttons"><button id="arincShowLab" type="button" aria-pressed="true" class="selected">① 직접 실습</button><button id="arincShowNasa" type="button" aria-pressed="false">② CSV 재생·분석</button><button id="arincShowAdvanced" type="button" aria-pressed="false">고급 도구</button><button id="arincShowDiagnostics" type="button" aria-pressed="false">진단 기록</button></div>
+    </div>
+    <section class="card nasa-panel" aria-label="NASA 429 수신 및 검증" hidden>
+      <div class="section-title"><div><span class="eyebrow">02 / OPTIONAL NASA REPLAY · RESEARCH</span><h2>ARINC 429 수신 · 해석</h2><p>선택 실습: NASA 기반 기록의 32비트 워드 수신·ICD 비교 검증. 직접 실습과 독립입니다.</p></div><span id="rxGate" class="state-tag">수신 대기</span></div>
+      <div class="pipeline"><div><b>① 원본 수신</b><span>NASA 기반 CSV</span></div><i>→</i><div><b>② 32비트 해석</b><span>Label · SDI · SSM</span></div><i>→</i><div><b>③ 비교 검증</b><span>ICD · 참조값</span></div></div>
+      <div class="word-strip"><div><small id="inspectWordLabel">원본 수신 워드 · raw_hex 그대로</small><strong id="inspectHex">————————</strong></div><div><small>송신 장비 / 버스</small><strong id="inspectSource">—</strong></div><div><small>패리티 검증</small><strong id="inspectParity">대기</strong></div></div>
+      <div class="bitrow"><span>32-bit word breakdown</span><span>Bit 32 → 1</span></div>
+      <div class="bits" id="bitGrid" aria-label="32비트 ARINC 워드 비트별 표시"></div>
+      <div class="bit-legend"><span><i class="bpar"></i>Parity</span><span><i class="bssm"></i>SSM</span><span><i class="bdata"></i>Data</span><span><i class="bsdi"></i>SDI</span><span><i class="blabel"></i>Label</span></div>
+      <div class="readout"><div><small>LABEL / SDI / SSM</small><strong id="inspectFields">—</strong></div><div><small>ICD 파라미터</small><strong id="inspectName">—</strong></div><div><small>독립 디코딩</small><strong id="inspectValue">—</strong></div><div><small>CSV 참조값</small><strong id="inspectRef">—</strong></div></div>
+      <div id="compareResult" class="compare">첫 ARINC 워드를 기다리고 있습니다.</div>
+      <details id="advanced-source-tests" class="advanced-training"><summary>고급 · 패리티와 참조값 비교 시험</summary>      <div class="test-actions"><span>검증 시나리오</span><button id="faultParity" type="button" disabled>1비트 오류 시험</button><button id="faultRef" type="button" disabled>참조값 변조 시험</button><small>시험은 원본 CSV를 변경하지 않습니다.</small></div></details>
+      <div class="trace-title"><div><b>Failure Log · 최근 오류</b><span>전체 누적 이력은 Failure Diagnostics 탭에서 확인</span></div><span id="traceLabel">0 WORDS</span></div>
+      <div class="trace-area"><table aria-label="최근 수신 프레임"><thead><tr><th>순번</th><th>시간(s)</th><th>장비</th><th>Label</th><th>오류 유형</th><th>검출</th></tr></thead><tbody id="traceRows"><tr><td colspan="6">재생하면 수신 내역이 표시됩니다.</td></tr></tbody></table></div>
+      <details id="arincNasaFieldTests" class="arinc-nasa-field-tests">
+        <summary>심화 · NASA 원본 필드 오류 주입 시험 (원본 워드 수신 후)</summary>
+        <p>NASA CSV 분석에서 원본 워드를 하나 수신한 뒤 Label·SDI·DATA·SSM·Parity 필드 오류를 시험합니다. 실습용 32비트 직접 송수신과는 별도입니다.</p>
+        <div id="fieldFaultHost"></div>
+      </details>
+    </section>
+    <section class="card lab-panel" aria-label="프로토콜 기능 체험">
+      <div class="section-title"><div><span class="eyebrow">01 / PROTOCOL FIRST · ISOLATED</span><h2>ARINC 429 수신 워드 직접 디코딩</h2><p>이진수 입력 → 필드 분리 → DATA 계산 → 수신 판정. 기존 송신 인코딩은 심화에서 유지합니다.</p></div><span class="training-tag">원본과 분리</span></div>
+      <div class="lab-intro">실습 신호는 NASA 데이터와 섞이지 않으며 원본 CSV를 변경하지 않습니다.</div>
+      <div class="arinc-beginner-primer">① 이진수 입력 → ② 수신 디코딩 → ③ Label·DATA·SSM 해석 → ④ 오류 비교<br><span>정답을 먼저 입력하지 않습니다. 숫자로부터 워드를 만드는 기존 송신 실습은 아래 심화 메뉴에 보존했습니다.</span></div>
+      <section class="arinc-word-input" aria-label="ARINC 429 수신 워드 입력">
+        <div class="arinc-input-heading"><div><strong>수신 워드 직접 해석</strong><small>비트 칸을 클릭하면 0 → 1 → P(미사용·0 전송)로 바뀝니다. 아래 입력칸에 직접 써도 됩니다. 비트 번호 표기는 32→1 순서입니다.</small></div>
+          <div class="arinc-input-switch" role="group" aria-label="이진수 입력 방식"><button id="arincInputByField" class="selected" type="button" aria-pressed="true">필드별 입력</button><button id="arincInputByRaw" type="button" aria-pressed="false">32비트 전체 입력</button></div>
+        </div>
+        <div id="arincFieldEditor" class="arinc-field-editor">
+          <label>① Label <small>8비트 · 데이터 종류</small><input id="arincFieldLabel" type="text" maxlength="8" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="Label 8비트" value="11001010"></label>
+          <label>② SDI <small>2비트 · 구분</small><input id="arincFieldSdi" type="text" maxlength="2" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="SDI 2비트" value="00"></label>
+          <label>③ DATA <small>19비트 · 값</small><input id="arincFieldData" type="text" maxlength="19" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="DATA 19비트" value="0000000111101011000"></label>
+          <label>④ SSM <small>2비트 · 상태/부호</small><input id="arincFieldSsm" type="text" maxlength="2" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="SSM 2비트" value="11"></label>
+          <label>⑤ Parity <small>1비트 · 검사</small><input id="arincFieldParity" type="text" maxlength="1" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="Parity 1비트" value="0" readonly></label>
+        </div>
+        <label id="arincParityControl" class="arinc-parity-control"><input id="arincAutoParity" type="checkbox" checked> 홀수 패리티 자동 계산 <small>체크를 끄면 패리티 비트를 직접 바꿔 오류를 시험할 수 있어요.</small></label>
+        <label id="arincRawEditor" class="arinc-raw-editor" hidden>수신 워드 32비트 (bit32→1)
+          <textarea id="arincRawInput" rows="2" spellcheck="false" aria-label="32비트 전체 입력" placeholder="0과 1, 공백만 입력" maxlength="48"></textarea>
+        </label>
+        <div class="arinc-input-preview"><small>완성된 32비트 · bit32→bit1</small><strong id="arincWordPreview">—</strong><span id="arincDraftStatus" role="status">입력 중</span></div>
+        <div class="arinc-input-actions"><button id="arincDecodeWord" type="button" class="primary">▶ 입력한 비트 디코딩</button></div>
+        <div class="arinc-calculation" id="arincDecodeCalculation" aria-live="polite">비트를 입력한 뒤 디코딩 버튼을 누르면 계산 과정이 표시됩니다. 교육용 ICD에 정의되지 않은 Label은 물리량을 추측하지 않습니다.</div>
+      </section>
+      <details class="arinc-legacy-encode"><summary>심화 · 물리량 입력 → 인코딩 → 디코딩 (기존 왕복 시험)</summary>
+        <p>245.5 kt를 먼저 입력해서 32비트 워드를 만드는 기존 송신기 관점 실습입니다. 위의 독립 수신 워드 해석과 구분하세요.</p>
+      <div class="lab-fields">
+        <label>시험 파라미터<select id="labLabel"><option value="312">지상속도 · BNR</option><option value="203">고도 · BNR</option><option value="310">위도 · BNR</option><option value="311">경도 · BNR</option><option value="120">거리 · BCD</option><option value="121">온도 · BCD</option></select></label>
+        <label>값<input id="labValue" type="number" step="any" value="245.5"></label>
+        <label>SDI<select id="labSdi"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+        <label>SSM<select id="labSsm"><option value="3">11 · Normal</option><option value="0">00 · Failure</option><option value="1">01 · No data</option><option value="2">10 · Test</option></select></label>
+      </div>
+      <div class="lab-buttons"><button id="labSend" type="button" class="primary">▶ 값 인코딩 후 송수신</button></div>
+      <details class="arinc-legacy-faults"><summary>기존 고정 비트 오류 단축 시험 (호환용)</summary><button id="labFlip" type="button">기존 1비트 오류</button><button id="labFlip2" type="button">기존 2비트 오류</button></details>
+      </details>
+      <div class="lab-output"><div><small>수신 32비트 · 2진수 (bit 32→1)</small><strong id="labHex">—</strong></div><div><small>해석 결과</small><strong id="labReading">대기 중</strong></div></div>
+      <div class="lab-result" id="labStatus" role="status" aria-live="polite">수신 워드의 비트를 해석해 보세요.</div>
+            <section class="arinc-targeted-fault" id="arincTargetedFault" aria-label="필드별 수신 오류 실습">
+        <div class="arinc-fault-head"><div><strong>필드별 오류 주입 · 무엇이 달라질까?</strong><small>아래 버튼을 누르면 입력한 워드를 기준으로 선택 필드의 비트 1개만 바꿉니다. 패리티는 자동 재계산하지 않습니다.</small></div><button type="button" id="arincFaultRestore">기준 워드 복원</button></div>
+        <div class="arinc-fault-quick" role="group" aria-label="필드별 빠른 1비트 오류 주입">
+          <button type="button" data-fault-field="LABEL">① Label 오류</button>
+          <button type="button" data-fault-field="SDI">② SDI 오류</button>
+          <button type="button" data-fault-field="DATA">③ DATA 오류</button>
+          <button type="button" data-fault-field="SSM">④ SSM 오류</button>
+          <button type="button" data-fault-field="PARITY">⑤ Parity 오류</button>
+          <button type="button" id="arincSilentFault" title="DATA 2비트 반전: 패리티 검사를 통과하는 오류">⑥ 조용한 오류 · DATA 2비트</button>
+        </div>
+        <details class="arinc-fault-advanced"><summary>특정 비트 지정 · 두 필드 동시에 손상시키기 (심화)</summary>
+          <div class="arinc-fault-controls">
+            <label>첫 번째 필드<select id="arincFaultFieldA"></select></label>
+            <label>비트 위치<select id="arincFaultBitA"></select></label>
+            <label class="arinc-fault-second-toggle"><input id="arincFaultAddSecond" type="checkbox"> 두 번째 비트도 손상</label>
+            <label id="arincFaultSecondFieldWrap" hidden>두 번째 필드<select id="arincFaultFieldB"></select></label>
+            <label id="arincFaultSecondBitWrap" hidden>비트 위치<select id="arincFaultBitB"></select></label>
+            <button type="button" id="arincFaultApply">선택한 위치에 주입</button>
+          </div>
+        </details>
+        <div id="arincFaultComparison" class="arinc-fault-comparison" role="status" aria-live="polite">정상 워드를 해석하거나 위의 필드 오류 버튼을 선택해 보세요.</div>
+        <div class="arinc-fault-wave-head"><strong>가상 Bipolar RZ 파형 — 기준 워드와 수신 워드</strong><span>100 kbps · 1비트 10 µs · 물리 계측 아님</span></div>
+        <svg id="arincFaultWave" class="arinc-fault-wave" viewBox="0 0 1020 190" role="img" aria-label="ARINC 429 기준 워드와 오류 주입 수신 워드의 이상적인 전압 파형 비교"></svg>
+        <div class="arinc-fault-wave-foot">양(+) 펄스 = 1 · 음(−) 펄스 = 0 · 비트의 나머지 절반은 NULL(0 V). 붉은 영역은 의도적으로 뒤집은 비트입니다. Label 전송은 bit 8→1, 그다음 9→32 순서입니다.</div>
+      </section>
+<section class="arinc-guide" id="arincWordGuide" aria-label="32비트 ARINC 429 워드 단계별 분석"><div class="arinc-guide-idle">송신·수신 버튼을 누르면 Label → SDI → DATA → SSM → Parity 순서로 32비트를 분석합니다.</div></section>
+      <details class="arinc-advanced-signal"><summary>파형·원시 32비트·비트별 TX/RX 비교 펼치기 (심화)</summary>
+      <div class="wave-title"><div><b>Bipolar RZ 신호 미리보기</b><span>이상화한 논리 파형 · 실제 전압 측정 아님</span></div><label>속도<select id="labRate"><option value="100000">100 kbps</option><option value="12500">12.5 kbps</option></select></label></div>
+      <div class="wave-box"><canvas id="labWave" aria-label="이상적인 ARINC 429 Bipolar RZ 신호 파형"></canvas><span id="labWaveEmpty">송신 후 파형이 표시됩니다.</span></div>
+      <div class="timing"><div><span>1비트</span><strong id="labBitUs">10 μs</strong></div><div><span>32비트</span><strong id="labWordUs">320 μs</strong></div><div><span>4비트 간격</span><strong id="labGapUs">40 μs</strong></div></div>
+      <div class="lab-foot"><span>교육용 ICD · BNR / BCD</span><span>물리 버스 미사용</span></div>
+      </details>
+    </section>
+    <section id="arincAdvancedPanel" class="card arinc-advanced-panel" aria-label="ARINC 429 심화 도구" hidden></section>
+  </main>
+
+  <main class="fms-workspace diagnostic-workspace" id="fmsWorkspace" hidden>
+    <section class="card diag-panel">
+      <div class="section-title"><div><span class="eyebrow">01 / FAILURE EVENT MONITOR</span><h2>ARINC 429 데이터 진단</h2><p>① 수신·재생 → ② 독립 검출·설명 → ③ 실험 정답 비교·저장</p></div><span class="state-tag" id="diagStatus">대기 중</span></div>
+      <div class="diag-toolbar" aria-label="진단 이력 조회 도구">
+        <div class="diag-view-switch" role="group" aria-label="진단 데이터 분류">
+          <button class="active" id="viewFaults" data-view="FAULT" type="button" aria-pressed="true" title="수신 규칙이 독립적으로 관측한 증상">수신 검출 <b id="faultViewCount">0</b></button>
+          <button id="viewMissed" data-view="MISSED" type="button" title="실험 정답이 있어야 알 수 있는 미검출·현재 검사로 관측 불가">실험 미검출</button><button id="viewLayer" data-view="LAYER" type="button" title="CH10 기록 오류와 오프라인 참조 무결성 비교 · 버스 검출 아님">기록/참조</button><button id="viewNormal" data-view="NORMAL" type="button" aria-pressed="false">정상만 <b id="normalViewCount">0</b></button>
+          <button id="viewAll" data-view="ALL" type="button" aria-pressed="false">전체 <b id="allViewCount">0</b></button>
+        </div>
+        <label class="diag-search"><span>장비 · Label · 파라미터 검색</span><input id="diagSearch" type="search" placeholder="예: IRS, 004, 324, Pitch" autocomplete="off"/></label>
+        <label class="diag-select"><span>장비</span><select id="diagEquipment"><option value="ALL">모든 장비</option></select></label>
+        <label class="diag-select"><span>검출 상태</span><select id="diagFilter"><option value="ALL">전체 상태</option><option value="PARITY_ERROR">패리티 오류</option><option value="SSM">SSM 이상</option><option value="REFERENCE_MISMATCH">참조값 불일치</option><option value="FIELD_REFERENCE_MISMATCH">필드 불일치</option><option value="CH10_FORMAT_ERROR">기록 형식 오류</option><option value="ACCEPT">정상</option></select></label>
+        <button id="exportVisible" type="button">조회 CSV 내보내기</button>
+        <button id="exportFailures" type="button">전체 오류 CSV</button>
+        <button id="clearFailures" type="button" title="재생은 유지하고 누적 오류 기록만 삭제">세션 초기화·보관</button>
+        <a href="./modules/arinc429/data/SYNTHETIC_FAULT_SCENARIOS.csv" download="synthetic_fault_scenarios.csv" title="NASA 원본과 별도 보관되는 합성 시나리오">주입 시나리오 원본</a>
+      </div>
+      <div class="diag-summary">
+        <div><small title="현재 재생 세션에서 오프라인 원본 검증기에 일치한 누적 워드 수. 정상 조회는 최근5000만 유지">원본 검증 일치 누적</small><strong id="diagNormal">0</strong></div>
+        <div><small title="현재 페이지의 수신 이상·주입 시험·기록/참조 사건 수. 동의한 경우 별도 로컬 이력 저장">이상·시험 사건 누적</small><strong id="diagTotal">0</strong></div>
+        <div><small title="이상/시험 기록에 나타난 서로 다른 장비 수. 실제 고장 장비 수 아님">관련 장비 종류</small><strong id="diagEquip">0</strong></div>
+        <div><small title="현재 명시 정책으로 검출 가능하다고 평가했으나 증상이 없었던 실험 수. 관측 불가 사례는 별도">검출 가능 사례 놓침</small><strong id="diagMiss">0</strong></div>
+      </div>
+      <div class="diag-equip-summary"><strong>장비별 오류</strong><div id="diagEquipSummary">오류 발생 후 장비별 현황을 표시합니다.</div></div>
+      <div class="diag-table"><table><thead><tr><th>시각(s)</th><th>분류</th><th>장비명 (ID)</th><th>Label</th><th>파라미터</th><th>검출 결과</th><th>원시 워드</th></tr></thead><tbody id="failureRows"><tr><td colspan="7">재생하면 정상·오류 이력이 표시됩니다.</td></tr></tbody></table></div>
+      <div class="diag-bottom">
+        <div id="diagWindowNote" class="diag-note">정상/전체 조회는 최근 5,000건의 정상 수신을 유지하고, 오류는 현재 세션 누적 전체를 보관합니다.</div>
+        <div class="diag-detail" id="diagDetail" aria-live="polite">행을 선택하면 원본·수신 워드 및 비트별 비교를 표시합니다.</div>
+      </div>
+    </section>
+  </main>
+  <footer class="disclaimer" title="기본은 현재 페이지 세션 기록. 로컬 기록 동의 시 이상/시험/설정을 별도 저장하며 재시작 후 저장 이력으로 조회합니다. 하드웨어 미검증."><span>NASA 실비행값 → Data Bus Tools 생성 ARINC 429/CH10 → 원본 워드 보존 → 독립 오류 검출 → 장비별 Failure Log</span><span>OFFLINE REPLAY · 합성 시험 별도 · 로컬 저장은 동의 후</span></footer>
+</div>

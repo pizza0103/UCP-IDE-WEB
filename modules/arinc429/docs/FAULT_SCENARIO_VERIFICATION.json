@@ -1,0 +1,9 @@
+{
+  "scenariosTotal": 3550,
+  "checked": 3550,
+  "matched": 3550,
+  "missed": 0,
+  "originalRejected": 0,
+  "mismatchExamples": [],
+  "note": "Synthetic fault scenario detection consistency, NOT aircraft fault cause identification."
+}

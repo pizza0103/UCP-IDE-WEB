@@ -1,0 +1,3 @@
+{"first":{"saved":201,"symptoms":["PARITY_ERROR"],"duplicate":true,"conflict":"ID_CONFLICT","normal":"NORMAL_NOT_STORED"},"after":{"total":1,"id":"flow:k1","csvLines":2},"errors":[]}
+UI status: 보관 0건 · 1~0 · 이 브라우저 (IndexedDB) · 경고 0
+PASS

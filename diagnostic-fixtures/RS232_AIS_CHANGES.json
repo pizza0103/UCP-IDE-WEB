@@ -1,0 +1,572 @@
+{
+ "source": "verification/fixtures/Denmark_AIS_Routes_2026_10_16_24H.csv",
+ "source_origin": "Danish Maritime Authority AIS (aisdk-2026-10-16), 30 ships, 24 h, extracted by extract_denmark_ais.py",
+ "source_sha256": "a768f77e8c9d9c32547ab008cdb3d5f0dc5f6a6315730f525b4208d697350ec0",
+ "source_rows": 43200,
+ "output_rows": 43192,
+ "output_sha256": "992d65e23507cf67485e524da294687c9249c4b40651e33be68c93d02acab6ea",
+ "conversion": "timestamp = seconds since 2026-10-16 00:00:00; seq = source data row number; sentence = $AIS,<15 source fields unchanged>*XOR",
+ "rule": "Rows not listed here rebuild exactly from the source row. SEQUENCE removes the previous sentence; RECEIVER_FRAMING changes rx_status only.",
+ "inserted": [
+  {
+   "kind": "CHECKSUM",
+   "seq": 2647,
+   "source_line": 2648,
+   "before": {
+    "sentence": "$AIS,2026-10-16 01:28:01,303210000,54.724333,13.81265,15.4,288.3,286,9316139,WAIU,PATRIOT,Cargo,199,32,BE ZEE,18/10/2026 16:00:00*1F",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 01:28:01,303210000,54.724333,13.81265,15.4,288.3,286,9316139,WAIU,PATRIOT,Cargo,199,32,BE ZEE,18/10/2026 16:00:00*1E",
+    "rx_status": "OK"
+   },
+   "csv_line": 2648
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 3619,
+   "source_line": 3620,
+   "before": {
+    "sentence": "$AIS,2026-10-16 02:00:04,231800000,55.336177,14.412417,8.2,220.3,218,9818319,OZ2177,SNOW CRYSTAL,Cargo,89,14,SEROR>>NOODD,18/10/2026 16:00:00*7C",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 02:00:04,231800000,55.336177,14.412417,8.2,220.3,218,9818319,OZ2177,SNOW CRYSTAL,Cargo,89,14,SEROR>>NOODD,18/10/2026 16:00:00;7C",
+    "rx_status": "OK"
+   },
+   "csv_line": 3620
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 4591,
+   "source_line": 4592,
+   "before": {
+    "sentence": "$AIS,2026-10-16 02:33:00,246773000,56.567065,8.110625,0.2,329.0,245,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*5B",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 02:33:00,246773000,96.567065,8.110625,0.2,329.0,245,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*57",
+    "rx_status": "OK"
+   },
+   "csv_line": 4592
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 5563,
+   "source_line": 5564,
+   "before": {
+    "sentence": "$AIS,2026-10-16 03:05:03,219000615,56.963032,9.191737,7.2,78.1,79,9042087,OVPK2,TOSTE R,Dredging,45,11,WORK-<->DUMPAREA,02/10/2026 01:00:00*44",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 5562,
+    "removed_source_line": 5563
+   },
+   "csv_line": 5563
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 6535,
+   "source_line": 6536,
+   "before": {
+    "sentence": "$AIS,2026-10-16 03:37:06,219024175,55.544155,10.558258,19.5,174.0,174,9839521,OX3117,DANPILOT FOXTROT,Pilot,15,5,,*5E",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 03:37:06,219024175,55.544155,10.558258,19.5,174.0,174,9839521,OX3117,DANPILOT FOXTROT,Pilot,15,5,,*5E",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 6535
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 7507,
+   "source_line": 7508,
+   "before": {
+    "sentence": "$AIS,2026-10-16 04:10:02,212880000,55.24773,13.645362,9.6,273.3,272,9552032,5BNU4,REYMAR,Cargo,100,14,DKVEJ,17/10/2026 06:00:00*04",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 04:10:02,212880000,55.24773,13.645362,9.6,273.3,272,9552032,5BNU4,REYMAR,Cargo,100,14,DKVEJ,17/10/2026 06:00:00*05",
+    "rx_status": "OK"
+   },
+   "csv_line": 7507
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 8479,
+   "source_line": 8480,
+   "before": {
+    "sentence": "$AIS,2026-10-16 04:42:04,248195000,57.503833,8.829755,12.8,59.9,58,9799616,9HA4555,CYCLADES,Cargo,199,32,FOR ORDERS,19/10/2026 12:00:00*7B",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 04:42:04,248195000,57.503833,8.829755,12.8,59.9,58,9799616,9HA4555,CYCLADES,Cargo,199,32,FOR ORDERS,19/10/2026 12:00:00;7B",
+    "rx_status": "OK"
+   },
+   "csv_line": 8479
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 9451,
+   "source_line": 9452,
+   "before": {
+    "sentence": "$AIS,2026-10-16 05:15:00,219573000,56.568167,8.0735,3.4,58.0,67,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*34",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 05:15:00,219573000,96.568167,8.0735,3.4,58.0,67,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*38",
+    "rx_status": "OK"
+   },
+   "csv_line": 9451
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 10423,
+   "source_line": 10424,
+   "before": {
+    "sentence": "$AIS,2026-10-16 05:47:02,219026443,55.279063,14.801083,0.0,136.7,309,9878450,OX3143,DANPILOT PAPA,Pilot,15,5,,*2E",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 10422,
+    "removed_source_line": 10423
+   },
+   "csv_line": 10422
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 11395,
+   "source_line": 11396,
+   "before": {
+    "sentence": "$AIS,2026-10-16 06:19:05,255727000,55.260243,11.084577,11.7,335.1,335,9769697,CQIR,NANJING CONFIDENCE,Cargo,180,32,GA OWE,03/11/2026 12:00:00*00",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 06:19:05,255727000,55.260243,11.084577,11.7,335.1,335,9769697,CQIR,NANJING CONFIDENCE,Cargo,180,32,GA OWE,03/11/2026 12:00:00*00",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 11394
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 12367,
+   "source_line": 12368,
+   "before": {
+    "sentence": "$AIS,2026-10-16 06:52:01,246773000,56.570047,8.100723,1.5,277.7,258,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*5E",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 06:52:01,246773000,56.570047,8.100723,1.5,277.7,258,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*5F",
+    "rx_status": "OK"
+   },
+   "csv_line": 12366
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 13338,
+   "source_line": 13339,
+   "before": {
+    "sentence": "$AIS,2026-10-16 07:24:04,231800000,55.254798,13.217468,8.2,273.9,274,9818319,OZ2177,SNOW CRYSTAL,Cargo,89,14,SEROR>>NOODD,18/10/2026 16:00:00*77",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 07:24:04,231800000,55.254798,13.217468,8.2,273.9,274,9818319,OZ2177,SNOW CRYSTAL,Cargo,89,14,SEROR>>NOODD,18/10/2026 16:00:00;77",
+    "rx_status": "OK"
+   },
+   "csv_line": 13337
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 14311,
+   "source_line": 14312,
+   "before": {
+    "sentence": "$AIS,2026-10-16 07:57:00,219573000,56.545167,8.023833,9.3,237.0,231,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*30",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 07:57:00,219573000,96.545167,8.023833,9.3,237.0,231,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*3C",
+    "rx_status": "OK"
+   },
+   "csv_line": 14310
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 15283,
+   "source_line": 15284,
+   "before": {
+    "sentence": "$AIS,2026-10-16 08:29:02,212880000,55.429323,12.696925,9.5,5.5,6,9552032,5BNU4,REYMAR,Cargo,100,14,DKVEJ,17/10/2026 06:00:00*3B",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 15282,
+    "removed_source_line": 15283
+   },
+   "csv_line": 15281
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 16255,
+   "source_line": 16256,
+   "before": {
+    "sentence": "$AIS,2026-10-16 09:01:05,219023588,57.870813,9.677912,3.3,50.3,37,,OWFW,HM96 JANNI,Fishing,17,6,GOING HOME TO JANNI,*5F",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 09:01:05,219023588,57.870813,9.677912,3.3,50.3,37,,OWFW,HM96 JANNI,Fishing,17,6,GOING HOME TO JANNI,*5F",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 16253
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 17227,
+   "source_line": 17228,
+   "before": {
+    "sentence": "$AIS,2026-10-16 09:34:01,219573000,56.534,7.993333,3.8,57.0,55,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*0F",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 09:34:01,219573000,56.534,7.993333,3.8,57.0,55,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*0E",
+    "rx_status": "OK"
+   },
+   "csv_line": 17225
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 18198,
+   "source_line": 18199,
+   "before": {
+    "sentence": "$AIS,2026-10-16 10:06:05,219029751,56.155878,10.21883,5.2,196.3,197,9913705,OZIE,HERMES,Tug,30,12,TOWING AARHUS,01/01/2027 01:01:00*1A",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 10:06:05,219029751,56.155878,10.21883,5.2,196.3,197,9913705,OZIE,HERMES,Tug,30,12,TOWING AARHUS,01/01/2027 01:01:00;1A",
+    "rx_status": "OK"
+   },
+   "csv_line": 18196
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 19171,
+   "source_line": 19172,
+   "before": {
+    "sentence": "$AIS,2026-10-16 10:39:00,303210000,55.103358,11.044813,14.3,4.9,4,9316139,WAIU,PATRIOT,Cargo,199,32,BE ZEE,18/10/2026 16:00:00*23",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 10:39:00,303210000,95.103358,11.044813,14.3,4.9,4,9316139,WAIU,PATRIOT,Cargo,199,32,BE ZEE,18/10/2026 16:00:00*2F",
+    "rx_status": "OK"
+   },
+   "csv_line": 19169
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 20143,
+   "source_line": 20144,
+   "before": {
+    "sentence": "$AIS,2026-10-16 11:11:03,231800000,55.518727,12.724058,8.6,3.8,2,9818319,OZ2177,SNOW CRYSTAL,Cargo,89,14,SEROR>>NOODD,18/10/2026 16:00:00*7A",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 20142,
+    "removed_source_line": 20143
+   },
+   "csv_line": 20140
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 21115,
+   "source_line": 21116,
+   "before": {
+    "sentence": "$AIS,2026-10-16 11:43:06,219033013,56.409183,10.924843,0.0,288.9,168,,XP14188,DANPILOT PLUTO,Pilot,15,4,SVENBORG,20/09/2027 12:00:00*53",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 11:43:06,219033013,56.409183,10.924843,0.0,288.9,168,,XP14188,DANPILOT PLUTO,Pilot,15,4,SVENBORG,20/09/2027 12:00:00*53",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 21112
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 22087,
+   "source_line": 22088,
+   "before": {
+    "sentence": "$AIS,2026-10-16 12:16:01,538008717,54.563317,11.284783,12.0,294.0,293,9347310,V7A2686,MOGIANA,Tanker,182,32,OPL GIBRALTAR,23/10/2026 22:00:00*28",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 12:16:01,538008717,54.563317,11.284783,12.0,294.0,293,9347310,V7A2686,MOGIANA,Tanker,182,32,OPL GIBRALTAR,23/10/2026 22:00:00*29",
+    "rx_status": "OK"
+   },
+   "csv_line": 22084
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 23059,
+   "source_line": 23060,
+   "before": {
+    "sentence": "$AIS,2026-10-16 12:48:05,219031797,57.720132,10.59488,0.0,26.6,238,,OZCK2,SKAWLINK,HSC,16,6,SKAGEN ROAD,08/08/2027 13:00:00*19",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 12:48:05,219031797,57.720132,10.59488,0.0,26.6,238,,OZCK2,SKAWLINK,HSC,16,6,SKAGEN ROAD,08/08/2027 13:00:00;19",
+    "rx_status": "OK"
+   },
+   "csv_line": 23056
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 24031,
+   "source_line": 24032,
+   "before": {
+    "sentence": "$AIS,2026-10-16 13:21:00,248195000,57.29521,11.534582,11.0,162.7,162,9799616,9HA4555,CYCLADES,Cargo,199,32,FOR ORDERS,19/10/2026 12:00:00*7A",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 13:21:00,248195000,97.29521,11.534582,11.0,162.7,162,9799616,9HA4555,CYCLADES,Cargo,199,32,FOR ORDERS,19/10/2026 12:00:00*76",
+    "rx_status": "OK"
+   },
+   "csv_line": 24028
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 25003,
+   "source_line": 25004,
+   "before": {
+    "sentence": "$AIS,2026-10-16 13:53:03,303210000,55.806485,10.824337,14.3,8.1,7,9316139,WAIU,PATRIOT,Cargo,199,32,BE ZEE,18/10/2026 16:00:00*21",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 25002,
+    "removed_source_line": 25003
+   },
+   "csv_line": 24999
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 25975,
+   "source_line": 25976,
+   "before": {
+    "sentence": "$AIS,2026-10-16 14:25:08,461000246,56.072103,11.104253,11.5,203.1,204,9339325,A4DT4,LEVEL,Tanker,249,44,EGSUZ>RUULU,20/10/2026 09:00:00*44",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 14:25:08,461000246,56.072103,11.104253,11.5,203.1,204,9339325,A4DT4,LEVEL,Tanker,249,44,EGSUZ>RUULU,20/10/2026 09:00:00*44",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 25971
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 26947,
+   "source_line": 26948,
+   "before": {
+    "sentence": "$AIS,2026-10-16 14:58:00,636022074,56.29487,12.203617,13.3,139.5,140,9365386,5LHB5,OSCAR,Tanker,183,32,PALDISKI,19/10/2026 01:00:00*59",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 14:58:00,636022074,56.29487,12.203617,13.3,139.5,140,9365386,5LHB5,OSCAR,Tanker,183,32,PALDISKI,19/10/2026 01:00:00*58",
+    "rx_status": "OK"
+   },
+   "csv_line": 26943
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 27919,
+   "source_line": 27920,
+   "before": {
+    "sentence": "$AIS,2026-10-16 15:30:05,219023588,57.686298,9.413633,3.0,214.2,219,,OWFW,HM96 JANNI,Fishing,17,6,GOING HOME TO JANNI,*5C",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 15:30:05,219023588,57.686298,9.413633,3.0,214.2,219,,OWFW,HM96 JANNI,Fishing,17,6,GOING HOME TO JANNI,;5C",
+    "rx_status": "OK"
+   },
+   "csv_line": 27915
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 28891,
+   "source_line": 28892,
+   "before": {
+    "sentence": "$AIS,2026-10-16 16:03:00,477308100,54.547487,11.292657,17.7,122.4,123,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00*06",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 16:03:00,477308100,94.547487,11.292657,17.7,122.4,123,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00*0A",
+    "rx_status": "OK"
+   },
+   "csv_line": 28887
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 29863,
+   "source_line": 29864,
+   "before": {
+    "sentence": "$AIS,2026-10-16 16:35:04,212809000,55.504913,10.872053,8.2,146.3,147,9904869,5BTU6,AASFOSS,Cargo,120,16,DKROD,17/10/2026 02:00:00*6A",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 29862,
+    "removed_source_line": 29863
+   },
+   "csv_line": 29858
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 30835,
+   "source_line": 30836,
+   "before": {
+    "sentence": "$AIS,2026-10-16 17:07:06,219031797,57.668113,10.679815,16.8,140.8,143,,OZCK2,SKAWLINK,HSC,16,6,SKAGEN ROAD,08/08/2027 13:00:00*29",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 17:07:06,219031797,57.668113,10.679815,16.8,140.8,143,,OZCK2,SKAWLINK,HSC,16,6,SKAGEN ROAD,08/08/2027 13:00:00*29",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 30830
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 31807,
+   "source_line": 31808,
+   "before": {
+    "sentence": "$AIS,2026-10-16 17:40:01,212880000,56.165522,11.84405,3.5,260.7,269,9552032,5BNU4,REYMAR,Cargo,100,14,DKVEJ,17/10/2026 06:00:00*0B",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 17:40:01,212880000,56.165522,11.84405,3.5,260.7,269,9552032,5BNU4,REYMAR,Cargo,100,14,DKVEJ,17/10/2026 06:00:00*0A",
+    "rx_status": "OK"
+   },
+   "csv_line": 31802
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 32779,
+   "source_line": 32780,
+   "before": {
+    "sentence": "$AIS,2026-10-16 18:12:05,477308100,54.489703,12.227423,13.3,17.9,17,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00*01",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 18:12:05,477308100,54.489703,12.227423,13.3,17.9,17,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00;01",
+    "rx_status": "OK"
+   },
+   "csv_line": 32774
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 33751,
+   "source_line": 33752,
+   "before": {
+    "sentence": "$AIS,2026-10-16 18:45:00,219573000,56.566333,8.1105,0.2,331.0,297,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*30",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 18:45:00,219573000,96.566333,8.1105,0.2,331.0,297,8325262,OZDW 2,THOR R,Dredging,84,14,DKTYB-THYBOROEN-1018,21/10/2026 00:50:00*3C",
+    "rx_status": "OK"
+   },
+   "csv_line": 33746
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 34723,
+   "source_line": 34724,
+   "before": {
+    "sentence": "$AIS,2026-10-16 19:17:02,219027309,56.537337,7.98106,0.6,340.9,337,9896048,OYVG2,EMBLA R,Dredging,85,18,DREDGING OPERATION,14/10/2026 18:00:00*1D",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 34722,
+    "removed_source_line": 34723
+   },
+   "csv_line": 34717
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 35695,
+   "source_line": 35696,
+   "before": {
+    "sentence": "$AIS,2026-10-16 19:49:07,219000647,55.042365,9.423262,0.0,190.8,271,,XPC5035,DANPILOT ALDEBARAN,Other,15,5,PILOTGROUND,29/06/2027 00:00:00*49",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 19:49:07,219000647,55.042365,9.423262,0.0,190.8,271,,XPC5035,DANPILOT ALDEBARAN,Other,15,5,PILOTGROUND,29/06/2027 00:00:00*49",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 35689
+  },
+  {
+   "kind": "CHECKSUM",
+   "seq": 36667,
+   "source_line": 36668,
+   "before": {
+    "sentence": "$AIS,2026-10-16 20:22:01,246773000,56.59085,8.061467,9.0,211.1,211,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*6E",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 20:22:01,246773000,56.59085,8.061467,9.0,211.1,211,8325250,PCJJ,IDUN R,Dredging,79,14,DREDGING OPERATION,14/10/2026 08:45:00*6F",
+    "rx_status": "OK"
+   },
+   "csv_line": 36661
+  },
+  {
+   "kind": "SENTENCE_FORMAT",
+   "seq": 37639,
+   "source_line": 37640,
+   "before": {
+    "sentence": "$AIS,2026-10-16 20:54:05,235116828,54.638682,11.373428,0.0,55.1,353,,2JLB8,SC AMBER,Port tender,17,5,FEHMARN TUNNEL VSL,*77",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 20:54:05,235116828,54.638682,11.373428,0.0,55.1,353,,2JLB8,SC AMBER,Port tender,17,5,FEHMARN TUNNEL VSL,;77",
+    "rx_status": "OK"
+   },
+   "csv_line": 37633
+  },
+  {
+   "kind": "OUT_OF_RANGE",
+   "seq": 38611,
+   "source_line": 38612,
+   "before": {
+    "sentence": "$AIS,2026-10-16 21:27:00,461000246,54.836422,10.863678,13.3,186.4,185,9339325,A4DT4,LEVEL,Tanker,249,44,EGSUZ>RUULU,20/10/2026 09:00:00*45",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 21:27:00,461000246,94.836422,10.863678,13.3,186.4,185,9339325,A4DT4,LEVEL,Tanker,249,44,EGSUZ>RUULU,20/10/2026 09:00:00*49",
+    "rx_status": "OK"
+   },
+   "csv_line": 38605
+  },
+  {
+   "kind": "SEQUENCE",
+   "seq": 39583,
+   "source_line": 39584,
+   "before": {
+    "sentence": "$AIS,2026-10-16 21:59:03,636025801,54.595923,11.119712,9.9,118.2,116,9381861,5LZF4,MUZAFFER ESENER,Cargo,169,25,RULED,20/10/2026 05:00:00*0F",
+    "rx_status": "OK"
+   },
+   "after": {
+    "removed_seq": 39582,
+    "removed_source_line": 39583
+   },
+   "csv_line": 39576
+  },
+  {
+   "kind": "RECEIVER_FRAMING",
+   "seq": 40555,
+   "source_line": 40556,
+   "before": {
+    "sentence": "$AIS,2026-10-16 22:31:08,477308100,54.645253,14.10088,18.2,108.1,107,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00*3E",
+    "rx_status": "OK"
+   },
+   "after": {
+    "sentence": "$AIS,2026-10-16 22:31:08,477308100,54.645253,14.10088,18.2,108.1,107,9789623,VRSO5,COSCO AQUARIUS,Cargo,400,59,PLGDN,17/10/2026 10:00:00*3E",
+    "rx_status": "FRAMING_ERROR"
+   },
+   "csv_line": 40548
+  }
+ ]
+}

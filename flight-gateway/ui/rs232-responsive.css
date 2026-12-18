@@ -1,0 +1,27 @@
+/* RS-232 gateway action belongs to the active stream panel. */
+#uiStreamInput > #app-convert-to-can.app-convert-to-can-responsive {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:34px;
+  padding:7px 10px;
+  margin:3px 0 0;
+  line-height:1.4;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  grid-column:auto;
+  background:#173d45;
+  color:#fff;
+  text-align:center;
+}
+/* Legacy manual controls remain a separate 2-column row. */
+#view-rs232 .btn-row, #view-rs232 .stream-btn-grid {
+  min-width:0;
+}
+@media (max-width: 900px) {
+  #uiStreamInput > #app-convert-to-can.app-convert-to-can-responsive {
+    min-height:38px;
+    font-size:11px;
+  }
+}

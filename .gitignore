@@ -1,0 +1,16 @@
+# >100MB: GitHub rejects these; kept on disk, see docs/PAGES_PLAN.md
+modules/arinc429/data/NASA_ARINC429_FULL_ICD_ENRICHED.csv
+modules/arinc429/data/NASA_ARINC429_BNR_DERIVED.csv
+# private evidence, never published
+docs/portfolio-evidence/private/
+node_modules/
+baseline/*.png
+baseline/**/*.png
+baseline/flow-full*/
+# browser-flow screenshots written next to the scripts when no output folder is given
+tests/browser/flow-full/
+tests/browser/flow-external/
+# old local browser outputs
+baseline/
+# npm test writes its run log here
+integration/evidence/all-tests.log

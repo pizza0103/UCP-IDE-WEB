@@ -1,0 +1,16 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs 8765 --open",
+    "test": "node integration/run-tests.mjs",
+    "test:arinc": "node --test modules/arinc429/tests/*.test.mjs",
+    "test:mil": "node --test modules/mil1553/tests/*.test.mjs",
+    "test:mission": "node --test mission-console/tests/*.mjs",
+    "test:browser": "node tests/browser/flow-full.mjs http://127.0.0.1:8765/",
+    "test:browser-csv": "node tests/browser/flow-external.mjs http://127.0.0.1:8765/",
+    "format": "npx --yes prettier@3.10.3 --write \"flight-gateway/**/*.{js,mjs}\" \"modules/{arinc429,mil1553,common}/**/*.mjs\" \"modules/rs232/*.{js,mjs}\" \"modules/ais/*.js\" \"charts/*.js\" \"mission-console/*.mjs\" \"ui/main.mjs\" \"ui/glossary.js\" \"!**/tests/**\" \"!**/scripts/**\""
+  },
+  "name": "ucp-ide-unified",
+  "version": "1.0.0",
+  "private": true
+}

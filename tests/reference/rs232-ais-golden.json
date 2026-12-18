@@ -1,0 +1,137 @@
+{
+ "uart-byte-matrix": {
+  "operations": 4381,
+  "sha256": "b6291a5fd913493c638c743d0579737abf0c0ba4e56dda8fdbb3c5d46d35113f",
+  "errors": 0,
+  "tail": [
+   "#statusRxHw.innerText=\"RX ACCEPTED\"",
+   "document.getElementById(\"commBadge\")",
+   "#commBadge.innerText=\"RX: ACCEPTED\"",
+   "#commBadge.style.color=\"var(--accent-green)\"",
+   "#commBadge.style.background=\"rgba(0, 230, 118, 0.15)\"",
+   "cancelAnimationFrame(60)",
+   "raf(16)",
+   "= true"
+  ]
+ },
+ "uart-waveform-sweep": {
+  "operations": 12233,
+  "sha256": "24f81632392404c61c6d59a705fbc37cc37d59000c1583fce2545fce084c97ac",
+  "errors": 0,
+  "tail": [
+   "#waveformCanvas.getContext(2d).stroke()",
+   "#waveformCanvas.getContext(2d).fillStyle=\"#6e7a91\"",
+   "#waveformCanvas.getContext(2d).font=\"10px Consolas, monospace\"",
+   "#waveformCanvas.getContext(2d).fillText(\"Mark(1)\",25,53)",
+   "#waveformCanvas.getContext(2d).fillText(\"0V Ref\",25,103)",
+   "#waveformCanvas.getContext(2d).fillText(\"Space(0)\",25,153)",
+   "#waveformCanvas.getContext(2d).restore()",
+   "= undefined"
+  ]
+ },
+ "uart-typed-input-and-silent-errors": {
+  "operations": 7609,
+  "sha256": "844ff6339426bed966b422690625fa9dfbed7be5aa75a0b1f095b7339a8d427e",
+  "errors": 0,
+  "tail": [
+   "#statusRxHw.innerText=\"RX ACCEPTED\"",
+   "document.getElementById(\"commBadge\")",
+   "#commBadge.innerText=\"RX: ACCEPTED\"",
+   "#commBadge.style.color=\"var(--accent-green)\"",
+   "#commBadge.style.background=\"rgba(0, 230, 118, 0.15)\"",
+   "cancelAnimationFrame(138)",
+   "raf(16)",
+   "= undefined"
+  ]
+ },
+ "uart-controls-and-helpers": {
+  "operations": 555,
+  "sha256": "adb3b78ccb30b6bee92fe7acb9f8e405303aaf39011730235580c8953a0ec87d",
+  "errors": 0,
+  "tail": [
+   "#waveformCanvas.getContext(2d).stroke()",
+   "#waveformCanvas.getContext(2d).fillStyle=\"#6e7a91\"",
+   "#waveformCanvas.getContext(2d).font=\"10px Consolas, monospace\"",
+   "#waveformCanvas.getContext(2d).fillText(\"Mark(1)\",25,53)",
+   "#waveformCanvas.getContext(2d).fillText(\"0V Ref\",25,103)",
+   "#waveformCanvas.getContext(2d).fillText(\"Space(0)\",25,153)",
+   "#waveformCanvas.getContext(2d).restore()",
+   "= undefined"
+  ]
+ },
+ "ais-csv-parse": {
+  "operations": 34,
+  "sha256": "88f2c25a0ea3dc68b17d5a9d7cf450a31aeb630beec5392777b783cb9f579c06",
+  "errors": 0,
+  "tail": [
+   "> flag 636091234",
+   "= [\"🇱🇷\",\"hsl(100, 85%, 64%)\"]",
+   "> flag 123",
+   "= [\"🏳️\",\"hsl(90, 85%, 64%)\"]",
+   "> distance",
+   "= 14.370365720477908",
+   "> continuous",
+   "= [true,false]"
+  ]
+ },
+ "ais-replay-demo-and-controls": {
+  "operations": 10120,
+  "sha256": "a766e2a7b12cf4964ec44a72dfbeb05199ee2e539c175fe103ef3a64e85f21a8",
+  "errors": 0,
+  "tail": [
+   "document.createElement(\"div\")",
+   "<div>82.className=\"log-card card-sys\"",
+   "<div>82.innerHTML=\"<span class=\\\"tag-badge tag-sys\\\">AIS RESET</span><span>수신 상태 및 항적이 시작 시점으로 초기화되었습니다.</span>\"",
+   "#terminalLog.appendChild([<div>82])",
+   "#terminalLog.scrollTop=0",
+   "= undefined",
+   "> state",
+   "= {ships:2,received:2,visible:2,packets:6,next:2}"
+  ]
+ },
+ "ais-replay-denmark": {
+  "operations": 111236,
+  "sha256": "cea89ef7b3680b47294605afcf22417bae433823a401ce9a9e456dca2c9babec",
+  "errors": 0,
+  "tail": [
+   "document.createElement(\"div\")",
+   "<div>2822.className=\"log-card card-sys\"",
+   "<div>2822.innerHTML=\"<span class=\\\"tag-badge tag-sys\\\">AIS RESET</span><span>수신 상태 및 항적이 시작 시점으로 초기화되었습니다.</span>\"",
+   "#terminalLog.appendChild([<div>2822])",
+   "#terminalLog.scrollTop=0",
+   "= undefined",
+   "> state",
+   "= {ships:30,received:5,visible:30,packets:399,next:5}"
+  ]
+ },
+ "ais-replay-edge-rows": {
+  "operations": 10068,
+  "sha256": "b85c9782951632f3630da234c6d93ac8d6b07375312a9f53caf41d8a6af70b0c",
+  "errors": 0,
+  "tail": [
+   "document.createElement(\"div\")",
+   "<div>151.className=\"log-card card-sys\"",
+   "<div>151.innerHTML=\"<span class=\\\"tag-badge tag-sys\\\">AIS RESET</span><span>수신 상태 및 항적이 시작 시점으로 초기화되었습니다.</span>\"",
+   "#terminalLog.appendChild([<div>151])",
+   "#terminalLog.scrollTop=0",
+   "= undefined",
+   "> state",
+   "= {ships:5,received:5,visible:5,packets:8,next:5}"
+  ]
+ },
+ "ais-map-controls": {
+  "operations": 249,
+  "sha256": "4608a7ae69b411d39c71835b59970929d82717b094ae25b5f697cc5061763c9a",
+  "errors": 0,
+  "tail": [
+   "raf(16)",
+   "raf(16)",
+   "raf(16)",
+   "raf(16)",
+   "raf(16)",
+   "raf(16)",
+   "raf(16)",
+   "raf(16)"
+  ]
+ }
+}

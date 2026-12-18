@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {parseFlightCSV} from '../data/flight-csv-parser.js';
+import {DirectDBCSimulator} from '../core/direct-dbc-simulator.js';
+import {FlightSimulator} from '../core/simulator.js';
+import {createFrame,receiveFrame} from '../can/frame.js';
+const rows=parseFlightCSV(fs.readFileSync(new URL('../../verification/fixtures/flight_3min.csv',import.meta.url),'utf8'));
+test('DIRECT DBC is independent of UART and does not invent UART RX evidence',()=>{const s=new DirectDBCSimulator(rows.slice(0,6)).runAll();assert.equal(s.trace.some(x=>x.stage==='UART_RX'),false);assert.ok(s.trace.some(x=>x.stage==='DIRECT_DBC_PACK'));assert.equal(s.channels.ATT.received,0);assert.equal(s.frames.length,25);});
+test('direct DBC and Gateway ID/DLC/DATA equality for first source row (timing may differ)',()=>{const d=new DirectDBCSimulator(rows.slice(0,1)).runAll();const g=new FlightSimulator(rows.slice(0,1)).runAll();for(const id of [16,32,48,64,80]){const a=d.frames.find(f=>f.id===id),b=g.frames.find(f=>f.id===id);assert.ok(a&&b);assert.deepEqual(a.bytes,b.bytes);assert.equal(a.bytes.length,8);}});
+test('manual CAN standard data frame including zero DLC',()=>{for(const data of [[],[1,2,3,4,5,6,7,8]]){const f=createFrame(0x123,data);assert.equal(receiveFrame(f).ok,true);assert.equal(f.data.length,data.length);}});

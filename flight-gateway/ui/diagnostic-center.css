@@ -1,0 +1,200 @@
+/* In-tab ARINC-style diagnosis: never modifies the ARINC Shadow DOM itself. */
+.diag-tab-toolbar{box-sizing:border-box;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 15px 0;padding:6px 10px;border:1px solid #4c6878;border-radius:7px;background:#1a2e3f;color:#dde9ef;font:12px/1.4 system-ui,'Malgun Gothic',sans-serif}
+.diag-tab-toolbar button{background:#24394b;border:1px solid #6f8797;color:#dde9ef;border-radius:5px;padding:7px 12px;white-space:nowrap;cursor:pointer}
+.diag-tab-toolbar button:hover{background:#33505f}
+.diag-tab-panel{box-sizing:border-box;flex:1;min-height:0;overflow-y:auto;padding:6px 15px 16px;color:#dde9ef}
+.diag-tab-panel[hidden]{display:none!important}
+.diag-shell{font:12px/1.5 system-ui,-apple-system,'Malgun Gothic',sans-serif;border-radius:9px;background:#0e1b27;border:1px solid #33505f;padding:11px;color:#f3f8fb;min-height:530px}
+.diag-shell button,.diag-shell input,.diag-shell select,.diag-upload{font:inherit;color:#dde9ef;background:#1a2e3f;border:1px solid #4c6878;border-radius:5px;padding:6px 8px;cursor:pointer;box-sizing:border-box}
+.diag-shell button:hover{border-color:#9fb4c2}.diag-shell button.on{background:#33505f;border-color:#3fcfc0}
+.diag-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.diag-heading h2{margin:0;font-size:19px}.diag-heading p{color:#9fb4c2;margin:3px 0 0}.diag-heading small{color:#9fb4c2;letter-spacing:.1em}
+.diag-controls,.diag-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.diag-upload{position:relative;overflow:hidden;cursor:pointer;white-space:nowrap}.diag-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.diag-tabs{margin:14px 0 9px}.diag-tabs b{padding-left:5px;font-variant-numeric:tabular-nums}
+.diag-stats{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:8px}.diag-stats>div{border:1px solid #4c6878;background:#132433;padding:9px;border-radius:6px;color:#9fb4c2}.diag-stats strong{display:block;color:#c3d3dc;font-size:20px;margin-top:3px;font-variant-numeric:tabular-nums}
+.diag-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}.diag-toolbar label{display:flex;align-items:center;gap:6px}.diag-toolbar input{min-width:215px}.diag-toolbar>span{font-size:11px;color:#9fb4c2}
+.diag-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;max-height:95px;overflow:auto}.diag-chips button{font-size:11px}.diag-chips b{color:#9fb4c2}
+.diag-scroll{max-height:430px;overflow:auto;border:1px solid #33505f}.diag-table{width:100%;border-collapse:collapse;text-align:left;min-width:820px}.diag-table th{position:sticky;top:0;background:#24394b;padding:8px;font-weight:700;z-index:2}.diag-table td{border-top:1px solid #33505f;padding:7px;vertical-align:top}.diag-table tbody tr{cursor:pointer}.diag-table tbody tr:hover,.diag-table tbody tr.picked{background:#24394b}.diag-table code{font-size:11px;word-break:break-all}.diag-empty{text-align:center;color:#9fb4c2;padding:26px!important}
+.diag-detail{border:1px solid #33505f;background:#132433;border-radius:6px;margin-top:10px;padding:9px;overflow:auto;min-height:42px}.diag-detail div{margin-top:5px}.diag-detail pre{font-size:11px;white-space:pre-wrap;word-break:break-word}.diag-note{font-size:11px;color:#9fb4c2;margin:9px 0 0}
+@media(max-width:800px){.diag-stats{grid-template-columns:repeat(2,1fr)}.diag-toolbar input{min-width:140px;width:100%}}
+
+/* Replay transport stays visible even when the separate diagnostic view is open. */
+.diag-replay-toolbar{box-sizing:border-box;margin:7px 15px 0;padding:9px 12px;border:1px solid #4c6878;background:#132433;border-radius:7px;display:grid;gap:7px;color:#dde9ef;font:12px system-ui,'Malgun Gothic',sans-serif}
+.diag-replay-title,.diag-replay-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.diag-replay-title span{color:#9fb4c2}
+.diag-replay-actions button,.diag-replay-actions select{background:#24394b;color:#f3f8fb;border:1px solid #6f8797;border-radius:5px;padding:5px 9px;cursor:pointer}
+.diag-replay-actions button:disabled{opacity:.4;cursor:default}.diag-replay-toolbar input[type=range]{width:100%;accent-color:#6f8797}.diag-replay-frame{font-family:ui-monospace,Consolas,monospace;word-break:break-word;color:#c3d3dc}
+.diag-replay-note{font-size:12px;color:#9fb4c2;padding:7px 9px;border:1px solid #33505f;background:#132433;border-radius:5px;margin-top:9px}
+
+/* Transport and diagnosis share the original workspace. */
+.diag-tab-toolbar{grid-column:1/-1;flex-wrap:wrap;margin:0;padding:6px 9px;border-radius:4px;min-width:0;font-size:12px}
+.diag-tab-toolbar label,.csv-transport{display:flex;align-items:center;gap:5px;min-width:0}.csv-transport{flex:1;flex-wrap:wrap}.csv-transport input[type=range]{flex:1;min-width:90px;max-width:250px;accent-color:#3fcfc0}.csv-transport output{white-space:nowrap;font-variant-numeric:tabular-nums}
+.diag-tab-toolbar button,.diag-tab-toolbar select{font:inherit;color:#dde9ef;background:#24394b;border:1px solid #4c6878;border-radius:4px;padding:6px 8px;max-width:100%}.diag-tab-toolbar :focus-visible,.diag-shell :focus-visible{outline:2px solid #3fcfc0;outline-offset:2px}.diag-tab-toolbar button:disabled{opacity:.45}
+.csv-source{flex-basis:100%;font-size:11px;color:#c3d3dc;overflow-wrap:anywhere}.diag-tab-toolbar:not(.has-csv) .csv-transport,.diag-tab-toolbar:not(.has-csv) .csv-source{display:none}.diag-tab-toolbar>button{margin-left:auto}
+#view-comm .app-container:has(>.diag-tab-toolbar){grid-template-rows:auto minmax(200px,1fr) minmax(210px,1fr);min-height:0}
+#view-comm .diag-tab-toolbar{grid-row:1}
+#view-comm.csv-replaying .app-container{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(130px,1fr) minmax(210px,1fr)!important;min-height:0;padding:8px;overflow:auto}
+#view-comm.csv-replaying .app-container>.cable-bay-panel,#view-comm.csv-replaying .app-container>.panel:not(.terminal-panel){display:none}
+#view-comm.csv-replaying .terminal-panel{grid-area:2/1!important;min-height:0}
+#view-comm.csv-replaying .bottom-layout{grid-area:3/1!important;display:block!important;min-height:220px}
+#view-comm.csv-replaying .bottom-layout>.panel:nth-child(2){display:none!important}
+#view-comm.csv-replaying .bottom-layout>.panel:first-child{height:100%;box-sizing:border-box;min-height:210px}
+#view-comm.csv-replaying #app-flight-rx-dashboard,#view-comm.csv-replaying #app-ais-link-dashboard{display:none!important}
+#view-comm.csv-replaying #terminalLog{display:flex!important;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1}
+.csv-uart-record,.csv-recent button{display:block;text-align:left;border:1px solid #33505f;border-radius:4px;padding:7px 9px;background:#1a2e3f;color:#dde9ef;font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere;cursor:pointer}
+.csv-uart-record[aria-pressed=true],.csv-recent button[aria-pressed=true]{background:#33505f;border-color:#3fcfc0}.csv-raw{font:15px Consolas,monospace;color:#c3d3dc;overflow-wrap:anywhere}
+#view-can .ui-shell:has(>.diag-tab-toolbar){grid-template-rows:auto auto minmax(260px,1fr) minmax(200px,.65fr)!important;overflow:auto;min-height:0}
+#view-can .diag-tab-toolbar{grid-row:1!important;grid-column:1/-1!important}
+#view-can .ui-shell:has(>.diag-tab-toolbar)>.ui-title{grid-row:2!important}
+#view-can.csv-replaying .ui-shell{display:flex!important;flex-direction:column;overflow:auto}
+#view-can.csv-replaying .ui-tx,#view-can.csv-replaying .can-stream{display:none!important}
+#view-can.csv-replaying #ui-content{display:block!important;flex:1;min-height:0}
+#view-can .csv-can-grid{display:grid!important;grid-template-columns:minmax(200px,.7fr) minmax(0,1.3fr)!important;grid-template-rows:auto minmax(160px,1fr)!important;gap:8px;min-height:0}
+#view-can .csv-can-grid>.can-rx{grid-area:1/1!important}
+#view-can .csv-can-grid>.can-wave{grid-area:1/2!important;min-height:210px}
+#view-can .csv-can-grid>.can-monitor{grid-area:2/1/3/3!important;min-height:0;overflow:auto}
+#view-can .csv-can-grid .can-svg{height:150px!important;width:100%}.csv-recent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:auto}
+#view-comm .app-container.show-diagnosis,#view-can .ui-shell.show-diagnosis{display:flex!important;flex-direction:column;overflow:hidden;min-height:0}
+#view-comm .app-container.show-diagnosis>:not(.diag-tab-toolbar):not(.diag-tab-panel),#view-can .ui-shell.show-diagnosis>:not(.diag-tab-toolbar):not(.diag-tab-panel){display:none!important}
+.diag-tab-panel{min-width:0;padding:8px}.diag-shell{min-height:0;max-width:100%;overflow-wrap:anywhere}.diag-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.diag-scroll{max-height:clamp(160px,31vh,400px)}.diag-table{min-width:0;table-layout:fixed}.diag-table td{overflow-wrap:anywhere}.diag-table th:nth-child(1){width:13%}.diag-table th:nth-child(2){width:11%}.diag-table th:nth-child(3){width:14%}.diag-table th:nth-child(4){width:19%}.diag-table th:nth-child(5){width:24%}.diag-toolbar label{max-width:100%}.diag-toolbar select{max-width:100%}
+.mil1553-wrap>.diag-tab-toolbar{margin:0;flex:none}.mil1553-wrap.show-diagnosis #mil1553DirectToolbar,.mil1553-wrap.show-diagnosis #mil1553DirectSummary,.mil1553-wrap.show-diagnosis #mil1553DirectMain,.mil1553-wrap.show-diagnosis #mil1553ModeTip{display:none!important}
+.mil1553-wrap.show-diagnosis #mil1553CsvShell{display:flex!important}.mil1553-wrap.show-diagnosis .mil1553-csv-layout,.mil1553-wrap.show-diagnosis .mil1553-csv-heading{display:none!important}
+.mil1553-wrap #mil1553CsvShell{flex:1;min-height:0!important;height:auto;max-height:none;min-width:0}.mil1553-wrap .mil1553-replay{flex-wrap:wrap}.mil1553-wrap .diag-tab-panel{padding:0}.mil1553-wrap .mil1553-csv-status{overflow-wrap:anywhere}
+@media(max-width:900px){.diag-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.csv-recent{grid-template-columns:1fr}.csv-transport{flex-basis:100%}.diag-tab-toolbar{gap:5px}}
+.mil1553-wrap .diag-tab-toolbar .mil1553-replay{flex:1;border:0;background:none;margin:0;padding:0}.mil1553-wrap .diag-tab-toolbar:not(.has-csv) .mil1553-replay{display:none}.mil1553-wrap.csv-replaying .mil1553-mode-switch{display:none}.mil1553-wrap .mil1553-head{order:-1}.mil1553-wrap .diag-heading p{margin:3px 0}.mil1553-wrap .diag-tabs{margin:8px 0}.mil1553-wrap .diag-heading small{display:none}
+#view-can.protocol-diagnosing .ui-shell.show-diagnosis>#ui-content{display:none!important}
+#view-can.csv-replaying .layout-shell #ui-content>.csv-can-grid{display:grid!important}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx,#view-can .layout-shell:not(.csv-replaying) .can-rx,#view-can .layout-shell:not(.csv-replaying) .can-monitor{grid-row:3!important;overflow:auto}
+#view-can .layout-shell:not(.csv-replaying) .can-wave,#view-can .layout-shell:not(.csv-replaying)>.can-stream{grid-row:4!important}
+#view-comm:not(.csv-replaying) .app-container>.terminal-panel{grid-area:2/3/3/4}
+#view-comm:not(.csv-replaying) .app-container>.panel:not(.terminal-panel){grid-row:2}
+#view-comm:not(.csv-replaying) .app-container>.bottom-layout{grid-area:3/1/4/4}
+#view-comm:not(.csv-replaying) .diag-tab-toolbar{grid-column:1/-1!important}
+#view-comm:not(.csv-replaying) .bottom-layout canvas{height:180px;min-height:150px}
+
+/* Phase replay UX alignment: ARINC-style always-present transport + semantic results. */
+.diag-tab-toolbar{row-gap:6px}
+.diag-tab-toolbar .csv-transport{order:4;flex:0 0 100%;width:100%;gap:7px;min-width:0}
+.diag-tab-toolbar .csv-transport input[type=range]{flex:1 1 240px;min-width:125px;max-width:none;accent-color:#3fcfc0}
+.diag-tab-toolbar .csv-transport output{min-width:155px;text-align:right;font-variant-numeric:tabular-nums}
+.diag-tab-toolbar .csv-source{order:5;flex:0 0 100%;display:block!important}
+.diag-tab-toolbar:not(.has-csv) .csv-transport{display:flex!important}
+.diag-tab-toolbar:not(.has-csv) .csv-transport button:disabled{cursor:not-allowed}
+.diag-tab-toolbar .mil1553-replay{order:4;flex-basis:100%!important;width:100%}
+.diag-tab-toolbar>button{order:2}
+.diag-shell .diag-row-detected{box-shadow:inset 3px 0 #f06478}
+.diag-shell .diag-row-detected .diag-outcome{color:#f8b0bb;font-weight:700}
+.diag-shell .diag-row-normal .diag-outcome,.diag-shell .diag-normal-stat strong{color:#4fd18f}
+.diag-shell .diag-row-reference .diag-outcome,.diag-shell .diag-row-missed .diag-outcome{color:#f0b44a}
+.diag-shell .diag-tab-toolbar button:focus-visible,.diag-shell .diag-row-detected:focus-visible{outline:2px solid #c3d3dc;outline-offset:2px}
+.diag-shell .diag-tabs .diag-has-detected{border-color:#f06478}
+.diag-shell .diag-tabs .diag-has-detected b,.diag-shell .diag-detected-stat strong{color:#f8b0bb}
+.diag-shell .diag-detected-stat{border-color:#f06478}
+@media(max-width:850px){.diag-tab-toolbar .csv-transport output{flex-basis:100%;text-align:left;min-width:0}}
+
+/* An inspected row with unavailable checks is not a dataset metadata reference. */
+.diag-shell .diag-row-unverified .diag-outcome{color:#f0b44a;font-weight:600}
+
+/* Reserve a real grid row for RS-232 replay transport; never overlay TX/RX. */
+#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){
+ display:grid!important;grid-template-columns:270px 270px minmax(0,1fr);
+ grid-template-rows:max-content minmax(215px,1fr) minmax(225px,.8fr)!important;
+ align-content:stretch;align-items:stretch;gap:8px;height:100%;min-height:0;overflow-y:auto;
+}
+#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar)>.diag-tab-toolbar{grid-area:1/1/2/-1!important;position:relative;min-height:0;z-index:1}
+#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar)>.panel:not(.terminal-panel){grid-row:2!important;min-width:0;min-height:0;overflow:auto}
+#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar)>.terminal-panel{grid-area:2/3/3/4!important;min-width:0;min-height:0;overflow:hidden}
+#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar)>.bottom-layout{grid-area:3/1/4/-1!important;min-height:0;min-width:0}
+@media(max-height:800px){#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){grid-template-rows:max-content minmax(250px,1fr) minmax(225px,.8fr)!important}}
+@media(max-width:1180px){#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){grid-template-columns:minmax(185px,1fr) minmax(185px,1fr) minmax(0,1.3fr)}}
+
+/* Shared record tabs only; the protocol labs keep their own layout. */
+.diag-tab-toolbar>.app-practice-modes{display:flex;gap:4px;flex:0 0 auto;min-width:0;align-items:center}
+.diag-tab-toolbar>.app-practice-modes button{border:1px solid #4c6878;background:#24394b;color:#dde9ef;min-height:34px;font-weight:650}
+.diag-tab-toolbar>.app-practice-modes button[aria-pressed="true"]{background:#33505f;border-color:#3fcfc0;color:#f3f8fb}
+.diag-tab-toolbar>button[aria-expanded="true"]{border-color:#f8b0bb;color:#dde9ef;background:#24394b}
+.diag-tab-toolbar>.app-practice-modes button:focus-visible{outline:2px solid #3fcfc0}
+@media(max-width:1100px){.diag-tab-toolbar>.app-practice-modes{flex:1 0 100%}.diag-tab-toolbar>.app-practice-modes button{flex:1}}
+
+/* Full history can be inspected without drawing every frame at once. */
+.csv-history-nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0 7px}
+.csv-history-nav button{background:#24394b;color:#dde9ef;border:1px solid #4c6878;border-radius:4px;padding:4px 8px;cursor:pointer;font-size:11px}
+.csv-history-nav button:disabled{opacity:.35;cursor:default}
+.csv-history-nav span{font:11px Consolas,monospace;color:#c3d3dc;padding:0 5px}
+.csv-history-help,.csv-journal-guide{font:11px/1.45 system-ui,'Malgun Gothic',sans-serif;color:#c3d3dc;margin:5px 0 8px}
+.csv-journal-guide{background:#1a2e3f;padding:7px;border:1px solid #33505f;border-radius:4px;flex:none}
+
+#view-can .csv-can-grid>.can-monitor{overflow:auto;min-height:175px}
+#view-can .csv-can-grid .csv-recent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:260px;overflow:auto}
+#view-can .can-history .can-frames{max-height:135px!important;overflow-y:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#view-comm .app-uart-log-help{font:11px/1.45 system-ui,'Malgun Gothic',sans-serif;color:#c3d3dc;border-bottom:1px solid #33505f;padding:4px 10px;flex:none}
+#view-comm .app-uart-log-help summary{cursor:pointer;color:#c3d3dc}
+#view-comm .app-uart-log-help p{margin:5px 0 3px}
+
+/* Protocol workspaces stay separate; only the history view is split. */
+.csv-inspect-error{color:#f8b0bb!important}
+.csv-inspect-ok{color:#c3d3dc!important}
+.csv-inspect-unknown{color:#f0b44a!important}
+.csv-inspect-limits,.csv-muted{font:11px/1.55 system-ui,'Malgun Gothic',sans-serif;color:#9fb4c2;overflow-wrap:anywhere}
+.csv-inspect-limits{border-left:3px solid #f0b44a;padding:7px;background:#132433;margin-top:9px}
+.csv-record-detail-pane,.can-record-detail-pane{min-width:0;min-height:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;border:1px solid #4c6878;border-radius:6px;padding:11px;background:#132433;color:#dde9ef;font:12px/1.55 system-ui,'Malgun Gothic',sans-serif}
+.csv-record-detail-pane h3,.can-record-detail-pane h4{font-size:14px;margin:0 0 7px;color:#c3d3dc}
+.csv-record-detail-pane h3 small{display:inline-block;font-size:11px;color:#9fb4c2;margin-left:7px;font-weight:400}
+.csv-record-detail-pane h4{font:700 12px/1.4 system-ui,'Malgun Gothic',sans-serif;color:#c3d3dc;border-bottom:1px solid #33505f;padding-bottom:5px;margin:13px 0 7px}
+.csv-source-raw{border:1px solid #33505f;border-radius:4px;padding:8px;background:#0a141d;overflow-wrap:anywhere;white-space:pre-wrap}
+.csv-source-raw code,.csv-inspect-kv code,.csv-inspect-bits code{font:12px/1.55 Consolas,monospace;letter-spacing:.015em;overflow-wrap:anywhere}
+.csv-inspect-kv{display:grid;grid-template-columns:minmax(95px,42%) minmax(0,1fr);gap:6px 8px;align-items:start}
+.csv-inspect-kv>span:nth-of-type(odd){color:#9fb4c2}
+.csv-inspect-axes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.csv-inspect-axes>div{padding:6px;background:#1a2e3f;border-radius:4px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.csv-inspect-axes span{font-size:10px;color:#9fb4c2}
+.csv-inspect-bits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:7px}
+.csv-bit-row{padding:6px;border:1px solid #33505f;border-radius:4px;display:grid;gap:2px;min-width:0}
+.csv-bit-row span{font:10px system-ui,'Malgun Gothic',sans-serif;color:#9fb4c2}
+.csv-fault{margin:7px 0;border-left:3px solid #f8b0bb;background:#1a2e3f;padding:7px 9px;overflow-wrap:anywhere}
+.csv-fault.unknown{border-color:#9fb4c2;background:#1a2e3f}
+.csv-fault p{margin:5px 0;color:#dde9ef}.csv-fault small{color:#c3d3dc}
+.csv-uart-record.csv-has-fault{border-left:3px solid #f8b0bb;color:#dde9ef}
+#view-comm.csv-replaying .terminal-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:7px;min-height:0;overflow:hidden!important;padding-bottom:6px}
+#view-comm.csv-replaying .terminal-panel>.panel-header{grid-column:1/-1;grid-row:1;min-width:0}
+#view-comm.csv-replaying .terminal-panel>:is(.app-uart-log-help,#app-ais-link-dashboard,#app-flight-rx-dashboard){display:none!important}
+/* The Radar or GCS may switch the old UART stream monitor on; in CSV replay the record list keeps its full height. */
+#view-comm.csv-replaying .terminal-panel #terminalLog{height:auto!important}
+#view-comm.csv-replaying .terminal-panel>#terminalLog{grid-column:1;grid-row:2;min-width:0;min-height:0;max-height:none!important;overflow-y:auto!important;flex:none!important;gap:5px;padding:7px;border:1px solid #33505f;border-radius:6px}
+#view-comm.csv-replaying .terminal-panel>.csv-record-detail-pane{grid-column:2;grid-row:2}
+#view-comm:not(.csv-replaying) .terminal-panel>.csv-record-detail-pane{display:none!important}
+#view-comm.csv-replaying #terminalLog .csv-uart-record{width:100%;flex-shrink:0}
+#view-can.csv-replaying .csv-can-grid>.can-monitor{display:flex!important;flex-direction:column;overflow:hidden!important;min-height:min(64vh,560px);padding:8px}
+#view-can.csv-replaying .csv-record-review-split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;min-height:0;overflow:hidden}
+#view-can.csv-replaying .csv-record-list-pane{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:7px;border:1px solid #33505f;background:#0e1b27;border-radius:5px}
+#view-can.csv-replaying .csv-record-list-pane h4{margin:0 0 4px;color:#c3d3dc}
+#view-can.csv-replaying .csv-record-list-pane .csv-recent{display:grid!important;grid-template-columns:1fr!important;max-height:none;overflow:visible}
+#view-can.csv-replaying .csv-record-detail-pane{min-width:0;min-height:0}
+#view-can.csv-replaying .csv-can-grid .csv-recent button{width:100%}
+#view-can .can-history .can-record-review-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;min-width:0;min-height:205px}
+#view-can .can-history .can-record-list-pane{min-width:0;max-height:275px;overflow-y:auto;border:1px solid #33505f;border-radius:5px;padding:7px;background:#132433}
+#view-can .can-history .can-record-detail-pane{min-width:0;max-height:275px}
+#view-can .can-history .can-frames{grid-template-columns:1fr!important;max-height:none!important;overflow:visible!important}
+#view-can .can-history .can-record-detail-pane .csv-inspect-kv{grid-template-columns:minmax(85px,45%) minmax(0,1fr)}
+@media(max-width:760px){
+ #view-comm.csv-replaying .terminal-panel{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr) minmax(170px,1fr);overflow:auto!important}
+ #view-comm.csv-replaying .terminal-panel>#terminalLog{grid-column:1;grid-row:2}
+ #view-comm.csv-replaying .terminal-panel>.csv-record-detail-pane{grid-column:1;grid-row:3}
+ #view-can.csv-replaying .csv-record-review-split,#view-can .can-history .can-record-review-split{grid-template-columns:1fr}
+ #view-can.csv-replaying .csv-record-list-pane,#view-can.csv-replaying .csv-record-detail-pane{min-height:180px}
+}
+
+/* Read-only fault calculations; inspector layout unchanged. */
+.csv-proof{border:1px solid #6f8797;border-radius:5px;background:#132433;margin:8px 0;padding:8px}
+.csv-proof>b{font:700 12px/1.4 system-ui,'Malgun Gothic',sans-serif;color:#dde9ef}
+.csv-proof-grid{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:5px 8px;margin-top:7px;align-items:start}
+.csv-proof-grid>span{color:#c3d3dc;font-size:11px}
+.csv-proof-grid>code{font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere;color:#dde9ef}
+.csv-proof .csv-muted{margin-top:7px}
+.csv-proof-hint{margin:7px 0;padding:7px;background:#1a2e3f;border-left:3px solid #f8b0bb;color:#dde9ef}
+@media(max-width:980px){.csv-proof-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Simulated recovery steps under a detected record. */
+.csv-recovery-steps{margin:6px 0 8px;padding-left:24px;line-height:1.6}
+/* One save menu instead of three export buttons. */
+.diag-export{position:relative}.diag-export>summary{list-style:none;cursor:pointer;padding:5px 10px;border:1px solid #4c6878;border-radius:5px;background:#1a2e3f;color:#dde9ef;font-size:12px;white-space:nowrap}.diag-export>summary::-webkit-details-marker{display:none}
+.diag-export>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;display:flex;flex-direction:column;gap:4px;min-width:140px;padding:6px;background:#0e1b27;border:1px solid #33505f;border-radius:6px;box-shadow:0 6px 18px #0008}
+.diag-tabs button:disabled{opacity:.4;cursor:default}

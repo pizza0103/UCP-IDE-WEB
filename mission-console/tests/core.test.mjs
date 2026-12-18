@@ -1,0 +1,24 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {bits16,encodeCommand,encodeStatus,oddParity,parseFlight,parseIsot,parseIsotEvent,demoEvent,eventVerdict,manchesterLevels,RT_DEVICE,DATASETS} from '../core.mjs';
+test('2진수 표현 고정 16비트',()=>assert.equal(bits16(0x1234),'0001001000110100'));
+test('BC -> RT 명령어 구성',()=>assert.equal(encodeCommand(1,0,1,1),0x0821));
+test('RT status flags',()=>assert.equal(encodeStatus(3,{terminal:true}),0x1801));
+test('홀수 패리티',()=>{assert.equal(oddParity(0),1);assert.equal(oddParity(1),0);});
+test('Synthetic normal verdict',()=>assert.equal(eventVerdict(demoEvent(0,'NORMAL')),'SIM VALID'));
+test('silent mismatch not parity detected',()=>{const e=demoEvent(3,'IRU_CONTENT');assert.equal(e.parityError,false);assert.equal(e.referenceDetected,true);assert.equal(e.detected,false);assert.equal(eventVerdict(e),'REFERENCE COMPARISON');});
+test('timeout has no status',()=>{const e=demoEvent(4,'MFD_TIMEOUT');assert.equal(e.status,null);assert.ok(e.missingStatus);});
+test('terminal fault status bit',()=>assert.equal(demoEvent(6,'FCC_TERMINAL').status&1,1));
+test('parity scenario detected',()=>assert.equal(eventVerdict(demoEvent(7,'MCK_REJECT')),'PARITY INVALID'));
+test('bus B scenario distinct',()=>{const e=demoEvent(6,'BUS_B_SHUT');assert.equal(e.wordType,'COMMAND');});
+test('Manchester ideal levels 32 halfbits',()=>assert.equal(manchesterLevels(0).length,32));
+test('RT profile 4 devices',()=>assert.equal(Object.keys(RT_DEVICE).length,4));
+test('7 dataset choices',()=>assert.equal(Object.keys(DATASETS).length,7));
+test('flight CSV parsing',()=>{const r=parseFlight('t_s,roll_deg,pitch_deg,heading_deg,airspeed_mps,alt_msl_m\n0,1,2,3,4,5\n');assert.equal(r[0].roll_deg,1);});
+test('ISOT flags must never equate detector pass',()=>{const head='msgId,timestamp,error,modeCode,channel,connType,sa,ssa,da,dsa,wc,modeCodeVal,txRsp,txSts,rxRsp,rxSts,dw0,malicious,injected,gap,msgTime';const val='1,254.842659150,false,false,A,BC->RT,N/A,N/A,01,01,1,N/A,N/A,N/A,0.1,0x0800,0x0001,true,true,N/A,65';const r=parseIsot(head+'\n'+val)[0],e=parseIsotEvent(r);assert.equal(e.source,'ISOT');assert.equal(e.malicious,true);assert.equal(e.datasetError,false);assert.equal(e.word,1);assert.equal(eventVerdict(e),'DATASET MALICIOUS TAG');});
+test('reject arbitrary non ISOT files',()=>assert.throws(()=>parseIsot('a,b\n1,2'),/NOT_ISOT/));
+test('3D jet draws visible faces and banks with roll',async()=>{
+ const {drawJet}=await import('../jet3d.mjs');
+ const fake=()=>{const xs=[];return {xs,ctx:new Proxy({},{get:(t,k)=>k==='lineTo'||k==='moveTo'?(x)=>xs.push(x):k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true})};};
+ const level=fake(),banked=fake();
+ assert.ok(drawJet(level.ctx,600,340,{roll:0,pitch:0})>20);drawJet(banked.ctx,600,340,{roll:40,pitch:0});
+ assert.notDeepEqual(level.xs,banked.xs);assert.ok(level.xs.every(Number.isFinite));
+});

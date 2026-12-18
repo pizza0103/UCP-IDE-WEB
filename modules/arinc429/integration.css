@@ -1,0 +1,19 @@
+:host{display:block;min-width:0;height:100%;font-size:12px}.shell{height:100%;grid-template-rows:38px 68px 46px minmax(0,1fr) 20px;padding:0;gap:5px}.primary-tabs{min-width:0}.emulator-workspace,.diagnostic-workspace{min-height:0;overflow:hidden}.nasa-panel,.lab-panel,.diag-panel,.diag-detail-panel{min-height:0;overflow:auto}button,input,select{min-width:0}.diag-toolbar{flex-wrap:wrap}.disclaimer{min-height:20px}@media(max-height:850px){.shell{grid-template-rows:36px 66px 42px minmax(0,1fr) 20px}}[hidden]{display:none!important}
+
+/* ARINC diagnosis policy controls only; no global layout changes. */
+.diagnostic-workspace .policy-controls{flex:none;border:1px solid #33505f;padding:5px 9px;font-size:11px;max-height:155px;overflow:auto}
+.diagnostic-workspace .policy-storage,.diagnostic-workspace .policy-rules{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.diagnostic-workspace .policy-rules label{font-size:10px;display:flex;align-items:center;gap:3px}
+.diagnostic-workspace .policy-storage button,.diagnostic-workspace #savedHistory button{font-size:11px;padding:3px 6px}
+.diagnostic-workspace #savedHistory{max-height:70px;overflow:auto;display:flex;flex-wrap:wrap;gap:4px}
+.diagnostic-workspace .evidence-ladder p{margin:4px 0;overflow-wrap:anywhere}
+.diagnostic-workspace .diag-view-switch{flex-wrap:wrap}
+
+.diagnostic-workspace .policy-controls button,.diagnostic-workspace .policy-controls a{background:#1a2e3f;color:#c3d3dc;border:1px solid #4c6878;border-radius:4px;padding:3px 6px;text-decoration:none}
+.diagnostic-workspace .policy-controls input:not([type=checkbox]){background:#0e1b27;color:#dde9ef;border:1px solid #4c6878;border-radius:3px;padding:3px}
+.diagnostic-workspace .policy-controls button:disabled{opacity:.45}
+.diagnostic-workspace .policy-controls summary{cursor:pointer;color:#dde9ef}
+.diagnostic-workspace .policy-controls button:focus-visible,.diagnostic-workspace .policy-controls a:focus-visible{outline:2px solid #3fcfc0;outline-offset:2px}
+
+.shell.arinc-basic-mode{grid-template-rows:38px minmax(0,1fr) 20px}
+@media(max-height:850px){.shell.arinc-basic-mode{grid-template-rows:36px minmax(0,1fr) 20px}}

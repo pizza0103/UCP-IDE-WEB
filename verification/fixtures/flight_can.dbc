@@ -1,0 +1,85 @@
+VERSION "FLIGHT_CAN_v1"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: FCC PWR GCS
+
+
+BO_ 16 FLT_ATT: 8 FCC
+ SG_ ROLL : 0|16@1- (0.01,0) [-180|180] "deg" GCS
+ SG_ PITCH : 16|16@1- (0.01,0) [-90|90] "deg" GCS
+ SG_ YAW : 32|16@1- (0.01,0) [-180|180] "deg" GCS
+ SG_ HEADING : 48|16@1+ (0.1,0) [0|359.9] "deg" GCS
+
+BO_ 32 FLT_AIR: 8 FCC
+ SG_ AIRSPEED : 0|16@1+ (0.01,0) [0|655.35] "m/s" GCS
+ SG_ GROUNDSPEED : 16|16@1+ (0.01,0) [0|655.35] "m/s" GCS
+ SG_ CLIMB : 32|16@1- (0.01,0) [-327.68|327.67] "m/s" GCS
+ SG_ THROTTLE : 48|8@1+ (1,0) [0|100] "%" GCS
+ SG_ GPS_FIX : 56|3@1+ (1,0) [0|7] "" GCS
+ SG_ AIRSPEED_VALID : 59|1@1+ (1,0) [0|1] "" GCS
+
+BO_ 48 FLT_ALT: 8 FCC
+ SG_ ALT_MSL : 0|32@1- (0.01,0) [-21474836.48|21474836.47] "m" GCS
+ SG_ ALT_REL : 32|32@1- (0.01,0) [-21474836.48|21474836.47] "m" GCS
+
+BO_ 64 FLT_POS: 8 FCC
+ SG_ LAT : 0|32@1- (0.0000001,0) [-90|90] "deg" GCS
+ SG_ LON : 32|32@1- (0.0000001,0) [-180|180] "deg" GCS
+
+BO_ 80 FLT_PWR: 8 PWR
+ SG_ BATT_V : 0|16@1+ (0.01,0) [0|655.35] "V" GCS
+ SG_ BATT_A : 16|16@1- (0.01,0) [-327.68|327.67] "A" GCS
+ SG_ BATT_PCT : 32|8@1+ (1,0) [0|100] "%" GCS
+ SG_ GPS_SATS : 40|8@1+ (1,0) [0|255] "" GCS
+ SG_ COUNTER : 48|4@1+ (1,0) [0|15] "" GCS
+ SG_ CHECKSUM : 56|8@1+ (1,0) [0|255] "" GCS
+
+
+
+CM_ BO_ 16 "자세: 10 Hz, 최우선. 모든 신호 Intel(LSB first) 바이트 순서";
+CM_ BO_ 32 "대기속도/지상속도/승강률/스로틀 + 상태 비트";
+CM_ BO_ 48 "고도: 정수 + factor 0.01 m (float 대신). 분해능 손실 1 cm";
+CM_ BO_ 64 "위치: MAVLink 관례와 동일하게 1e-7 deg 정수";
+CM_ BO_ 80 "전원/상태: 1 Hz 권장. COUNTER 0..15 순환, CHECKSUM = 앞 7바이트 XOR";
+CM_ SG_ 16 ROLL "원본 CSV roll_deg";
+CM_ SG_ 48 ALT_MSL "원본 alt_msl_m, 0.01 m 분해능";
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 16 100;
+BA_ "GenMsgCycleTime" BO_ 32 100;
+BA_ "GenMsgCycleTime" BO_ 48 100;
+BA_ "GenMsgCycleTime" BO_ 64 100;
+BA_ "GenMsgCycleTime" BO_ 80 1000;
+VAL_ 32 GPS_FIX 0 "NO_GPS" 1 "NO_FIX" 2 "2D_FIX" 3 "3D_FIX" 4 "DGPS" 5 "RTK_FLOAT" 6 "RTK_FIXED" ;

@@ -1,0 +1,148 @@
+<div class="mil1553-wrap">
+  <header class="mil1553-head">
+    <div><h1>MIL-STD-1553B · Direct Practice / Bus Replay</h1><p>BC 명령 → RT 응답 → BM 기록 · 소프트웨어 통신 모델</p></div>
+    <span class="mil1553-pill">물리 버스 미사용</span>
+  </header>
+  <section id="mil1553DirectToolbar" class="mil1553-toolbar" aria-label="메시지 송수신 설정">
+    <label>전송 방식<select id="mil1553Model"><option value="BC_TO_RT">BC → RT</option><option value="RT_TO_BC">RT → BC</option><option value="RT_TO_RT">RT → RT</option><option value="RT_TO_ALL">RT → 전체 RT (Broadcast)</option><option value="BROADCAST">BC → 전체 RT</option></select></label>
+    <label id="mil1553PayloadKindWrap">통신 내용<select id="mil1553PayloadKind"><option value="DATA">일반 DATA 전송</option><option value="MODE_CODE">Mode Code · 수업 7종</option></select></label>
+    <label id="mil1553RtWrap">수신 RT<input id="mil1553Rt" type="number" min="0" max="30" step="1" value="5"/></label>
+    <label id="mil1553ModeCodeWrap" hidden>Mode Code · 5비트<select id="mil1553ModeCode"><option value="1">00001 · Synchronize</option><option value="0">00000 · Dynamic Bus Control</option><option value="2">00010 · Transmit Status Word</option><option value="3">00011 · Initiate Self Test</option><option value="4">00100 · Transmitter Shutdown</option><option value="5">00101 · Override Transmitter Shutdown</option><option value="8">01000 · Reset Remote Terminal</option></select></label>
+    <label id="mil1553ModeBusWrap" hidden>명령 수신 버스<select id="mil1553ModeBus"><option value="A">BUS A</option><option value="B">BUS B</option></select></label>
+    <label id="mil1553ModeAcceptWrap" hidden>버스 제어권<select id="mil1553ModeAccept"><option value="YES">수락 · DB=1</option><option value="NO">거절 · DB=0</option></select></label>
+    <label id="mil1553SourceRtWrap">송신 RT<input id="mil1553SourceRt" type="number" min="0" max="30" step="1" value="7"/></label>
+    <label id="mil1553SaWrap">Subaddress<input id="mil1553Sa" type="number" min="1" max="30" step="1" value="1"/></label>
+    <label class="mil1553-data" id="mil1553DataWrap">Data Word (2진수 16비트 · 아래 비트 칸과 연동, HEX도 가능)<input id="mil1553Data" value="55AA" spellcheck="false"/></label>
+    <label id="mil1553StatusScenarioWrap">RT STATUS 상태 (가상 시험)<select id="mil1553StatusScenario"><option value="NORMAL">정상 (모든 플래그 0)</option><option value="SERVICE_REQUEST">Service Request</option><option value="BUSY">Busy</option><option value="SUBSYSTEM_FLAG">Subsystem Flag</option><option value="TERMINAL_FLAG">Terminal Flag</option></select></label>
+    <label>오류 주입<select id="mil1553Fault"><option value="NONE">오류 없음</option><option value="COMMAND_PARITY">명령 패리티 손상</option><option value="DATA_CORRUPT">데이터 1비트 손상</option><option value="DATA_VALID_PARITY">조용한 오류 · 잘못된 데이터 · 패리티 정상</option><option value="DATA_MISSING">데이터 워드 누락</option><option value="STATUS_MISSING">RT 상태 응답 누락</option><option value="STATUS_ERROR">RT 메시지 오류 상태</option><option value="SYNC_ERROR">동기 패턴 불일치</option></select></label>
+    <div class="mil1553-buttons"><button id="mil1553Send" type="button">▶ 송신·수신</button><button id="mil1553Export" type="button">기록 CSV</button></div>
+  </section>
+  <p id="mil1553ModeTip" class="mil1553-mode-tip" hidden aria-live="polite"></p>
+  <section id="mil1553DirectSummary" class="mil1553-summary" aria-label="검증 결과">
+    <div><small>수신 판정 (소프트웨어)</small><strong id="mil1553Verdict">대기</strong></div>
+    <div><small>메시지 종류</small><strong id="mil1553Layout">—</strong></div>
+    <div><small>전송 워드</small><strong id="mil1553Count">0</strong></div>
+    <div><small>오류 검출</small><strong id="mil1553ErrCount">0</strong></div>
+    <div><small>가상 장치 규칙 · RT5/SA1이 0x55AA를 받으면 동작</small><strong id="mil1553Actuator">대기</strong></div>
+  </section>
+  <main id="mil1553DirectMain" class="mil1553-main">
+    <section class="mil1553-panel" aria-label="메시지 흐름">
+      <div class="mil1553-panel-head"><h2>BC / RT / BM 통신 순서</h2><span>기록 선택 시 16비트 해석</span></div>
+      <div id="mil1553Stream" class="mil1553-stream" role="listbox" aria-label="수신된 워드 목록"><p>송신·수신을 실행하면 워드를 표시합니다.</p></div>
+      <div class="mil1553-caption">BC: 버스 제어 장치 · RT: 원격 단말 · BM: 감시 장치. 실제 전압·응답 시간은 측정하지 않음.</div>
+    </section>
+    <section class="mil1553-panel" aria-label="선택한 워드 분석">
+      <div class="mil1553-panel-head"><h2>16비트 워드 분석</h2><span id="mil1553Selected">선택 없음</span></div>
+      <div class="mil1553-word-detail" id="mil1553Detail">왼쪽 워드를 선택하면 필드 분리와 패리티 검사를 표시합니다.</div>
+      <div class="mil1553-caption">한 워드 = 동기 신호(3비트 시간) + 정보 16비트 + 홀수 패리티 1비트. 동기 신호는 Manchester 파형을 단순 표기함.</div>
+    </section>
+    <section class="mil1553-panel mil1553-bottom" aria-label="검출 결과 및 모니터 기록">
+      <div class="mil1553-panel-head"><h2>수신 검사 및 BM 기록</h2><span>누적 로그는 현재 페이지에 유지</span></div>
+      <div id="mil1553Diagnosis" class="mil1553-diagnosis">아직 시험을 실행하지 않았어.</div>
+      <div id="mil1553History" class="mil1553-history" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <section class="mil1553-csv-shell" id="mil1553CsvShell" hidden aria-label="MIL CSV 기록 분석">
+    <div class="mil1553-csv-heading"><div><h2>Aircraft Avionics Bus Replay</h2><p class="mil1553-csv-note">RECORDED / DERIVED / UNKNOWN · 기록된 논리 관계 · SOURCE ANNOTATION ≠ DETECTED</p></div><button type="button" id="mil1553CsvGoHub">다른 기록 선택 · Data Hub</button></div>
+    <div class="mil1553-replay" aria-label="MIL CSV 오프라인 리플레이 조작">
+      <button type="button" id="mil1553CsvPlay" disabled>▶ 재생</button>
+      <button type="button" id="mil1553CsvPause" disabled>Ⅱ 일시정지</button>
+      <button type="button" id="mil1553CsvStep" disabled>＋1 메시지</button>
+      <button type="button" id="mil1553CsvReset" disabled>↺ 처음</button>
+      <label class="mil1553-replay-speed">속도 <select id="mil1553CsvSpeed"><option value="1" selected>1× · 2건/초</option><option value="2">2×</option><option value="5">5×</option><option value="20">20× · 빠른 검사</option></select></label>
+      <input id="mil1553CsvSeek" type="range" min="0" max="0" value="0" step="1" disabled aria-label="CSV 메시지 위치 이동"/>
+      <output id="mil1553CsvPosition">0 / 0</output>
+    </div>
+    <p id="mil1553CsvStatus" class="mil1553-csv-status" aria-live="polite">Data Hub에서 MIL 데이터를 선택하면 여기에서 분석합니다.</p>
+    <div class="mil1553-csv-layout">
+      <div><div id="mil1553CsvList" class="mil1553-csv-list" aria-label="CSV 메시지 목록"></div><div class="mil1553-csv-pager"><button type="button" id="mil1553CsvPrev" disabled>이전 메시지</button><button type="button" id="mil1553CsvNext" disabled>다음 메시지</button></div></div>
+      <div id="mil1553CsvDetail" class="mil1553-csv-detail">메시지를 선택하면 CSV DATA·STATUS와 재구성 COMMAND를 분리해서 표시합니다.</div>
+    </div>
+  </section>
+  <style>
+  /* Compact classroom mode-code hint, no new scrolling panel. */
+  .mil1553-mode-tip{margin:1px 3px 6px;padding:5px 10px;background:#193247;border:1px solid #385b71;border-radius:4px;color:#c5e1ee;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+  /* Keep the existing simulator visually unchanged in Direct Input. */
+  [hidden]{display:none!important}
+  .mil1553-mode-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 3px 9px}
+  .mil1553-mode-switch button{padding:8px 14px;border-radius:5px;border:1px solid #536e89;background:#1d2c42;color:#dbe9f5;cursor:pointer}
+  .mil1553-mode-switch button[aria-pressed="true"]{background:#335e80;border-color:#81b5e1;color:#fff}
+  #mil1553SourceBadge{font-size:12px;color:#a8c5d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(50vw,650px)}
+  .mil1553-csv-shell{box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-height:360px;height:calc(100vh - 240px);max-height:800px;margin:7px 2px 0;padding:10px 12px;background:#111927;border:1px solid #45566c;border-radius:8px;color:#dce8f4;overflow:hidden}
+  .mil1553-csv-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+  .mil1553-csv-heading h2{margin:0;font-size:15px;line-height:1.4;color:#dce8f4}
+  .mil1553-csv-heading button{white-space:nowrap;border:1px solid #57738d;border-radius:5px;padding:7px 10px;background:#23344b;color:#dce8f4;cursor:pointer}
+  .mil1553-csv-note{font-size:11px;line-height:1.4;margin:3px 0 0;color:#afc4d9}
+  .mil1553-csv-warning{font-size:12px;color:#eab870}
+  .mil1553-csv-status{flex:none;margin:0;padding:6px 8px;font-size:12px;line-height:1.4;color:#b7dbec;background:#15253a;border-radius:4px}
+  .mil1553-csv-layout{display:grid;grid-template-columns:minmax(235px,32%) minmax(0,1fr);gap:10px;flex:1;min-height:0;overflow:hidden}
+  .mil1553-csv-layout>div:first-child{display:flex;flex-direction:column;gap:7px;min-height:0;min-width:0}
+  .mil1553-csv-list{flex:1;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column;gap:3px;padding-right:4px}
+  .mil1553-csv-list button{width:100%;box-sizing:border-box;flex-shrink:0;min-height:36px;text-align:left;padding:6px 10px;font:12px/1.4 Consolas,monospace;white-space:normal;border:1px solid #354a60;border-radius:4px;background:#1b293b;color:#d9e7f5;cursor:pointer}
+  .mil1553-csv-list button:hover{background:#28435a}
+  .mil1553-csv-list button[aria-pressed="true"]{outline:1px solid #68c5dd;border-color:#68c5dd;background:#244156;color:#fff}
+  .mil1553-csv-pager{display:flex;flex:none;gap:8px}
+  .mil1553-csv-pager button{padding:5px 10px;color:#dce8f4;background:#21344a;border:1px solid #4a6682;border-radius:4px;cursor:pointer}
+  .mil1553-csv-pager button:disabled{opacity:.42;cursor:default}
+  .mil1553-csv-detail{box-sizing:border-box;min-width:0;min-height:0;max-height:none;overflow:auto;overflow-wrap:anywhere;background:#172235;border:1px solid #354b61;border-radius:5px;padding:10px 12px;font-size:12px;line-height:1.45;color:#dce8f4}
+  .mil1553-csv-detail h3{margin:1px 0 8px;font-size:15px;color:#e3f1fa}
+  .mil1553-csv-detail h4{margin:10px 0 5px;font-size:13px;color:#abd9ef}
+  .mil1553-csv-detail p{margin:7px 0}
+  .mil1553-csv-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .mil1553-csv-fields>div{padding:7px 9px;border:1px solid #45566c;border-radius:4px;background:#1b2b40}
+  .mil1553-csv-fields small{color:#acc2d5}
+  .mil1553-csv-fields p{margin:5px 0 0;font:12px/1.5 Consolas,monospace;color:#e4edf7}
+  .mil1553-csv-bit-analysis{padding-top:4px}
+  @media(max-width:780px){.mil1553-csv-shell{height:auto;max-height:none;min-height:440px}.mil1553-csv-layout{grid-template-columns:1fr;overflow:visible}.mil1553-csv-list{height:180px;flex:none}.mil1553-csv-detail{height:280px;flex:none}.mil1553-csv-fields{grid-template-columns:1fr}.mil1553-csv-heading{flex-wrap:wrap}}
+  @media(max-height:700px) and (min-width:781px){.mil1553-csv-shell{height:calc(100vh - 222px);min-height:290px}.mil1553-csv-heading h2{font-size:13px}.mil1553-csv-note{font-size:10px}}
+
+  /* Offline replay is a single compact row, not an extra page-wide panel. */
+  .mil1553-replay{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0;padding:5px 7px;border-radius:5px;background:#14283a;border:1px solid #3b5268}
+  .mil1553-replay button{flex:0 0 auto;padding:5px 8px;border-radius:4px;background:#243a52;color:#dfedf7;border:1px solid #4e7187;font-size:11px;font-weight:650;cursor:pointer}
+  .mil1553-replay button:disabled{opacity:.4;cursor:default}
+  .mil1553-replay button[aria-pressed="true"]{background:#28636b;border-color:#6cbab6}
+  .mil1553-replay-speed{flex:0 0 auto;display:flex;align-items:center;gap:4px;font-size:10px;color:#b3ccdb}
+  .mil1553-replay-speed select{background:#14293c;color:#e5f3fb;border:1px solid #45647d;border-radius:4px;padding:4px;font-size:11px}
+  #mil1553CsvSeek{flex:1 1 150px;min-width:55px;accent-color:#65bdcf;cursor:pointer}
+  #mil1553CsvPosition{flex:0 0 auto;font:10px Consolas,monospace;color:#c8e1ee;min-width:115px;text-align:right}
+  .mil1553-csv-shell{gap:5px;padding:8px 10px}
+  .mil1553-csv-heading h2{font-size:14px}.mil1553-csv-heading button{padding:5px 8px;font-size:11px}
+  .mil1553-csv-status{padding:4px 7px;font-size:11px;line-height:1.3}
+  .mil1553-csv-layout{gap:7px}
+  .mil1553-csv-detail{padding:8px 9px}
+  .mil1553-csv-detail h3{font-size:13px;margin:0 0 4px}
+  .mil1553-csv-inline-meta{display:flex;flex-wrap:wrap;gap:4px 11px;color:#aec4d4;font-size:10px;line-height:1.35}
+  .mil1553-csv-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .mil1553-csv-fields>div{padding:5px 7px}
+  .mil1553-csv-fields small{font-size:10px}
+  .mil1553-csv-fields code{display:block;font:650 12px/1.3 Consolas,monospace;overflow-wrap:anywhere;color:#d8f1ef;margin-top:3px}
+  .mil1553-csv-fields em{display:block;font:10px/1.3 Consolas,monospace;color:#99b8ce;font-style:normal;margin-top:2px}
+  .mil1553-csv-timing{font-size:10px;line-height:1.4;color:#bed5e3;border:1px solid #395168;border-radius:4px;background:#132638;padding:4px 7px;display:flex;flex-wrap:wrap;gap:4px 11px}
+  .mil1553-csv-wordrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#b6d8e9}
+  .mil1553-csv-wordrow select{background:#1b3345;border:1px solid #526e83;color:#e1f0f8;border-radius:4px;min-width:150px;max-width:290px;padding:4px;font-size:11px}
+  .mil1553-csv-binary{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;margin:4px 0;color:#d4f7ea;font:700 14px/1.3 Consolas,monospace;letter-spacing:.35px}
+  .mil1553-csv-binary b{background:#24475b;padding:2px 4px;border-radius:3px;font-weight:700}
+  .mil1553-csv-binary-note{font-size:10px;color:#afc3cf;line-height:1.35;overflow-wrap:anywhere}
+  .mil1553-csv-wavebox{border:1px solid #39596c;border-radius:4px;background:#0d2130;padding:4px 7px;margin-top:5px}
+  .mil1553-csv-wavebox svg{display:block;width:100%;height:90px;max-height:90px}
+  .mil1553-csv-wavebox>small{display:block;color:#9fc3cf;font-size:9px;line-height:1.25}
+  .mil1553-csv-more summary{cursor:pointer;font-size:10px;color:#b7d5e6}
+  .mil1553-csv-more[open]{max-height:130px;overflow:auto}
+  .mil1553-csv-more>p{margin:3px 0;font-size:10px;line-height:1.4}
+  @media(max-width:1000px){.mil1553-replay{flex-wrap:wrap}#mil1553CsvSeek{flex:1 1 60%}#mil1553CsvPosition{min-width:95px}}
+  @media(max-height:800px) and (min-width:781px){.mil1553-csv-shell{height:calc(100vh - 215px)}.mil1553-csv-heading{gap:6px}.mil1553-csv-heading h2{font-size:13px}.mil1553-csv-note{font-size:10px}.mil1553-csv-wavebox svg{height:79px;max-height:79px}}
+
+  /* Streaming animation: append new messages rather than rebuilding every card. */
+  .mil1553-csv-list button.mil1553-stream-arrival{animation:mil1553-enter .26s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes mil1553-enter{from{opacity:.10;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+  .mil1553-csv-wavebox{position:relative;overflow:hidden}
+  .mil1553-csv-wavebox .mil1553-wave-playhead{opacity:0;pointer-events:none}
+  .mil1553-csv-wavebox.is-playing .mil1553-wave-playhead{opacity:1;animation:mil1553-wave-scan .62s linear infinite}
+  .mil1553-csv-wavebox.is-playing .mil1553-wave-trace{stroke-dasharray:12 3;animation:mil1553-wave-dashes .42s linear infinite}
+  @keyframes mil1553-wave-scan{from{transform:translateX(0)}to{transform:translateX(576px)}}
+  @keyframes mil1553-wave-dashes{to{stroke-dashoffset:-30}}
+  .mil1553-bit-changed{background:#654e2e!important;color:#ffe0a3!important}
+  @media(prefers-reduced-motion:reduce){.mil1553-csv-list button.mil1553-stream-arrival,.mil1553-csv-wavebox.is-playing .mil1553-wave-playhead,.mil1553-csv-wavebox.is-playing .mil1553-wave-trace{animation:none!important}}
+  </style>
+</div>

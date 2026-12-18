@@ -1,0 +1,1 @@
+{"live":"NOT AVAILABLE · LIVE는 로컬 서버(START.cmd) 실행 전용 · 녹화 데모를 사용하세요","recorded":"RECORDED · 2026-12-13T07:38:45Z · 8 AIRCRAFT · 실시간 아님 · 1/6","recorded2":"RECORDED · 2026-12-13T07:38:51Z · 8 AIRCRAFT · 실시간 아님 · 2/6","errors":[]}

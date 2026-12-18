@@ -1,0 +1,10 @@
+{
+  "dataset_sha256": "dbf1675fec78e423b779d3537da1200d4016594d7940b51c38efd0eebc9eef45",
+  "rows": 1775232,
+  "pass": 1775232,
+  "fail": 0,
+  "failures": {},
+  "durationSeconds": 6623.93858,
+  "elapsedMs": 17491,
+  "scope": "ARINC logical word parity, structural fields, publisher ICD consistency, reference value agreement; NOT independent NASA raw sensor truth, hardware waveform, or FMS certification."
+}

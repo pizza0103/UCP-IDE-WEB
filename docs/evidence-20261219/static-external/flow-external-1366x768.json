@@ -1,0 +1,121 @@
+{
+ "base": "http://127.0.0.1:8800/UCP-IDE-WEB/",
+ "runUtc": "2026-12-18T16:09:48.456Z",
+ "results": [
+  {
+   "name": "RS-232 · NMEA GPS log (not AIS) recognized and replayed",
+   "ok": true,
+   "detail": "RS-232 통신 CSV 준비 · 0 / 200 · RS-232 탭에서 ▶ 재생 | 200 / 200 · 검출 2 · 재생 완료",
+   "ms": 4500
+  },
+  {
+   "name": "AIS Radar explains why a GPS log is not AIS traffic",
+   "ok": true,
+   "detail": "RS-232 실습 CSV RS232_NMEA_GPS_LOG.csv는 AIS 선박 문장($AIS)이 아니어서 레이더에 표시하지 않습니다 · RS-232 실습에서 재생·진단하세요",
+   "ms": 3844
+  },
+  {
+   "name": "CAN · SavvyCAN car ECU log recognized and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 396 · CAN 탭에서 ▶ 재생 | 396 / 396 · 검출 3 · 재생 완료 | DLC_MISMATCH,CAN_ID_INVALID,TIMING_GAP",
+   "ms": 4045
+  },
+  {
+   "name": "Flight GCS explains why an ECU log is not flight data",
+   "ok": true,
+   "detail": "NO RX REPLAY · CAN 실습 CSV CAN_SAVVYCAN_ECU_LOG.csv에는 비행 DBC(flight_can.dbc) 프레임이 없어 비행 계기로 표시하지 않습니다 · CAN 실습에서 재생·진단하세요",
+   "ms": 1232
+  },
+  {
+   "name": "CAN · CAN_CANDUMP_vcan.log recognized and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 120 · CAN 탭에서 ▶ 재생 | 120 / 120 · 검출 0 · 재생 완료",
+   "ms": 3120
+  },
+  {
+   "name": "CAN · CAN_HEADERLESS_ECU.csv recognized and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 150 · CAN 탭에서 ▶ 재생 | 150 / 150 · 검출 0 · 재생 완료",
+   "ms": 3152
+  },
+  {
+   "name": "Mapping form: wrong protocol is refused, right one is applied",
+   "ok": true,
+   "detail": "CSV_MAPPING_REQUIRED: MIL-STD-1553B 필수 열을 찾지 못했습니다 (rt + subaddress (또는 command_word)). Data Hub의 '열 매핑'에서 지정하세요. | 적용됨 · CAN",
+   "ms": 2407
+  },
+  {
+   "name": "CAN · CAN_PCAN_VIEW_TRACE.csv recognized automatically and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 200 · CAN 탭에서 ▶ 재생 | 200 / 200 · 검출 1 · 재생 완료",
+   "ms": 3956
+  },
+  {
+   "name": "CAN · CAN_KVASER_EXPORT.csv recognized automatically and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 160 · CAN 탭에서 ▶ 재생 | 160 / 160 · 검출 0 · 재생 완료",
+   "ms": 3187
+  },
+  {
+   "name": "CAN · CAN_ECU_KOREAN_HEADER.csv recognized automatically and replayed",
+   "ok": true,
+   "detail": "CAN 통신 CSV 준비 · 0 / 150 · CAN 탭에서 ▶ 재생 | 150 / 150 · 검출 0 · 재생 완료",
+   "ms": 3107
+  },
+  {
+   "name": "RS-232 · terminal log (\"Received Data\" column) recognized automatically",
+   "ok": true,
+   "detail": "RS-232 통신 CSV 준비 · 0 / 120 · RS-232 탭에서 ▶ 재생 | 120 / 120 · 검출 1 · 재생 완료",
+   "ms": 3947
+  },
+  {
+   "name": "ARINC 429 · ARINC429_FIELD_MONITOR_LOG.csv replayed in the ARINC lab",
+   "ok": true,
+   "detail": "ARINC 429 CSV 준비 · 'ARINC 429 · 통신 실습'을 눌러 재생하세요 | rx 300 | SSM_FAILURE_WARNING,SSM_NO_COMPUTED_DATA,PARITY_ERROR",
+   "ms": 4769
+  },
+  {
+   "name": "ARINC 429 · ARINC429_RAW_WORD_LOG.csv replayed in the ARINC lab",
+   "ok": true,
+   "detail": "ARINC 429 CSV 준비 · 'ARINC 429 · 통신 실습'을 눌러 재생하세요 | rx 200 | PARITY_ERROR",
+   "ms": 4447
+  },
+  {
+   "name": "ARINC 429 · ARINC429_ANALYZER_EXPORT.csv replayed in the ARINC lab",
+   "ok": true,
+   "detail": "ARINC 429 CSV 준비 · 'ARINC 429 · 통신 실습'을 눌러 재생하세요 | rx 180 | PARITY_ERROR",
+   "ms": 4569
+  },
+  {
+   "name": "ARINC 429 · NASA record is restored after a local CSV",
+   "ok": true,
+   "detail": "ARINC 전용 원본 · UART/CAN 자동 변환 없음",
+   "ms": 3679
+  },
+  {
+   "name": "MIL-STD-1553B · bus monitor log replayed in the MIL lab",
+   "ok": true,
+   "detail": "MIL-STD-1553B CSV 준비 · 'MIL-STD-1553B · 통신 실습'을 눌러 재생하세요 | 160/160 | MESSAGE_LENGTH_MISMATCH,RT_MESSAGE_ERROR,RT_BUSY",
+   "ms": 8929
+  },
+  {
+   "name": "Mission Console plays the MIL monitor log from the lab",
+   "ok": true,
+   "detail": "11 / 160",
+   "ms": 8129
+  },
+  {
+   "name": "MIL-STD-1553B · monitor export (\"Command Word 1\") recognized automatically",
+   "ok": true,
+   "detail": "MIL-STD-1553B CSV 준비 · 'MIL-STD-1553B · 통신 실습'을 눌러 재생하세요 | 120/120 | MESSAGE_LENGTH_MISMATCH,RT_BUSY",
+   "ms": 7767
+  },
+  {
+   "name": "Non-protocol CSV stays a generic table with no protocol route",
+   "ok": true,
+   "detail": "BLOCKED · 전용 매핑 / 오류 확인",
+   "ms": 1008
+  }
+ ],
+ "errors": []
+}

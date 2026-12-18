@@ -1,0 +1,66 @@
+[
+  {
+    "path": "data/CH10_sample_data_03.zip",
+    "sha256": "ed44de6b195335d4832571d535df1397602664fed4895f21d3af071eb60a6d87"
+  },
+  {
+    "path": "data/DATASET_MANIFEST.json",
+    "sha256": "b2f6cdb278bbaf2a991a5a917b040a9e9d716856846f63d7773f452303929482"
+  },
+  {
+    "path": "data/faults.json",
+    "sha256": "f3fabd0d3bc12b9dba7a87dd6e7328c4387ff740859454a4dc6420938b4aefbb"
+  },
+  {
+    "path": "data/icd.json",
+    "sha256": "6dc170fbecdcfb33a191a628fc4929cd56b598e1c246faefb939b927d43aecbc"
+  },
+  {
+    "path": "data/NASA_ARINC429_FIRST_1000_WORDS_PREVIEW.csv",
+    "sha256": "50fb43a74516289e313fe619487bed59ca55f2cb3de15640994b84c11da2844d"
+  },
+  {
+    "path": "data/NASA_ARINC429_FULL_ICD_ENRICHED.csv",
+    "sha256": "dbf1675fec78e423b779d3537da1200d4016594d7940b51c38efd0eebc9eef45"
+  },
+  {
+    "path": "data/publisher_ICD_dictionary.csv",
+    "sha256": "d5d9ab3ce538bdcbc0261ddfee096f54ee34043340456f298cb0f9fae0c9aa61"
+  },
+  {
+    "path": "data/row_index.json",
+    "sha256": "de2665765ab3045e059ba1ea84ec6477cd404486e00b5bb28c6587f0a559e30d"
+  },
+  {
+    "path": "data/SYNTHETIC_FAULT_SCENARIOS.csv",
+    "sha256": "4143b0ddaaf6784396dedde011c8ca5cb42f9dfaffecc6bd16060c1c5755c28b"
+  },
+  {
+    "path": "publisher_originals/Eqp_002_Flight_Management_Computer.csv",
+    "sha256": "a469b0481b199361ec2b0024ac552ba801745a186f588672cdefc72a85c3960a"
+  },
+  {
+    "path": "publisher_originals/Eqp_004_Inertial_Reference_System.csv",
+    "sha256": "91cc70017f1683d7403d1c2350592b90740f648a51c5ad35ea4adb5bcbc6eb44"
+  },
+  {
+    "path": "publisher_originals/Eqp_006_Air_Data_System.csv",
+    "sha256": "6620b4ebfffcef9cddcd539bae20a58953f35adb1cb4da904d4f7080ff2ffb46"
+  },
+  {
+    "path": "publisher_originals/Eqp_007_Radio_Altimeter.csv",
+    "sha256": "85a1e7dd11b949c8ef080bcc52250ad3747db8b96dde46b8ef5583b47abd1e2c"
+  },
+  {
+    "path": "publisher_originals/Eqp_029_ADDCS_and_EICAS.csv",
+    "sha256": "77b05b4cf83da277bfb24fbca3a0f1f05fd45becc44bc4289d8542fde4196db6"
+  },
+  {
+    "path": "publisher_originals/Generated_Arinc429_Test_Data.map",
+    "sha256": "c07f22b958adbe26b5db34cf5fb06d3503421f9eb7a3062b71c00c3b7ed59772"
+  },
+  {
+    "path": "publisher_originals/readme.html",
+    "sha256": "52d73195c693eff4d7e48e727888e6bc295f9c606484f295fe95fbafed91a792"
+  }
+]

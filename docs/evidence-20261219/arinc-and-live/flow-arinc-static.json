@@ -1,0 +1,19 @@
+{
+ "dataHubNasa": "NASA 원본 무결성 확인 · 1,775,232워드 / 5장비 / 합성 3,550건",
+ "dataHubPreviewRows": 0,
+ "harness": "ARINC 429 · CONNECTED",
+ "sourceStatus": "원본 무결성 확인 중…",
+ "afterPlay8s": {
+  "rx": "10,708",
+  "pass": "10,708",
+  "fail": "0"
+ },
+ "afterSeek5000": {
+  "rx": "97",
+  "pass": "97",
+  "fail": "0"
+ },
+ "seekStatus": "NASA 원본 SHA-256 확인 · 가상 오류 3,550건",
+ "canPractice": "관측 준비 · a7d83b5a-0825-4997-aea8-c4ccddabd96a · 정답 비공개",
+ "errors": []
+}

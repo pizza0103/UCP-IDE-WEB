@@ -1,0 +1,71 @@
+﻿bus_index_0based,icd_subchannel_id,equipment_id,equipment_name,label_octal,sdi_constraint,parameter_name,encoding,msb_position_0based,length_including_sign,coefficient_0,coefficient_1,unit,source_icd_filename
+0,1,004,Inertial Reference System,310,,Present Position Latitude,BNR,28,21,,0.000171661,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,311,,Present Position Longitude,BNR,28,21,,0.000171661,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,320,,Magnetic heading,BNR,28,16,,0.005493164,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,314,,True Heading,BNR,28,16,,0.005493164,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,324,,Pitch Angle,BNR,28,15,,0.010986328,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,325,,Roll Angle,BNR,28,15,,0.010986328,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,312,,Ground Speed,BNR,28,16,,0.125,knots,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,315,,Wind speed,BNR,28,9,,1,knots,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,316,,Wind angle,BNR,28,9,,0.703125,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,321,,Drift Angle,BNR,28,12,,0.087890625,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,313,,Track Angle - True,BNR,28,16,,0.005493164,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,317,,Track Angle - Magnetic,BNR,28,16,,0.005493164,deg,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,363,,Cross Track Acceleration,BNR,28,13,,0.000976563,g,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,331,,Body Longitudinal Acceleration,BNR,28,13,,0.000976563,g,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,323,,Flight Path Acceleration,BNR,28,13,,0.000976563,g,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,364,,Vertical Acceleration,BNR,28,13,,0.000976563,g,Eqp_004_Inertial_Reference_System.csv
+0,1,004,Inertial Reference System,365,,Inertial Vertical Velocity (EFI),BNR,28,16,,1,ft/min,Eqp_004_Inertial_Reference_System.csv
+1,2,006,Air Data System,203,,Altitude (1013.25 mb),BNR,28,18,,1,ft,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,204,,Baro Corrected Altitude 1,BNR,28,18,,1,ft,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,220,,Baro Corrected Altitude 2,BNR,28,18,,1,ft,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,212,,Altitude Rate,BNR,28,12,,16,ft/min,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,206,,Computed Air Speed,BNR,28,15,,0.0625,knots,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,210,,True Air Speed,BNR,28,16,,0.0625,knots,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,205,,Mach,BNR,28,17,,0.0000625,mach,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,207,,Maximum Allowable Airspeed,BNR,28,13,,0.25,knots,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,221,,Indicated Angle of Attack,BNR,28,13,,0.043945313,deg,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,241,,Corrected Angle of Attack,BNR,28,13,,0.043945313,deg,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,213,,Static Air Temperature,BNR,28,12,,0.25,deg C,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,211,,Total Air Temperature,BNR,28,12,,0.25,deg C,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,242,,Total Pressure,BNR,28,17,,0.03125,mb,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,215,,Impacted Pressure,BNR,28,15,,0.03125,mb,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,217,,"Static Pressure, Corrected (In.Hg.)",BNR,28,17,,0.000976563,in HG,Eqp_006_Air_Data_System.csv
+1,2,006,Air Data System,246,,Average Static Pressure,BNR,28,17,,0.03125,mb,Eqp_006_Air_Data_System.csv
+2,3,007,Radio Altimeter,164,,Radio Height,BNR,28,17,,0.125,ft,Eqp_007_Radio_Altimeter.csv
+3,4,002,Flight Management Computer,100,,Selected Course 1,BNR,28,13,,0.043945313,deg,Eqp_002_Flight_Management_Computer.csv
+3,4,002,Flight Management Computer,101,,Selected Heading,BNR,28,13,,0.043945313,deg,Eqp_002_Flight_Management_Computer.csv
+3,4,002,Flight Management Computer,102,,Selected Altitude,BNR,28,17,,1,ft,Eqp_002_Flight_Management_Computer.csv
+3,4,002,Flight Management Computer,103,,Selected Airspeed,BNR,28,12,,0.25,knots,Eqp_002_Flight_Management_Computer.csv
+3,4,002,Flight Management Computer,104,,Selected Vertical Speed,BNR,28,11,,16,ft/min,Eqp_002_Flight_Management_Computer.csv
+3,4,002,Flight Management Computer,106,,Selected Mach,BNR,28,13,,1,mmach,Eqp_002_Flight_Management_Computer.csv
+4,5,029,ADDCS and EICAS,310,1,Aileron Position LH,BNR,28,12,,0.087890625,deg,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,310,2,Aileron Position RH,BNR,28,12,,0.087890625,deg,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,314,1,Elevator Position Left,BNR,28,12,,0.087890625,deg,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,314,2,Elevator Position Right,BNR,28,12,,0.087890625,deg,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,312,,Rudder Position,BNR,28,12,,0.087890625,deg,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,345,1,Exhaust Gas Temperature 1,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,345,2,Exhaust Gas Temperature 2,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,345,3,Exhaust Gas Temperature 3,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,345,0,Exhaust Gas Temperature 4,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,347,1,Fuel Flow (Engine) 1,BNR,28,13,,8,lbs/h,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,347,2,Fuel Flow (Engine) 2,BNR,28,13,,8,lbs/h,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,347,3,Fuel Flow (Engine) 3,BNR,28,13,,8,lbs/h,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,347,0,Fuel Flow (Engine) 4,BNR,28,13,,8,lbs/h,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,341,,N1 Command (Engine),BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,215,1,N1 1,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,215,2,N1 2,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,215,3,N1 3,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,215,0,N1 4,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,344,1,N2 1,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,344,2,N2 2,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,344,3,N2 3,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,344,0,N2 4,BNR,28,15,,0.015625,%RPM,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,317,1,Oil Pressure (Engine) 1,BNR,28,13,,1,PSI,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,317,2,Oil Pressure (Engine) 2,BNR,28,13,,1,PSI,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,317,3,Oil Pressure (Engine) 3,BNR,28,13,,1,PSI,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,317,0,Oil Pressure (Engine) 4,BNR,28,13,,1,PSI,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,316,1,Oil Temperature (Engine) 1,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,316,2,Oil Temperature (Engine) 2,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,316,3,Oil Temperature (Engine) 3,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv
+4,5,029,ADDCS and EICAS,316,0,Oil Temperature (Engine) 4,BNR,28,13,,0.5,deg C,Eqp_029_ADDCS_and_EICAS.csv

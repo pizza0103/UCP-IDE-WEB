@@ -1,0 +1,137 @@
+{
+ "base": "http://127.0.0.1:8800/UCP-IDE-WEB/",
+ "runUtc": "2026-12-18T16:08:22.698Z",
+ "results": [
+  {
+   "name": "first screen: datahub",
+   "ok": true,
+   "detail": "488 chars",
+   "ms": 843
+  },
+  {
+   "name": "first screen: comm",
+   "ok": true,
+   "detail": "1017 chars",
+   "ms": 814
+  },
+  {
+   "name": "first screen: can",
+   "ok": true,
+   "detail": "1305 chars",
+   "ms": 823
+  },
+  {
+   "name": "first screen: arinc429",
+   "ok": true,
+   "detail": "7214 chars",
+   "ms": 817
+  },
+  {
+   "name": "first screen: mil1553",
+   "ok": true,
+   "detail": "11413 chars",
+   "ms": 832
+  },
+  {
+   "name": "first screen: flight",
+   "ok": true,
+   "detail": "1624 chars",
+   "ms": 818
+  },
+  {
+   "name": "RS-232 replay + detection",
+   "ok": true,
+   "detail": "43,192 / 43,192 · 검출 40 · 재생 완료",
+   "ms": 148214
+  },
+  {
+   "name": "RS-232 cause analysis",
+   "ok": true,
+   "detail": "CHECKSUM_ERROR row selected · NAK · 순번 36667 재전송 요청",
+   "ms": 2482
+  },
+  {
+   "name": "CAN replay + detection",
+   "ok": true,
+   "detail": "69,252 / 69,252 · 검출 62 · 재생 완료",
+   "ms": 8332
+  },
+  {
+   "name": "CAN cause analysis",
+   "ok": true,
+   "detail": "COUNTER row selected",
+   "ms": 2450
+  },
+  {
+   "name": "ARINC 429 replay + injected parity error detection",
+   "ok": true,
+   "detail": {
+    "rx": "5,452",
+    "pass": "5,452",
+    "injected": true
+   },
+   "ms": 6486
+  },
+  {
+   "name": "ARINC 429 cause analysis",
+   "ok": true,
+   "detail": "① 관측 · 수신 근거\n\nE019A808 · 20.2518 s / recording · Label 020 · REJECTED\n\n② 규칙 · 왜 표시했는가\n\nPARITY_ERROR · 32비트 홀수 패리티 · ARINC_ODD_PARITY_OR_PUBLISHER_ICD · {\"oddPar",
+   "ms": 1459
+  },
+  {
+   "name": "MIL-STD-1553B replay + detection",
+   "ok": true,
+   "detail": "210 / 210 messages replayed",
+   "ms": 10274
+  },
+  {
+   "name": "MIL-STD-1553B cause analysis",
+   "ok": true,
+   "detail": "30 DETECTED rows, first selected · recovery: 복구 완료(모의) · 재시도 응답이 원본 기록(benign.csv)과 일치 ",
+   "ms": 3143
+  },
+  {
+   "name": "Flight GCS plays the CAN lab CSV with its play button",
+   "ok": true,
+   "detail": "RX · 12,000 / 69,252 ROWS | CAN 수신 검사 · 12000/69252 프레임 · 오류 11건 · 복구 11/11 · 최근: 0x050 COUNTER_SEQUENCE_ERROR → 누락 구간 후 재동기화 · 1 ms 뒤 다음 주기 프레임으로 복구 · 모의 수신기, 원본 CSV 불변",
+   "ms": 8334
+  },
+  {
+   "name": "AIS Radar plays the RS-232 lab CSV with its play button",
+   "ok": true,
+   "detail": "RX: 1500 SOURCE HOLD: 0 | RS-232 실습 CSV RS232_AIS_ERROR_MIX.csv · 수용 43,160문장 · 재요청으로 복구 40문장 · 복구 실패 0",
+   "ms": 12383
+  },
+  {
+   "name": "Mission Console plays the MIL lab CSV with its play button",
+   "ok": true,
+   "detail": "11 / 210 messages · MIL 실습 CSV · ISOT + 삽입 오류 30건",
+   "ms": 8138
+  },
+  {
+   "name": "RS-232 bit cells + silent error: 0xC3 received as 0x43 and ACCEPTED",
+   "ok": true,
+   "detail": "sent 11000011 → rx 0x43 · RX ACCEPTED · SILENT ERROR card",
+   "ms": 2749
+  },
+  {
+   "name": "CAN bit cells with P + silent error (CRC/ACK pass, DATA changed)",
+   "ok": true,
+   "detail": "MANUAL_CAN · 1 actual bus attempt(s) · Flight GCS isolated · ⚠ 조용한 오류: 수신기는 CRC·ACK 정상으로 승인 · 보내려던 DATA 00000001 00000010 00000011 00000100 ≠ 수신 DATA 00011001 00000010 00000011 00000100 · DATA BYTE 1의",
+   "ms": 3776
+  },
+  {
+   "name": "ARINC 429 field bit cells + silent 2-bit DATA error (parity passes)",
+   "ok": true,
+   "detail": "245.5625 kt → 조용한 오류 · DATA 비트 11·12 동시 반전 → 1의 개수 홀짝이 그대로라 홀수 패리티 검사 통과 (수신 승인) · 보내려던 DATA 0000000111101011001 → 받은 DATA 0000000111101011010. 수신기 혼자서는 이 오류를 알 수 없습니다.",
+   "ms": 4805
+  },
+  {
+   "name": "MIL-STD-1553B RT/SA/DATA bit cells + silent error (accepted, value changed)",
+   "ok": true,
+   "detail": "수신 승인 · 규격상 수신 검사 통과. · ⚠ 조용한 오류: 수신기는 승인했지만 값이 바뀜 · DATA 0: 보내려던 1101010110101010 → 받은 1101010110101011 · 패리티 검사로는 검출 불가. · RT5 STATUS 0x2800: NORMAL_OR_INFORMATION (워드 형식 정상)",
+   "ms": 4342
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,1186 @@
+#view-can{overflow:auto;background:#070d14;color:#dde9ef;font-size:12px} .ui-shell{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:100%}.ui-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.ui-title h2{font-size:18px;color:#3fcfc0}.ui-actions,.ui-subtabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ui-shell button,.ui-shell select,.ui-shell input{background:#1a2e3f;color:#f3f8fb;border:1px solid #33505f;border-radius:5px;padding:7px 10px;font-size:12px}.ui-shell button{cursor:pointer}.ui-shell button:hover{background:#33505f}.ui-shell button.ui-on{background:#173d45}.ui-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}.ui-panel{border:1px solid #24394b;border-radius:7px;background:#132433;padding:13px;min-width:0}.ui-panel h3{font-size:12px;color:#3fcfc0;margin:0 0 10px}.ui-metric{font:700 24px Consolas,monospace;color:#f3f8fb;margin:5px 0}.ui-muted{color:#9fb4c2;font-size:11px;line-height:1.55}.ui-status{color:#4fd18f}.ui-warn{color:#f0b44a}.ui-error{color:#f06478}.ui-table-scroll{overflow:auto;max-height:390px}.ui-table{width:100%;border-collapse:collapse;font:11px Consolas,monospace}.ui-table th,.ui-table td{text-align:left;padding:8px;border-bottom:1px solid #24394b;white-space:nowrap}.ui-table th{position:sticky;top:0;background:#1a2e3f}.ui-table tbody tr{cursor:pointer}.ui-table tbody tr:hover{background:#24394b}.ui-bit{display:inline-block;padding:5px 3px;min-width:17px;margin:1px;text-align:center;background:#24394b;border-radius:2px;font:10px Consolas}.ui-bit[data-field^=STUFF]{background:#f0b44a}.ui-bit[data-field^=CRC]{background:#5aa8e8}.ui-bit[data-field=ID]{background:#f0b44a}.ui-bit[data-field=ACK]{background:#33505f}.ui-readout{white-space:pre-wrap;word-break:break-word;font:11px Consolas;line-height:1.6}.ui-hide{display:none!important}
+
+#view-datahub{overflow:auto;background:#070d14;color:#dde9ef;font-size:12px}.ui-basic{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(265px,1fr);gap:10px}.ui-basic-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ui-map-panel{min-height:410px}.ui-flight-map{width:100%;height:360px;background:radial-gradient(circle,#132433,#0a141d);border:1px solid #33505f;border-radius:6px;overflow:hidden}.ui-flight-map svg{width:100%;height:100%}.ui-map-empty{display:grid;place-content:center;height:100%;text-align:center;color:#9fb4c2;line-height:2}.ui-basic + details{margin-top:10px}.ui-shell button:disabled{opacity:.42;cursor:not-allowed}@media(max-width:900px){.ui-basic{grid-template-columns:1fr}.ui-basic-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ui-map-panel{min-height:310px}.ui-flight-map{height:260px}}
+
+/* Layout additions; the original dark colours are kept. */
+.ui-gcs-right{min-width:0;display:flex;flex-direction:column;gap:10px}.ui-gcs-right .ui-basic-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ui-gcs-right .ui-metric{font-size:clamp(15px,1.6vw,24px)}.ui-mini-pfd{min-height:160px}.ui-pfd-row{display:flex;gap:12px;align-items:center}.ui-attitude{width:140px;height:120px;min-width:110px;border-radius:50%;position:relative;overflow:hidden;border:2px solid #4c6878;background:#132433}.ui-horizon{position:absolute;inset:-120px;transform:rotate(var(--roll)) translateY(var(--pitch));}.ui-horizon-sky{height:50%;background:#173450}.ui-horizon-earth{height:50%;background:#4c6878}.ui-attitude-cross{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:white;text-shadow:0 1px 3px black}.ui-pfd-details{font:11px Consolas,monospace;line-height:1.9;min-width:0;overflow:hidden}.ui-pfd-details b{color:#8be8de}.ui-wave-scroll{overflow-x:auto;max-width:100%;border:1px solid #24394b;background:#0a141d;margin:8px 0}.ui-basic{grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr)}@media(max-width:1050px){.ui-basic{grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr)}.ui-attitude{width:105px;height:105px;min-width:105px}}
+
+/* Flight GCS is an independent sibling to CAN Emulator, never nested inside CAN. */
+#view-flight{overflow:auto;background:#070d14;color:#dde9ef;font-size:12px}.ui-flight-workspace{min-height:100%;}.ui-flight-workspace .ui-map-panel{min-height:450px}.ui-flight-workspace .ui-flight-map{height:min(58vh,560px)}@media(min-width:1100px){.ui-flight-workspace .ui-basic{grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr)}}
+/* Radar and Flight are adjacent right-side workspaces. */
+#tab-flight{margin-left:auto}
+#tab-radar{margin-left:0}
+.ui-map-tools{position:absolute;top:37px;left:7px;z-index:6;display:flex;align-items:center;gap:4px;flex-wrap:wrap;max-width:calc(100% - 65px);background:#112839dd;padding:4px;border-radius:5px}.ui-map-tools button{font-size:10px;padding:4px 7px}.ui-map-tools label{display:flex;gap:3px;align-items:center;color:#dde9ef;font-size:10px}.ui-map-tools input{margin:0;padding:0}.ui-map-pose{position:absolute;bottom:25px;left:7px;right:46px;z-index:5;background:#0b2030e8;color:#dde9ef;font:10px/1.5 Consolas,monospace;padding:5px 7px;pointer-events:none;border-left:2px solid #f0b44a}.ui-flight-map .maplibregl-ctrl-bottom-right{z-index:7}
+
+/* The main Flight instruments fit the laptop; telemetry details have their own tabs. */
+.ui-flight-workspace .ui-basic + details{display:none}
+@media(min-width:1000px) and (max-height:850px){
+ .ui-flight-workspace .ui-flight-map{height:calc(100vh - 390px);min-height:300px}
+ .ui-flight-workspace .ui-map-panel{min-height:0}
+}
+
+/* CAN lab: TX, observed bus, waveform, frames and diagnostics stay together. */
+#view-can .ui-shell{gap:8px;padding:10px 14px}#view-can .ui-title h2{font-size:16px;margin:0}#view-can .ui-panel{padding:9px 11px}#view-can .ui-panel h3{margin-bottom:6px}#view-can #ui-content{display:flex;flex-direction:column;gap:8px}.ui-tx label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#c3d3dc}.ui-tx label:has(input[type=checkbox]){flex-direction:row;align-items:center}.ui-tx input[type=number]{width:60px}.ui-tx .ui-data-input{flex:1;min-width:160px}.ui-tx input{min-width:0}.ui-tx summary{cursor:pointer;color:#8be8de;font-size:11px;padding:7px 0 0}.ui-advanced-grid{display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-top:9px}.ui-rx-status .ui-actions{gap:20px}.ui-rx-status b{color:#4fd18f}.ui-bit-strip{display:flex;height:21px}.ui-shell .ui-wire-bit{flex-shrink:0;padding:0;border-radius:0;border:0;border-right:1px solid #24394b;background:#132433;font:10px Consolas;color:#dde9ef;min-width:0}.ui-shell .ui-wire-bit.is-stuff{background:#f0b44a}.ui-shell .ui-wire-bit.is-error{background:#f06478;color:white}.ui-frame-panel .ui-table-scroll{max-height:145px;min-height:40px}.ui-frame-panel td,.ui-frame-panel th{padding:6px 8px}.ui-table .is-selected{background:#24394b;outline:1px solid #3fcfc0;outline-offset:-1px}.ui-error-events{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px}.ui-error-events button{color:#c3d3dc;border-color:#4c6878;padding:4px 7px}.ui-wire-panel .ui-wave-scroll{margin:4px 0}.ui-shell button:focus-visible,.ui-shell summary:focus-visible{outline:2px solid #3fcfc0;outline-offset:2px}.ui-shell input:invalid{border-color:#f06478}
+@media(min-height:900px){.ui-frame-panel .ui-table-scroll{max-height:270px}.ui-wire-panel svg{height:158px}}
+@media(max-height:850px){#view-can .ui-shell,#view-can #ui-content{gap:6px}#view-can .ui-panel{padding:7px 11px}#view-can .ui-panel h3{margin-bottom:4px}.ui-frame-panel .ui-table-scroll{max-height:135px}.ui-wire-panel .ui-wave-scroll{margin:3px 0}.ui-bit-strip{height:19px}.ui-error-panel summary{font-size:10px}.ui-error-panel h3 span{font-size:10px;margin-left:10px}}
+.ui-uart-controls{margin-top:8px;border-top:1px solid #33505f;padding-top:7px}.ui-uart-controls summary{cursor:pointer;font-size:12px;color:#3fcfc0}.ui-uart-channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}.ui-uart-channel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #33505f;padding:6px;font:10px Consolas,monospace}.ui-uart-channel label{display:flex;gap:4px;align-items:center}.ui-uart-channel select{padding:2px;font-size:10px}.ui-uart-controls .ui-actions{margin-top:5px}.ui-uart-controls button,.ui-uart-controls select{background:#1a2e3f;color:#f3f8fb;border:1px solid #33505f;border-radius:4px;font-size:10px;padding:4px}.ui-uart-controls .ui-readout{max-height:85px;overflow:auto}.ui-uart-controls .ui-muted{font-size:10px}.ui-heading-row{display:flex;align-items:center;gap:5px}.ui-compass{width:39px;height:39px;flex-shrink:0}.ui-mini-pfd h3 span{font-size:10px}.ui-pfd-details small{font-size:9px;color:#f0b44a}@media(max-width:600px){.ui-uart-channels{grid-template-columns:1fr}}
+.ui-uart-channel label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ui-uart-channel select{max-width:110px}
+.ui-replay-details{margin:8px 0}
+.ui-replay-details[open]>summary{margin-bottom:8px}
+.ui-replay-details input[type=number]{width:100px}
+.ui-settings-label{display:grid;gap:5px;font-size:12px;color:#9fb4c2}
+.ui-settings-label textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:80px;resize:vertical;background:#0a141d;border:1px solid #33505f;border-radius:5px;color:#dde9ef;padding:8px;font:11px/1.5 monospace}
+.ui-replay-details .ui-actions{flex-wrap:wrap}
+
+/* Optional labs share one collapsed row so the main CAN instrument fits laptops. */
+.ui-optional-tools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start;margin-top:7px}
+.ui-optional-tools>details,.ui-optional-tools>div{flex:0 1 auto;min-width:0}
+.ui-optional-tools details{margin:0;padding:0;border:0;background:transparent}
+.ui-optional-tools summary{font-size:11px;line-height:18px;cursor:pointer}
+.ui-optional-tools>details[open],.ui-optional-tools>div:has(details[open]){flex-basis:100%}
+.ui-optional-tools details[open]{width:100%}
+.ui-optional-tools details[open]>summary{margin-bottom:7px}
+
+/* CAN lab: one screen with TX, RX and the three-channel bus waveform */
+#view-can{overflow:hidden!important}
+#view-can .ui-shell.can-shell{height:100%;min-height:0;gap:6px;padding:9px 14px;overflow:hidden}
+#view-can .can-shell .ui-title{gap:8px;min-height:38px}
+#view-can .can-shell .ui-title .ui-muted{font-size:10px}
+#view-can .can-shell .ui-tx{padding:8px 11px}
+#view-can .can-shell .ui-tx h3{margin-bottom:3px}
+#view-can .can-shell .ui-optional-tools{position:relative;display:flex;gap:8px;align-items:center;margin-top:3px}
+#view-can .can-shell .ui-optional-tools>details{max-height:26px}
+#view-can .can-shell .ui-optional-tools>details:not([open]){max-height:26px}
+#view-can .can-shell .ui-optional-tools>details[open]{position:fixed;z-index:1000;top:10vh;left:12vw;right:12vw;max-height:76vh;overflow-y:auto;background:#132433;border:2px solid #3fcfc0;border-radius:9px;padding:15px;box-shadow:0 0 0 400vmax #0009}
+#view-can .can-shell .ui-optional-tools>details[open] summary{font-size:15px;margin:0 0 12px}
+#view-can .can-shell .ui-optional-tools #diagnostic-practice-host>details[open]{position:fixed;z-index:1000;top:10vh;left:12vw;right:12vw;max-height:76vh;overflow-y:auto;background:#132433;border:2px solid #3fcfc0;padding:15px;box-shadow:0 0 0 400vmax #0009}
+#view-can .can-shell #ui-content{flex:1;min-height:0;overflow:hidden}
+#view-can .can-workspace-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(94px,1fr) minmax(165px,1.8fr) minmax(83px,.8fr) minmax(57px,.6fr);gap:6px;height:100%;min-height:0}
+#view-can .can-workspace-grid .ui-panel{min-height:0;overflow:hidden;padding:8px 10px}
+#view-can .can-rx{grid-column:1/3}
+#view-can .can-wave{grid-column:1/3;display:flex;flex-direction:column}
+#view-can .can-meta{grid-column:1}
+#view-can .can-controller{grid-column:2}
+#view-can .can-history{grid-column:1/3}
+#view-can .can-foot{display:none}
+#view-can .can-rxgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#view-can .can-rxgrid>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#view-can .can-rxgrid span{color:#9fb4c2;font-size:10px}
+#view-can .can-rxgrid strong{font:11px Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-can .can-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#view-can .can-svg{flex:1;min-height:95px;width:100%;background:#0a141d;border:1px solid #24394b;border-radius:4px}
+#view-can .can-scope-note{font:10px Consolas;color:#9fb4c2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.7}
+#view-can .can-inspector{display:flex;justify-content:space-between;gap:10px;font:10px Consolas;color:#3fcfc0}
+#view-can .can-meta>div{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font:11px Consolas}
+#view-can .can-meta p,#view-can .can-controller p{font:11px Consolas;line-height:1.4;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-can .can-frames{display:flex;gap:6px;white-space:nowrap;overflow:hidden}
+#view-can .can-frames .can-frame{flex:1;overflow:hidden;text-overflow:ellipsis;padding:4px 7px!important;white-space:nowrap;font:11px Consolas!important}
+#view-can .can-frames .can-current{background:#173d45}
+#view-can .can-shell .ui-title h2{font-size:15px}
+@media(max-height:850px){#view-can .ui-shell.can-shell{padding:5px 12px;gap:3px}#view-can .can-shell .ui-title{min-height:30px}#view-can .can-workspace-grid{grid-template-rows:minmax(72px,1fr) minmax(140px,1.8fr) minmax(66px,.85fr) minmax(45px,.6fr);gap:4px}#view-can .can-workspace-grid .ui-panel{padding:5px 9px}#view-can .can-svg{min-height:85px}#view-can .can-shell .ui-tx{padding:5px 10px}#view-can .can-rxgrid{gap:5px}}
+@media(max-width:1000px){#view-can .can-rxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#view-can .can-workspace-grid{grid-template-rows:minmax(102px,1fr) minmax(155px,1.8fr) minmax(80px,.85fr) minmax(54px,.6fr)}#view-can .can-shell .ui-title .ui-muted{display:none}}
+
+/* B10: match original RS-232 spatial hierarchy. CAN-only styles, no RS-232 changes. */
+#view-can .layout-shell{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(205px,1fr) minmax(205px,1fr) minmax(350px,2.05fr);grid-template-rows:43px minmax(190px,1.16fr) minmax(245px,.94fr);gap:9px!important;padding:10px 12px!important;height:100%;min-height:0;overflow:hidden}
+#view-can .layout-header{grid-column:1/-1;grid-row:1;display:flex;justify-content:space-between;min-height:0!important;padding:0 2px}
+#view-can .layout-header h2{font-size:15px;margin:0;color:#3fcfc0}
+#view-can .layout-header .ui-muted{font-size:10px}
+#view-can .layout-link{display:flex;align-items:center;gap:9px}
+#view-can .layout-link button{font-size:11px;padding:5px 9px}
+#view-can .layout-shell>.ui-tx{grid-column:1;grid-row:2;min-height:0;display:flex;flex-direction:column;gap:8px;padding:11px!important}
+#view-can .layout-shell>.ui-tx>.ui-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#view-can .layout-shell>.ui-tx>.ui-actions label{width:100%;font-size:11px}
+#view-can .layout-shell>.ui-tx>.ui-actions input,#view-can .layout-shell>.ui-tx>.ui-actions select{box-sizing:border-box;width:100%!important;max-width:none;height:32px}
+#view-can .layout-shell>.ui-tx #ui-manual-send{width:100%;font-weight:700;background:#5aa8e8}
+#view-can .layout-shell>.ui-tx .ui-data-input{min-width:0;flex:none}
+#view-can .layout-shell>.ui-tx #ui-manual-result{font-size:9px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#view-can .layout-shell>.ui-tx .ui-optional-tools{margin-top:auto;gap:3px 8px}
+#view-can .layout-shell>.ui-tx .ui-optional-tools summary{font-size:10px;line-height:1.45}
+#view-can .layout-shell #ui-content{display:contents!important}
+#view-can .layout-shell .can-workspace-grid{display:contents!important}
+#view-can .layout-shell .can-rx{grid-column:2;grid-row:2;min-height:0;overflow:hidden;padding:11px!important}
+#view-can .layout-shell .can-rxgrid{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+#view-can .layout-shell .can-rxgrid>div{padding-bottom:6px;border-bottom:1px solid #24394b}
+#view-can .layout-shell .can-rxgrid strong{white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.45}
+#view-can .layout-shell .can-rxgrid span{font-size:10px}
+#view-can .layout-shell .can-monitor{grid-column:3;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px!important}
+#view-can .layout-shell .can-monitor-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #24394b;padding-bottom:8px}
+#view-can .layout-shell .can-monitor-head h3{margin:0}
+#view-can .layout-shell .can-monitor-body{background:#070d14;flex:1;min-height:0;padding:10px;overflow:hidden;border-radius:3px;display:flex;flex-direction:column;gap:10px}
+#view-can .layout-shell .can-monitor-body>section{border-bottom:1px solid #24394b;padding-bottom:9px;min-height:0}
+#view-can .layout-shell .can-monitor-body h3{font-size:10px;margin-bottom:4px}
+#view-can .layout-shell .can-meta>div{display:flex;flex-direction:column;gap:3px;white-space:normal;font-size:11px}
+#view-can .layout-shell .can-controller p{white-space:normal;overflow-wrap:anywhere;margin:3px 0}
+#view-can .layout-shell .can-frames{display:flex;flex-direction:column;gap:3px;overflow:hidden}
+#view-can .layout-shell .can-frames .can-frame{flex:none;text-align:left;min-height:22px;font-size:10px!important;padding:3px 6px!important}
+#view-can .layout-shell .can-wave{grid-column:1/3;grid-row:3;display:flex;flex-direction:column;min-height:0;padding:11px!important}
+#view-can .layout-shell .can-wave .can-svg{flex:1;min-height:85px}
+#view-can .layout-shell .can-head h3{font-size:11px;margin:0}
+#view-can .layout-shell .can-stream{grid-column:3;grid-row:3;display:flex;flex-direction:column;gap:7px;min-height:0;padding:10px!important;overflow:hidden}
+#view-can .layout-shell .can-mode-buttons{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+#view-can .layout-shell .can-mode-buttons button{font-size:11px;padding:6px 4px}
+#view-can .layout-shell .ui-mode-selected{background:#24394b}
+#view-can .layout-shell .can-dataset{background:#070d14;border:1px dashed #24394b;border-radius:4px;padding:7px 8px;color:#4fd18f;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:11px Consolas,monospace;min-height:14px}
+#view-can .layout-shell .can-progress-track{height:5px;background:#24394b;border-radius:10px;overflow:hidden}
+#view-can .layout-shell .can-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#5aa8e8,#4fd18f);transition:width .1s}
+#view-can .layout-shell .can-play-buttons{display:grid;grid-template-columns:1fr 1fr 1fr 1fr minmax(60px,.95fr);gap:4px}
+#view-can .layout-shell .can-play-buttons button,#view-can .layout-shell .can-play-buttons select{font-size:10px;min-width:0;padding:5px 2px}
+#view-can .layout-shell #ui-play{background:#33505f}
+#view-can .layout-shell #ui-stop{background:#24394b}
+#view-can .layout-shell .can-session{min-width:0}
+#view-can .layout-shell .can-session label{display:flex;align-items:center;gap:8px;font-size:10px}
+#view-can .layout-shell #ui-session-select{flex:1;min-width:0;max-width:100%;font-size:11px;padding:5px}
+#view-can .layout-shell #ui-clock{font:11px Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-can .layout-shell #ui-summary{font-size:10px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-can .layout-badge{font:700 9px Consolas,monospace;background:#24394b;color:#3fcfc0;padding:3px 5px;border-radius:3px;float:right}
+@media(max-height:820px){#view-can .layout-shell{grid-template-rows:32px minmax(170px,1.1fr) minmax(180px,.9fr);gap:5px!important;padding:6px 9px!important}#view-can .layout-shell>.ui-tx>.ui-actions{gap:3px}#view-can .layout-shell>.ui-tx>.ui-actions input,#view-can .layout-shell>.ui-tx>.ui-actions select{height:26px}#view-can .layout-shell .can-rxgrid{gap:5px;margin-top:5px}#view-can .layout-shell .can-monitor-body{gap:3px;padding:5px}#view-can .layout-shell .can-stream{gap:4px}}
+@media(max-width:1100px){#view-can .layout-shell{grid-template-columns:minmax(150px,1fr) minmax(150px,1fr) minmax(280px,1.6fr)}#view-can .layout-shell .can-play-buttons{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row}}
+
+#view-can .layout-shell .layout-scope-nav{display:flex;justify-content:space-between;align-items:center;gap:6px;font:10px Consolas,monospace;color:#9fb4c2;margin:3px 0}
+#view-can .layout-shell .layout-scope-nav button{padding:3px 7px;font-size:10px}
+
+/* B11: single accessible optional-tools dialog. Append to body: no clipping by CAN grid. */
+.modal-overlay[hidden]{display:none!important}
+.modal-overlay{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:clamp(10px,3vw,28px);background:rgba(5,9,14,.83)}
+.modal-dialog{box-sizing:border-box;display:flex;flex-direction:column;min-width:0;width:min(940px,100%);height:auto;max-height:calc(100dvh - 24px);overflow:hidden;background:#132433;border:1px solid #5aa8e8;border-radius:9px;box-shadow:0 16px 54px #000c;color:#dde9ef;font:12px/1.45 Arial,sans-serif}
+.modal-dialog-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 15px;border-bottom:1px solid #33505f;color:#8be8de}
+.modal-dialog-bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.modal-dialog-content{min-width:0;overflow-y:auto;overflow-x:hidden;padding:12px 15px 16px;overscroll-behavior:contain}
+.modal-dialog-content>details{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.modal-dialog-content>details>summary{display:none!important}
+.modal-dialog button,.modal-dialog select,.modal-dialog input,.modal-dialog textarea{box-sizing:border-box;max-width:100%;background:#24394b;color:#f3f8fb;border:1px solid #4c6878;border-radius:5px;padding:6px 8px;font:12px Arial,sans-serif}
+.modal-dialog button{cursor:pointer;min-height:32px}
+.modal-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.modal-dialog button:focus-visible,.modal-dialog select:focus-visible,.modal-dialog input:focus-visible{outline:2px solid #8be8de;outline-offset:2px}
+.modal-dialog .ui-advanced-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:0}
+.modal-dialog .ui-advanced-grid>label{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:11px;overflow-wrap:anywhere}
+.modal-dialog .ui-advanced-grid>label>input:not([type=checkbox]),.modal-dialog .ui-advanced-grid>label>select{display:block;min-width:0;width:100%;margin-top:3px}
+.modal-dialog .ui-advanced-grid>button{white-space:normal;overflow-wrap:anywhere;font-size:11px}
+.modal-dialog .ui-actions,.modal-dialog .practice-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.modal-dialog .ui-actions>*{min-width:0}
+.modal-dialog .practice-tools textarea{flex:1 1 230px;min-width:180px;max-width:100%;resize:vertical}
+.modal-dialog .ui-replay-details .ui-settings-label textarea{max-width:100%;min-height:80px;resize:vertical}
+.modal-dialog .ui-replay-details input[type=number]{width:110px}
+.modal-dialog .ui-uart-channels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modal-dialog .ui-readout,.modal-dialog pre{white-space:pre-wrap;word-break:break-word;max-width:100%}
+@media(max-width:680px){.modal-dialog .ui-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.modal-dialog .ui-uart-channels{grid-template-columns:1fr}.modal-dialog-content{padding:9px}}
+@media(max-height:600px){.modal-overlay{padding:6px}.modal-dialog{max-height:calc(100dvh - 12px)}.modal-dialog-bar{padding:6px 10px}}
+
+/* Flight GCS: its own styles only - no CAN / RS-232 / AIS selectors */
+#view-flight{background:#070d14!important;color:#dde9ef;overflow:hidden!important;min-height:0}
+#view-flight .ui-shell.g2-shell{height:100%;min-height:0;overflow:hidden;box-sizing:border-box;padding:12px 16px;gap:8px;display:flex;flex-direction:column}
+#view-flight .g2-header{min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#view-flight .g2-header h2{font:700 17px/1.15 system-ui,sans-serif;letter-spacing:.04em;color:#8be8de;margin:0}
+#view-flight .g2-header p{margin:4px 0 0;color:#9fb4c2;letter-spacing:.06em;font:10px system-ui,sans-serif}
+#view-flight .g2-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+#view-flight .g2-route{color:#4fd18f;font:10px Consolas,monospace;white-space:nowrap}
+#view-flight .g2-source{background:#0e1b27;border:1px solid #24394b;border-radius:5px;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 12px;min-height:24px}
+#view-flight .g2-source-main{display:flex;gap:12px;align-items:center;min-width:0}
+
+#view-flight .g2-source-main strong{font:11px Consolas,monospace;color:#c3d3dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+#view-flight .g2-content{flex:1;min-height:0;overflow:hidden}
+#view-flight .g2-layout{height:100%;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(345px,1fr);gap:10px;min-height:0}
+#view-flight .g2-card,#view-flight .g2-map{background:#0e1b27;border:1px solid #24394b;border-radius:6px;min-width:0;box-sizing:border-box}
+#view-flight .g2-map{display:flex;flex-direction:column;min-height:0;padding:9px}
+#view-flight .g2-section-title{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:20px;font:11px system-ui,sans-serif;color:#8be8de;letter-spacing:.045em;margin-bottom:6px}
+#view-flight .g2-muted{color:#9fb4c2;font:10px Consolas,monospace}
+#view-flight .g2-map .ui-flight-map{height:auto;flex:1;min-height:0;overflow:hidden;border:1px solid #24394b;border-radius:4px;background:#0e1b27}
+
+#view-flight .g2-side{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(165px,1.48fr) minmax(104px,.83fr) minmax(100px,.77fr);gap:8px}
+#view-flight .g2-card{padding:10px 12px;min-height:0;overflow:hidden}
+#view-flight .g2-pfd{display:flex;flex-direction:column}
+
+#view-flight .g2-tape{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:#0a141d;border:1px solid #24394b;border-radius:3px;min-width:0}
+#view-flight .g2-tape>span:first-child,#view-flight .g2-tape>span:nth-child(3){font:9px Consolas,monospace;color:#9fb4c2}
+#view-flight .g2-value{font:700 clamp(15px,1.5vw,23px)/1.1 Consolas,monospace;color:#f3f8fb;white-space:nowrap}
+#view-flight .g2-value small{font:10px Consolas,monospace;color:#9fb4c2;margin-left:4px}
+#view-flight .g2-mini{font:9px Consolas,monospace;color:#6f8797}
+#view-flight .g2-adi{min-height:0;position:relative;overflow:hidden;background:#132433;border:2px solid #4c6878;border-radius:4px}
+#view-flight .g2-adi-scene{position:absolute;inset:-60%;transform-origin:50% 50%}
+
+#view-flight .g2-adi-sky{background:#5aa8e8;height:50%;flex:none}
+
+#view-flight .g2-pitch-lines{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+
+#view-flight .g2-adi-marker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:0;color:#f8d898;text-shadow:0 0 2px #0a141d;z-index:2}
+
+#view-flight .g2-adi-marker b{font-size:12px}
+
+#view-flight .g2-att-line{display:flex;justify-content:space-around;gap:6px;padding-top:7px;color:#9fb4c2;font:10px Consolas,monospace}
+
+#view-flight .g2-nav-data{display:flex;flex-direction:column}
+
+#view-flight .g2-nav-pair>div{min-width:0;display:flex;align-items:center;gap:6px}
+
+#view-flight .g2-nav-pair .g2-value{font-size:clamp(11px,1.08vw,16px)}
+#view-flight .g2-health{display:flex;flex-direction:column;gap:5px}
+#view-flight .g2-health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;font:10px Consolas,monospace}
+
+#view-flight .g2-quality{font:9px Consolas,monospace;color:#9fb4c2;white-space:nowrap}
+#view-flight .g2-quality.valid{color:#4fd18f}
+#view-flight .g2-quality.stale{color:#f0b44a}
+#view-flight .g2-quality.invalid{color:#f8b0bb}
+#view-flight .g2-power{display:flex;gap:15px;font:10px Consolas,monospace;color:#9fb4c2}
+#view-flight .g2-power .g2-value{font-size:12px}
+#view-flight .g2-note{margin:0;font:9px/1.3 Consolas,monospace;color:#6f8797}
+
+#view-flight .g2-extra{position:relative;flex:none;max-height:25px;z-index:11;font:10px Consolas,monospace;color:#9fb4c2}
+#view-flight .g2-extra>summary{cursor:pointer;width:max-content;list-style:none}
+#view-flight .g2-extra[open]{max-height:40vh}
+
+#view-flight .g2-extra .g2-live-controls{display:block}
+#view-flight .ui-map-tools{display:flex!important;flex-wrap:wrap!important;gap:4px!important;max-width:calc(100% - 12px)}
+#view-flight .ui-map-tools button,#view-flight .ui-map-tools label{font-size:10px!important;padding:4px 6px!important;background:#12243acb!important;color:#c3d3dc!important;border:1px solid #4c6878!important}
+#view-flight .ui-map-pose{font-size:10px!important;background:#081624dc!important;color:#c3d3dc!important}
+@media(max-height:820px){#view-flight .ui-shell.g2-shell{padding:7px 10px;gap:5px}#view-flight .g2-side{grid-template-rows:minmax(150px,1.35fr) minmax(94px,.85fr) minmax(98px,.85fr)}#view-flight .g2-card{padding:6px 9px}#view-flight .g2-header{min-height:38px}#view-flight .g2-header h2{font-size:14px}#view-flight .g2-nav-pair .g2-value{font-size:12px}}
+@media(max-width:1050px){#view-flight .g2-layout{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}#view-flight .g2-source-warning{display:none}#view-flight .g2-tape{gap:4px}}
+
+#view-flight .g2-inspect-overlay[hidden]{display:none!important}
+#view-flight .g2-inspect-overlay{position:fixed;inset:0;z-index:2200;background:#02070cc9;display:grid;place-items:center;padding:20px;box-sizing:border-box}
+#view-flight .g2-inspect-dialog{background:#132433;border:1px solid #6f8797;border-radius:6px;width:min(960px,calc(100vw - 28px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 90px #0009}
+#view-flight .g2-inspect-dialog header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #33505f;color:#8be8de}
+#view-flight .g2-inspect-body{overflow:auto;min-height:0;padding:10px}
+#view-flight .g2-inspect-body .ui-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:750px){#view-flight .g2-inspect-body .ui-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* P1 flight display presentation; no changes to receiver telemetry */
+
+#view-flight .g2-bank-pointer{position:absolute;top:17px;left:50%;transform:translateX(-50%);font-size:9px;color:#f8d898;z-index:3;pointer-events:none}
+
+#view-flight .ui-map-pose{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:calc(100% - 55px);box-sizing:border-box}
+#view-flight .ui-map-history{box-sizing:border-box}
+
+/* Integrated release: reserve a real row for the instrument-suite status strip.
+   Four instrument rows are sized independently; no implicit oversized grid track. */
+#view-flight .g2-side{
+  grid-template-rows: minmax(0,auto) minmax(185px,1.35fr) minmax(92px,.62fr) minmax(92px,.62fr) minmax(190px,1.5fr);
+  align-content:stretch;overflow:auto;scrollbar-gutter:stable;
+}
+#view-flight .g2-side>.g33-system-strip{margin:0;min-height:0;align-self:start;max-height:56px;overflow:hidden}
+
+#view-flight .g2-side>.g2-card{min-height:0;overflow:hidden}
+
+@media(max-height:850px){
+ #view-flight .g2-side{grid-template-rows:auto minmax(180px,1.35fr) minmax(88px,.62fr) minmax(88px,.62fr) minmax(180px,1.4fr)}
+}
+@media(max-width:1100px){#view-flight .g2-layout{grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr)}}
+@media(max-width:800px){#view-flight .g2-content{overflow:auto}#view-flight .g2-layout{height:auto;min-height:900px;grid-template-columns:minmax(0,1fr)}#view-flight .g2-map{min-height:450px}#view-flight .g2-side{min-height:620px}}
+
+/* Visual refinement only: preserve existing CAN layout and behavior.
+   Share the original RS-232 application's design tokens. */
+#view-can{background:var(--bg-dark,#070d14);color:var(--text-main,#dde9ef);font-family:inherit}
+#view-can .ui-panel,#view-can .can-meta,#view-can .can-controller,#view-can .can-history{background:var(--panel-bg,#0e1b27);border-color:var(--panel-border,#1a2e3f);box-shadow:none}
+#view-can .ui-panel h3,#view-can .layout-header h2,#view-can .ui-title h2{color:var(--accent-blue,#3fcfc0);letter-spacing:.015em}
+#view-can .ui-muted,#view-can .can-scope-note{color:var(--text-muted,#9fb4c2)}
+#view-can .ui-status{color:var(--accent-green,#4fd18f)}
+#view-can .ui-warn{color:var(--accent-amber,#f0b44a)}
+#view-can .ui-error{color:var(--accent-red,#f06478)}
+#view-can .ui-shell button,#view-can .ui-shell select,#view-can .ui-shell input{background:#1a2e3f;border:1px solid var(--panel-border,#1a2e3f);border-radius:5px;color:var(--text-main,#dde9ef);font-family:inherit}
+#view-can .ui-shell button:hover{background:#24394b;border-color:var(--accent-blue,#3fcfc0)}
+#view-can .layout-shell>.ui-tx #ui-manual-send{background:#173d45;color:#fff;border-color:#3fcfc0}
+#view-can .ui-shell :focus-visible{outline:2px solid var(--accent-blue,#3fcfc0);outline-offset:2px}
+#view-can .can-frame{transition:background-color .12s ease,border-color .12s ease}
+
+/* Expanded receiver instrument lives outside #view-flight: restore original card styles. */
+
+.g33-reliable-content .g2-header h2{font:700 17px/1.15 system-ui,sans-serif;letter-spacing:.04em;color:#8be8de;margin:0}
+
+.g33-reliable-content .g2-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.g33-reliable-content .g2-route{color:#4fd18f;font:10px Consolas,monospace;white-space:nowrap}
+
+.g33-reliable-content .g2-source-main{display:flex;gap:12px;align-items:center;min-width:0}
+
+.g33-reliable-content .g2-source-main strong{font:11px Consolas,monospace;color:#c3d3dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.g33-reliable-content .g2-content{flex:1;min-height:0;overflow:hidden}
+
+.g33-reliable-content .g2-card,#view-flight .g2-map{background:#0e1b27;border:1px solid #24394b;border-radius:6px;min-width:0;box-sizing:border-box}
+
+.g33-reliable-content .g2-section-title{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:20px;font:11px system-ui,sans-serif;color:#8be8de;letter-spacing:.045em;margin-bottom:6px}
+
+.g33-reliable-content .g2-map .ui-flight-map{height:auto;flex:1;min-height:0;overflow:hidden;border:1px solid #24394b;border-radius:4px;background:#0e1b27}
+
+.g33-reliable-content .g2-side{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(165px,1.48fr) minmax(104px,.83fr) minmax(100px,.77fr);gap:8px}
+
+.g33-reliable-content .g2-pfd{display:flex;flex-direction:column}
+
+.g33-reliable-content .g2-tape{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:#0a141d;border:1px solid #24394b;border-radius:3px;min-width:0}
+.g33-reliable-content .g2-tape>span:first-child,#view-flight .g2-tape>span:nth-child(3){font:9px Consolas,monospace;color:#9fb4c2}
+.g33-reliable-content .g2-value{font:700 clamp(15px,1.5vw,23px)/1.1 Consolas,monospace;color:#f3f8fb;white-space:nowrap}
+
+.g33-reliable-content .g2-mini{font:9px Consolas,monospace;color:#6f8797}
+
+.g33-reliable-content .g2-adi-scene{position:absolute;inset:-60%;transform-origin:50% 50%}
+
+.g33-reliable-content .g2-adi-sky{background:#5aa8e8;height:50%;flex:none}
+
+.g33-reliable-content .g2-pitch-lines{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+
+.g33-reliable-content .g2-adi-marker{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:0;color:#f8d898;text-shadow:0 0 2px #0a141d;z-index:2}
+
+.g33-reliable-content .g2-adi-marker b{font-size:12px}
+
+.g33-reliable-content .g2-att-line{display:flex;justify-content:space-around;gap:6px;padding-top:7px;color:#9fb4c2;font:10px Consolas,monospace}
+
+.g33-reliable-content .g2-nav-data{display:flex;flex-direction:column}
+
+.g33-reliable-content .g2-nav-pair>div{min-width:0;display:flex;align-items:center;gap:6px}
+
+.g33-reliable-content .g2-nav-pair .g2-value{font-size:clamp(11px,1.08vw,16px)}
+
+.g33-reliable-content .g2-health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px;font:10px Consolas,monospace}
+
+.g33-reliable-content .g2-quality{font:9px Consolas,monospace;color:#9fb4c2;white-space:nowrap}
+
+.g33-reliable-content .g2-quality.stale{color:#f0b44a}
+
+.g33-reliable-content .g2-power{display:flex;gap:15px;font:10px Consolas,monospace;color:#9fb4c2}
+
+.g33-reliable-content .g2-note{margin:0;font:9px/1.3 Consolas,monospace;color:#6f8797}
+
+.g33-reliable-content .g2-extra{position:relative;flex:none;max-height:25px;z-index:11;font:10px Consolas,monospace;color:#9fb4c2}
+
+.g33-reliable-content .g2-extra[open]{max-height:40vh}
+
+.g33-reliable-content .g2-extra .g2-live-controls{display:block}
+
+.g33-reliable-content .g2-inspect-overlay{position:fixed;inset:0;z-index:2200;background:#02070cc9;display:grid;place-items:center;padding:20px;box-sizing:border-box}
+
+.g33-reliable-content .g2-inspect-dialog header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #33505f;color:#8be8de}
+
+.g33-reliable-content .g2-inspect-body .ui-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+.g33-reliable-content .g2-bank-pointer{position:absolute;top:17px;left:50%;transform:translateX(-50%);font-size:9px;color:#f8d898;z-index:3;pointer-events:none}
+
+.g33-reliable-content .g2-side>.g33-system-strip{margin:0;min-height:0;align-self:start;max-height:56px;overflow:hidden}
+
+.g33-reliable-content .g2-side>.g2-card{min-height:0;overflow:hidden}
+
+.g33-reliable-content>.g2-card{justify-content:flex-start!important;gap:14px!important;padding:clamp(16px,2vw,28px)!important;overflow:auto!important}
+
+.g33-reliable-content>.g2-pfd .g2-adi{min-height:270px!important}
+
+.g33-reliable-content>.g2-nav-data .g2-nav-pair>div{justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important}
+
+.g33-reliable-content>.g2-health .g2-health-grid{font-size:clamp(11px,1.3vw,16px)!important;gap:12px!important}
+
+.g33-reliable-content>.g2-health .g2-power .g2-value{font-size:clamp(20px,3vw,38px)!important}
+
+@media(max-width:680px){.g33-reliable-content>.g2-nav-data .g2-nav-pair{min-height:130px!important}}
+
+/* Flight GCS professional telemetry matrix: scoped to the existing inspector. */
+
+#view-flight .gpro-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+
+#view-flight .gpro-meta b{font:10px Consolas,monospace;letter-spacing:.09em;color:#9fb4c2}
+
+#view-flight .gpro-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+#view-flight .gpro-group>header{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #24394b;background:#132433}
+
+#view-flight .gpro-status{font:10px Consolas,monospace;color:#9fb4c2}
+
+#view-flight .gpro-status[data-state="STALE"]{color:#f0b44a}
+
+#view-flight .gpro-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#24394b}
+
+#view-flight .gpro-field>span{font:10px Consolas,monospace;color:#9fb4c2}
+
+#view-flight .gpro-field small{font:10px Consolas,monospace;color:#9fb4c2}
+
+#view-flight .g2-inspect-dialog{width:min(1120px,calc(100vw - 28px))}
+#view-flight .g2-inspect-body{padding:16px}
+@media(max-width:700px){#view-flight .gpro-groups{grid-template-columns:1fr}}
+
+/* Flight GCS: dense overview + readable full RX inspector. */
+
+#view-flight .gpro-health-extra>div{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;background:#0e1b27;border:1px solid #24394b;padding:6px 8px;border-radius:4px}
+
+#view-flight .gpro-health-extra .g2-value{font:600 13px Consolas,monospace}
+
+#view-flight .gpro-all-signals:hover,#view-flight .gpro-all-signals:focus-visible{background:#24394b;outline:2px solid #3fcfc0;outline-offset:1px}
+#view-flight .g2-inspect-dialog{display:flex;flex-direction:column;max-height:calc(100dvh - 30px);min-height:0}
+#view-flight .g2-inspect-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+
+#view-flight .gpro-group{align-self:start}
+
+/* Flight deck: one fixed flight instrument surface.
+   No Flight GCS expand cards, modal sheets, or secondary data views.
+   Every decoded signal remains present on the main canvas. */
+#view-flight{background:#070d14;color:#dde9ef;overflow:hidden}
+#view-flight .gcs-shell{box-sizing:border-box;height:100%;min-height:0;padding:clamp(8px,.75vw,14px);gap:8px;overflow:hidden;font-family:Inter,"Segoe UI",Arial,sans-serif}
+#view-flight .gcs-header{min-height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 5px}
+#view-flight .gcs-brand{display:flex;align-items:center;gap:12px;min-width:0}
+#view-flight .gcs-brand-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #6f8797;background:#132433;color:#f3f8fb;font:800 20px/1 "Segoe UI",sans-serif;letter-spacing:-.08em}
+#view-flight .gcs-brand>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view-flight .gcs-brand strong{font:700 clamp(16px,1.2vw,20px)/1.2 "Segoe UI",sans-serif;letter-spacing:.075em;color:#f3f8fb}
+#view-flight .gcs-brand small{font:500 9px/1.2 "Segoe UI",sans-serif;letter-spacing:.16em;color:#9fb4c2;white-space:nowrap}
+#view-flight .gcs-header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#view-flight .gcs-session{font:11px/1.1 Consolas,"SFMono-Regular",monospace;color:#9fb4c2;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-flight .gcs-header button{border:1px solid #33505f;border-radius:2px;background:#0e1b27;color:#c3d3dc;padding:6px 12px;font:650 10px/1.2 "Segoe UI",sans-serif;letter-spacing:.07em;cursor:pointer}
+#view-flight .gcs-header button:hover{border-color:#9fb4c2;background:#1a2e3f}
+#view-flight .gcs-header button:focus-visible{outline:2px solid #c3d3dc;outline-offset:3px}
+#view-flight .gcs-status-line{min-height:32px;flex:none;display:flex;align-items:center;gap:13px;padding:5px 12px;box-sizing:border-box;border:1px solid #24394b;background:#0e1b27;white-space:nowrap;font:11px Consolas,monospace;color:#c3d3dc;min-width:0}
+#view-flight .gcs-recorded{padding-left:9px;border-left:3px solid #4fd18f;color:#c3d3dc;font-weight:700}
+#view-flight #ui-flight-source{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
+#view-flight #gcs-replay-position{font-variant-numeric:tabular-nums;color:#dde9ef}
+#view-flight .gcs-disclaimer-label{color:#6f8797;font-size:10px}
+#view-flight .gcs-content{flex:1;min-height:0;overflow:hidden}
+#view-flight .gcs-layout{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);grid-template-rows:minmax(300px,1.62fr) minmax(210px,.85fr);gap:9px;align-content:stretch}
+#view-flight .gcs-side{display:contents!important}
+#view-flight .gcs-side>.gcs-pfd{grid-column:1;grid-row:1}
+#view-flight .gcs-side>.gcs-readouts{grid-column:1 / -1;grid-row:2}
+#view-flight .gcs-pfd,#view-flight .gcs-map,#view-flight .gcs-readouts{box-sizing:border-box;background:#0a141d;border:1px solid #33505f;border-radius:3px;min-width:0;min-height:0;box-shadow:inset 0 1px 0 #ffffff08}
+#view-flight .gcs-pfd{padding:10px 14px 7px!important;display:flex;flex-direction:column;gap:5px!important;overflow:hidden!important}
+#view-flight .gcs-panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;flex:none;margin:0}
+#view-flight .gcs-panel-title>div{display:flex;align-items:baseline;gap:12px;min-width:0}
+#view-flight .gcs-panel-title strong{font:700 12px/1.1 "Segoe UI",sans-serif;letter-spacing:.095em;color:#dde9ef;white-space:nowrap}
+#view-flight .gcs-panel-title>div>span{color:#6f8797;font:10px Consolas,monospace;letter-spacing:.02em;white-space:nowrap}
+#view-flight .gcs-state-box{font:700 10px Consolas,monospace;color:#9fb4c2;white-space:nowrap;font-variant-numeric:tabular-nums}
+#view-flight .gcs-state-box[data-state="VALID"],#view-flight .gcs-state-box[data-state="HISTORY"]{color:#4fd18f}
+#view-flight .gcs-state-box[data-state="STALE"]{color:#f0b44a}
+#view-flight .gcs-state-box[data-state="INVALID"]{color:#f06478}
+#view-flight .gcs-pfd-svg-wrap{display:flex;align-items:center;justify-content:center;flex:1;min-height:0;overflow:hidden;background:#0a141d;border:1px solid #1a2e3f}
+#view-flight .gcs-pfd-svg{display:block;width:100%;height:100%;min-width:0;min-height:0}
+#view-flight .gcs-pfd-footer{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;color:#9fb4c2;font:11px Consolas,monospace;white-space:nowrap;overflow:hidden}
+#view-flight .gcs-pfd-footer b{color:#f3f8fb}
+#view-flight .gcs-map{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;padding:10px!important;overflow:hidden;min-height:0!important}
+#view-flight .gcs-map .gcs-panel-title{min-height:28px}
+#view-flight .gcs-map .ui-flight-map{height:auto!important;flex:1;min-height:0;overflow:hidden;border:1px solid #33505f;border-radius:0;background:#0e1b27}
+#view-flight .gcs-small-status{font:10px Consolas,monospace;color:#9fb4c2;white-space:nowrap}
+#view-flight .gcs-map-footer{display:flex;justify-content:space-between;gap:10px;color:#9fb4c2;font:10px Consolas,monospace;line-height:1.2;white-space:nowrap}
+#view-flight .gcs-readouts{display:flex;flex-direction:column;gap:6px;padding:8px 10px!important;overflow:hidden}
+#view-flight .gcs-readout-head{min-height:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap}
+#view-flight .gcs-readout-head strong{font:700 11px "Segoe UI",sans-serif;letter-spacing:.1em;color:#dde9ef}
+#view-flight .gcs-readout-head span{font:10px Consolas,monospace;color:#6f8797}
+#view-flight .gcs-groups{flex:1;min-height:0;display:grid;grid-template-columns:1.02fr 1.16fr .83fr 1.24fr 1fr;gap:7px}
+#view-flight .gcs-group{background:#0e1b27;border:1px solid #24394b;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+#view-flight .gcs-group>header{min-height:27px;flex:none;padding:5px 8px;background:#132433;border-bottom:1px solid #33505f;display:flex;align-items:center;justify-content:space-between;gap:4px}
+#view-flight .gcs-group>header>span{color:#c3d3dc;font:700 10px Consolas,monospace;letter-spacing:.025em;white-space:nowrap}
+#view-flight .gcs-group>header .gcs-state-box{font-size:9px}
+#view-flight .gcs-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);flex:1;min-height:0}
+#view-flight .gcs-cell{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 9px;border-right:1px solid #24394b;border-bottom:1px solid #24394b}
+#view-flight .gcs-cell:nth-child(even){border-right:0}
+#view-flight .gcs-cell-label{font:600 10px/1.1 "Segoe UI",sans-serif;letter-spacing:.04em;color:#9fb4c2;white-space:nowrap}
+#view-flight .gcs-cell-value{font:650 clamp(14px,1.12vw,20px)/1.15 Consolas,"SFMono-Regular",monospace;color:#f3f8fb;white-space:nowrap;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#view-flight .gcs-cell-value small{font:11px Consolas,monospace;color:#9fb4c2;letter-spacing:0;padding-left:4px}
+#view-flight .gcs-group-note{color:#6f8797;font:9px/1.25 "Segoe UI",sans-serif;padding:3px 8px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-flight .gcs-disclaimer{font:9px/1.1 Consolas,monospace;color:#6f8797;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-flight .ui-map-tools{top:9px!important;left:9px!important;right:auto!important;max-width:calc(100% - 18px)!important;padding:3px 5px!important;background:#07131fdf!important}
+#view-flight .ui-map-tools button,#view-flight .ui-map-tools label{font-size:9px!important;padding:3px 5px!important}
+#view-flight .ui-map-pose{left:7px!important;right:10px!important;bottom:22px!important;font-size:10px!important}
+#view-flight .ui-map-history{min-width:0}
+#view-flight .gcs-group:nth-child(4) .gcs-cell-value{font-size:clamp(13px,.95vw,16px)}
+#view-flight .gcs-group:nth-child(4) .gcs-cell-value small{font-size:9px}
+/* Ensure all 17 values remain accessible rather than clipping them at smaller widths. */
+@media(max-width:1440px){
+ #view-flight .gcs-layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(320px,1.3fr) auto;overflow:auto;align-content:start}
+ #view-flight .gcs-readouts{min-height:262px;overflow:visible}
+ #view-flight .gcs-groups{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(150px,auto)}
+ #view-flight .gcs-group{min-height:140px}
+ #view-flight .gcs-content{overflow:auto}
+ #view-flight .gcs-pfd{min-height:365px}
+ #view-flight .gcs-map{min-height:365px!important}
+ #view-flight .gcs-disclaimer{white-space:normal}
+}
+@media(max-width:900px){
+ #view-flight .gcs-shell{overflow:auto;height:auto;min-height:100%}
+ #view-flight .gcs-header{align-items:flex-start;flex-wrap:wrap}
+ #view-flight .gcs-status-line{flex-wrap:wrap;white-space:normal}
+ #view-flight .gcs-layout{display:flex;flex-direction:column;overflow:visible;height:auto}
+ #view-flight .gcs-side{display:contents!important}
+ #view-flight .gcs-pfd{height:min(68vw,550px);min-height:350px}
+ #view-flight .gcs-map{height:390px;min-height:390px!important}
+ #view-flight .gcs-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-flight .gcs-readouts{min-height:0}
+ #view-flight .gcs-group{min-height:145px}
+ #view-flight .gcs-content{overflow:visible}
+}
+@media(max-width:560px){
+ #view-flight .gcs-brand strong{font-size:14px}
+ #view-flight .gcs-brand small{font-size:8px}
+ #view-flight .gcs-header-right{gap:5px}
+ #view-flight .gcs-session{display:none}
+ #view-flight .gcs-panel-title>div>span{display:none}
+ #view-flight .gcs-groups{grid-template-columns:1fr}
+ #view-flight .gcs-group{min-height:165px}
+ #view-flight .gcs-pfd{min-height:300px;height:380px}
+ #view-flight .gcs-readout-head span{font-size:9px}
+}
+
+/* Per-message CAN status: each metric group contains fields from one RX ID. */
+#view-flight .gcs-group:nth-child(3) .gcs-cells,#view-flight .gcs-group:nth-child(4) .gcs-cells{grid-template-columns:minmax(0,1fr)}
+#view-flight .gcs-group:nth-child(3) .gcs-cell,#view-flight .gcs-group:nth-child(4) .gcs-cell{border-right:0}
+#view-flight .gcs-group:nth-child(4) .gcs-cell-value{font-size:clamp(14px,1.07vw,19px)}
+/* Flight deck: shared instrument look.
+   Presentation-only; all tab events, maps, protocol engines and decoding stay unchanged. */
+:root{
+ --accent-blue:#3fcfc0;--accent-green:#3fcfc0;--accent-amber:#f0b44a;
+ --panel-bg:#0e1b27;--panel-border:#33505f;--text-main:#dde9ef;--text-muted:#9fb4c2;
+ --g5-bg:#0a141d;--g5-panel:#0e1b27;--g5-edge:#33505f;--g5-teal:#3fcfc0;
+}
+#view-comm .panel,#view-comm .cable-bay-panel,
+#view-radar .manifest-card,#view-radar .radar-viewport-card,
+#view-datahub .ui-panel,#view-can .ui-panel{background:#0e1b27;border-color:#33505f;box-shadow:inset 0 1px 0 #ffffff08}
+#view-comm .panel-header,#view-datahub .ui-panel h3,#view-can .ui-panel h3{color:#8be8de;letter-spacing:.045em}
+#view-can .ui-shell button,#view-datahub .ui-shell button,
+#view-comm button,#view-radar button{border-radius:4px;min-height:29px;transition:background-color .12s,border-color .12s,color .12s}
+#view-can .ui-shell input,#view-datahub .ui-shell input,#view-comm input,#view-radar input{accent-color:#3fcfc0}
+#view-can .ui-shell button:focus-visible,#view-datahub .ui-shell button:focus-visible,
+#view-comm button:focus-visible,#view-radar button:focus-visible,.bus-tab:focus-visible{outline:2px solid #8be8de;outline-offset:2px}
+#view-can .ui-panel:has(.ui-wave-scroll),#view-comm .terminal-panel{background:#0a141d;border-color:#33505f}
+#view-can .ui-table th,#view-datahub .ui-table th{background:#1a2e3f;color:#c3d3dc}
+#view-can .can-svg,#view-can .ui-wave-scroll svg{border-radius:3px}
+
+/* Real GCS instruments. Values stay in receiver-verified original units. */
+#view-flight .gcs-shell{gap:9px;background:#070d14}
+#view-flight .gcs-layout{grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);grid-template-rows:minmax(315px,1.52fr) minmax(215px,.88fr);gap:10px}
+#view-flight .gcs-pfd,#view-flight .gcs-map,#view-flight .gcs-readouts{border-color:#33505f;border-radius:5px;background:linear-gradient(160deg,#132433 0%,#0e1b27 85%)}
+#view-flight .gcs-panel-title strong{font-size:12px;color:#dde9ef}
+#view-flight .gcs-pfd-svg-wrap{border-color:#24394b;border-radius:3px}
+#view-flight .gcs-status-line{min-height:36px;background:#0e1b27;border-color:#33505f;border-radius:4px}
+#view-flight .gcs-readouts.g5-system-ribbon{padding:8px 12px!important;gap:7px;overflow:hidden}
+#view-flight .gcs-readout-head{min-height:24px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#view-flight .gcs-readout-head strong{font:700 12px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:#dde9ef}
+#view-flight .gcs-readout-head strong small{color:#9fb4c2;font:500 10px Consolas,monospace;letter-spacing:0}
+#view-flight .gcs-readout-head span{color:#9fb4c2;font:10px Consolas,monospace}
+#view-flight .gcs-groups{flex:1;min-height:0;display:grid;grid-template-columns:1.02fr 1fr 1.19fr 1fr;gap:10px}
+#view-flight .gcs-group.g5-instrument{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:0;background:linear-gradient(180deg,#132433,#0e1b27);border:1px solid #33505f;border-radius:5px}
+#view-flight .g5-instrument>header{padding:7px 11px;min-height:31px;flex:none;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#1a2e3f,#132433);border-bottom:1px solid #33505f;gap:5px}
+#view-flight .g5-instrument>header>span:first-child{color:#dde9ef;font:700 11px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.03em;white-space:nowrap}
+#view-flight .g5-instrument-state{display:flex;gap:6px;align-items:center;justify-content:flex-end;min-width:0;overflow:hidden}
+#view-flight .g5-instrument-state>span{font:9px Consolas,monospace;color:#9fb4c2;white-space:nowrap}
+#view-flight .g5-instrument-state .gcs-state-box{font:700 9px Consolas,monospace}
+#view-flight .g5-instrument-body{flex:1;min-height:0;padding:6px 10px;display:flex;flex-direction:column;justify-content:center}
+#view-flight .g5-instrument-note{color:#6f8797;font:9px/1.25 Consolas,monospace;padding:3px 10px 6px;border-top:1px solid #24394b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-flight .g5-attitude-layout{display:grid;grid-template-columns:minmax(92px,.9fr) minmax(0,1fr);align-items:center;gap:5px}
+#view-flight .g5-compass{display:block;width:100%;max-width:138px;aspect-ratio:1;max-height:138px}
+#view-flight .g5-reading-list{min-width:0;display:flex;flex-direction:column;gap:0;justify-content:center}
+#view-flight .g5-instrument .gcs-cell{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;min-height:26px;padding:4px 1px;gap:6px;background:none;border:0;border-bottom:1px solid #24394b;min-width:0}
+#view-flight .g5-instrument .gcs-cell:last-child{border-bottom:0}
+#view-flight .g5-instrument .gcs-cell .gcs-cell-label{font:600 10px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:.008em;color:#c3d3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-flight .g5-instrument .gcs-cell .gcs-cell-value{font:700 clamp(13px,1.04vw,18px)/1.15 Consolas,monospace;letter-spacing:-.02em;color:#f3f8fb;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#view-flight .g5-instrument .gcs-cell .gcs-cell-value small{font:10px Consolas,monospace;color:#9fb4c2;letter-spacing:0;padding-left:2px}
+#view-flight .g5-instrument .gcs-cell[data-emphasis="primary"] .gcs-cell-value{color:#8be8de}
+#view-flight .g5-meter{box-sizing:border-box;position:relative;flex:none;height:7px;width:100%;background:repeating-linear-gradient(90deg,#24394b 0,#24394b 11px,#132433 12px,#132433 14px);border:1px solid #33505f;margin:3px 0 6px;overflow:hidden;border-radius:2px}
+#view-flight .g5-meter-fill{display:block;height:100%;background:linear-gradient(90deg,#3fcfc0,#3fcfc0);box-shadow:inset 0 -1px 0 #24394b;transition:width .15s linear}
+#view-flight .g5-navigation-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:9px;align-items:stretch;height:100%}
+#view-flight .g5-navigation-layout>.g5-reading-list{border-right:1px solid #33505f;padding-right:9px}
+#view-flight .g5-navigation-layout>.g5-reading-list:last-child{border-right:0;padding-right:0}
+#view-flight .g5-navigation-layout .gcs-cell{flex-direction:column;align-items:flex-start;gap:4px;min-height:49px;justify-content:center}
+#view-flight .g5-navigation-layout .gcs-cell .gcs-cell-value{text-align:left}
+#view-flight .g5-coordinates .gcs-cell-value{font-size:clamp(11px,.87vw,15px)}
+#view-flight .gcs-disclaimer{color:#9fb4c2;font:9px/1.2 Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-flight .ui-map-tools{border:1px solid #33505f;border-radius:4px}
+#view-flight .gcs-map .ui-flight-map{border-radius:3px}
+@media(max-width:1490px){
+ #view-flight .gcs-layout{grid-template-rows:minmax(360px,1fr) auto;overflow:auto;align-content:start}
+ #view-flight .gcs-content{overflow:auto}
+ #view-flight .gcs-readouts.g5-system-ribbon{min-height:250px;overflow:visible}
+ #view-flight .gcs-groups{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(175px,auto)}
+ #view-flight .g5-instrument{min-height:180px}
+ #view-flight .gcs-disclaimer{white-space:normal}
+ #view-flight .gcs-pfd,#view-flight .gcs-map{min-height:375px!important}
+}
+@media(max-width:930px){
+ #view-flight .gcs-shell{height:100%;min-height:0;overflow:auto}
+ #view-flight .gcs-layout{height:auto;display:flex;flex-direction:column;overflow:visible}
+ #view-flight .gcs-side{display:contents!important}
+ #view-flight .gcs-pfd{height:min(65vw,580px);min-height:330px!important}
+ #view-flight .gcs-map{height:390px;min-height:390px!important}
+ #view-flight .gcs-readouts.g5-system-ribbon{min-height:0}
+ #view-flight .gcs-group.g5-instrument{min-height:170px}
+ #view-flight .gcs-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-flight .gcs-content{overflow:visible}
+}
+@media(max-width:580px){
+ #view-flight .gcs-groups{grid-template-columns:1fr}
+ #view-flight .g5-instrument>header{min-height:34px}
+ #view-flight .gcs-readout-head{flex-wrap:wrap;white-space:normal}
+ #view-flight .gcs-pfd{min-height:310px!important;height:370px}
+ #view-flight .g5-coordinates .gcs-cell-value{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#view-flight .g5-meter-fill,.bus-tabs .bus-tab{transition:none}}
+
+/* EDUCATIONAL_CAN_20261206: guide independent from Flight CSV replay. */
+.ui-lesson-intro{margin:7px 0 9px;padding:10px 12px;border:1px solid #4c6878;background:#132433;border-radius:8px;color:#dde9ef;font-size:12px;line-height:1.5}
+.ui-lesson-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.ui-lesson-buttons button{border:1px solid #4c6878;background:#1a2e3f;color:#f3f8fb;border-radius:6px;padding:8px 10px;cursor:pointer;font-size:12px}
+.ui-lesson-buttons button:hover,.ui-lesson-buttons button:focus-visible{background:#173d45;outline:2px solid #3fcfc0;outline-offset:1px}
+.ui-lesson-evidence{border:1px solid #33505f;border-radius:7px;padding:9px 11px;line-height:1.55;font-size:12px;min-height:35px;background:#132433;color:#dde9ef;margin-bottom:10px}
+.ui-lesson-evidence b{display:block;margin-bottom:4px}.ui-lesson-evidence[data-matched="true"]{border-color:#4c6878}.ui-lesson-evidence[data-matched="false"]{border-color:#6f8797}
+
+/* CAN_UX_READABILITY_20261206: scope is CAN only; NO changes to the bus engine. */
+#view-can .layout-shell>.ui-tx{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable;align-content:start;gap:9px}
+#view-can .layout-shell>.ui-tx>*{flex-shrink:0;min-width:0}
+#view-can .layout-shell>.ui-tx h3{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;line-height:1.5;overflow-wrap:anywhere}
+#view-can .layout-shell .layout-badge{float:none!important;flex-shrink:0;white-space:nowrap}
+#view-can .layout-shell .ui-lesson-intro{margin:0;padding:8px 9px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-lesson-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+#view-can .layout-shell .ui-lesson-buttons button{min-width:0;white-space:normal;min-height:37px;padding:7px 5px;font:600 11px/1.35 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-lesson-evidence{box-sizing:border-box;min-width:0;min-height:46px;margin:0;padding:9px 10px;font:11px/1.5 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-lesson-evidence b{font-size:11px;line-height:1.5;margin:0}
+#view-can .layout-shell .ui-lesson-details{margin-top:7px}
+#view-can .layout-shell .ui-lesson-details summary{font:600 10px/1.4 "Segoe UI",Arial,sans-serif;color:#c3d3dc;padding:3px 0;cursor:pointer}
+#view-can .layout-shell .ui-lesson-details>div{padding:5px 0;border-top:1px solid #24394b;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-manual-editor{margin:0;border:1px solid #33505f;background:#0e1b27;border-radius:6px;padding:0;box-sizing:border-box;min-width:0}
+#view-can .layout-shell .ui-manual-editor>summary{list-style:revert;display:list-item;cursor:pointer;padding:10px 12px;font:600 11px/1.5 "Segoe UI",Arial,sans-serif;color:#dde9ef}
+#view-can .layout-shell .ui-manual-editor[open]>summary{border-bottom:1px solid #33505f}
+#view-can .layout-shell .ui-manual-editor>.ui-actions{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:10px}
+#view-can .layout-shell .ui-manual-editor label{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0;font-size:11px}
+#view-can .layout-shell .ui-manual-editor input,#view-can .layout-shell .ui-manual-editor select{box-sizing:border-box;width:100%;height:32px;max-width:100%;min-width:0}
+#view-can .layout-shell .ui-manual-editor #ui-manual-send{width:100%;min-height:35px}
+#view-can .layout-shell .ui-manual-editor #ui-manual-result{padding:3px 10px 12px;white-space:normal;overflow-wrap:anywhere;display:block;-webkit-line-clamp:unset;font:10px/1.4 "Segoe UI",Arial,sans-serif}
+#view-can .layout-shell>.ui-tx .ui-optional-tools{margin-top:2px;flex-shrink:0}
+/* Observations: top-level current-exercise fact sheet, remaining sections are history/context. */
+#view-can .layout-shell .can-monitor{overflow:hidden;min-width:0}
+#view-can .layout-shell .can-monitor-body{background:transparent;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable;display:flex;flex-direction:column;gap:9px!important;padding:8px 3px 8px 0!important}
+#view-can .layout-shell .can-monitor-body>section{flex:0 0 auto;min-width:0;min-height:unset!important;box-sizing:border-box;margin:0;padding:10px 11px!important;background:#132433;border:1px solid #33505f;border-radius:6px;overflow:visible;overflow-wrap:anywhere}
+#view-can .layout-shell .can-monitor-body>section>h3{font:700 11px/1.45 "Segoe UI",Arial,sans-serif!important;letter-spacing:.02em;margin:0 0 8px!important;color:#8be8de}
+#view-can .layout-shell .can-monitor-body .can-meta>div{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 14px;font:11px/1.55 Consolas,monospace;white-space:normal}
+#view-can .layout-shell .can-monitor-body .can-meta>div>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#view-can .layout-shell .can-monitor-body .can-controller p,#view-can .layout-shell .can-monitor-body .can-meta p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;font:11px/1.6 Consolas,monospace;margin:4px 0}
+#view-can .layout-shell .can-monitor-body .can-frames{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible!important;white-space:normal}
+#view-can .layout-shell .can-monitor-body .can-frames button{width:100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:30px;height:auto;text-align:left;font:10px/1.4 Consolas,monospace!important}
+#view-can .layout-shell .can-monitor-body .ui-arbitration-previous{opacity:.75;border-left:3px solid #f0b44a;padding-left:8px}
+#view-can .layout-shell .can-monitor-body .ui-arbitration-previous::before{content:"이전 중재 기록 · ";color:#f0b44a;font-weight:700}
+#view-can .layout-shell .ui-current-observation{border:1px solid #3fcfc0!important;background:#132433!important;padding:11px!important}
+#view-can .layout-shell .ui-current-observation-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}
+#view-can .layout-shell .ui-current-observation-head strong{font:700 12px/1.5 "Segoe UI",Arial,sans-serif;color:#dde9ef}
+#view-can .layout-shell .ui-current-observation-verdict{font:700 10px/1.4 "Segoe UI",Arial,sans-serif;border:1px solid #4c6878;color:#dde9ef;border-radius:3px;padding:3px 6px}
+#view-can .layout-shell .ui-current-observation-verdict.is-matched{border-color:#4c6878;color:#4fd18f}
+#view-can .layout-shell .ui-current-observation-verdict.is-review{border-color:#f06478;color:#c3d3dc}
+#view-can .layout-shell .ui-current-observation-sub{font:10px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:6px 0 10px!important}
+#view-can .layout-shell .ui-current-observation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#view-can .layout-shell .ui-current-observation-field{min-width:0;padding:6px 8px;border:1px solid #33505f;border-radius:4px;background:#132433;display:flex;flex-direction:column;gap:3px}
+#view-can .layout-shell .ui-current-observation-field span{color:#9fb4c2;font:10px/1.3 "Segoe UI",Arial,sans-serif}
+#view-can .layout-shell .ui-current-observation-field strong{color:#f3f8fb;font:600 11px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-current-observation-note{margin:9px 0 0!important;font:10px/1.55 "Segoe UI",Arial,sans-serif;color:#c3d3dc;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-observation-history{border-color:#24394b!important}
+#view-can .layout-shell .ui-observation-history>h3::before{content:"누적 · ";color:#9fb4c2}
+@media(max-width:1150px){#view-can .layout-shell .ui-current-observation-grid,#view-can .layout-shell .can-monitor-body .can-frames{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:820px){#view-can .layout-shell>.ui-tx{gap:6px}#view-can .layout-shell .ui-lesson-intro{padding:6px 8px}#view-can .layout-shell .ui-lesson-buttons button{min-height:32px;padding:5px 4px}}
+\n\n/* CAN_CRC15_CLARITY_20261206: readability only; bus engine unchanged. */
+#view-can .layout-shell .ui-crc15-lesson{flex:0 0 auto;border:1px solid #33505f;background:#132433;padding:11px!important;border-radius:6px;display:flex;flex-direction:column;gap:4px}
+#view-can .layout-shell .ui-current-observation>.ui-crc15-lesson{margin:3px 0 7px;padding:8px!important;background:#132433;border:1px solid #33505f;border-radius:5px}
+#view-can .layout-shell .ui-crc15-heading{font:700 12px/1.5 'Segoe UI',Arial,sans-serif;color:#c3d3dc}
+#view-can .layout-shell .ui-crc15-bits{font:700 clamp(15px,1.4vw,22px)/1.35 Consolas,'Courier New',monospace;color:#dde9ef;white-space:nowrap;letter-spacing:0.035em;font-variant-numeric:tabular-nums;overflow-x:auto;max-width:100%;display:block;padding:5px 0}
+#view-can .layout-shell .ui-crc15-note{color:#c3d3dc;font:11px/1.45 'Segoe UI',Arial,sans-serif;margin:2px 0 0!important;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-crc15-help{color:#9fb4c2;font:10px/1.5 'Segoe UI',Arial,sans-serif;margin:3px 0 0!important;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-advanced-observation{display:block;flex:0 0 auto;min-width:0;margin:0;padding:0;border:1px solid #33505f;background:#132433;border-radius:6px;overflow:visible}
+#view-can .layout-shell .ui-can-advanced-observation>summary{cursor:pointer;padding:12px 13px;color:#c3d3dc;font:700 12px/1.5 'Segoe UI',Arial,sans-serif;list-style:revert;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-advanced-observation[open]>summary{border-bottom:1px solid #33505f}
+#view-can .layout-shell .ui-can-advanced-help{font:10px/1.5 'Segoe UI',Arial,sans-serif;color:#c3d3dc;margin:9px 12px!important}
+#view-can .layout-shell .ui-can-advanced-content{display:flex;flex-direction:column;gap:9px;margin:0;padding:0 9px 10px}
+#view-can .layout-shell .ui-can-advanced-content>section{min-width:0;padding:10px!important;background:#132433;border:1px solid #33505f;border-radius:6px;flex:0 0 auto;overflow:visible;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-advanced-content>section>h3{font:700 11px/1.45 'Segoe UI',Arial,sans-serif;color:#c3d3dc;margin:0 0 8px!important}
+#view-can .layout-shell .ui-can-technical-help{margin:0 0 9px!important;font:10px/1.55 'Segoe UI',Arial,sans-serif;color:#c3d3dc;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-advanced-content .can-frames{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible!important}
+#view-can .layout-shell .ui-can-advanced-content .can-frames button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-advanced-content .can-controller p,#view-can .layout-shell .ui-can-advanced-content .can-meta p{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;line-height:1.6!important}
+@media(max-width:1150px){#view-can .layout-shell .ui-can-advanced-content .can-frames{grid-template-columns:minmax(0,1fr)}#view-can .layout-shell .ui-crc15-bits{font-size:15px;letter-spacing:0}}
+
+/* CAN_BEGINNER_BINARY_20261206 - novice first, original model and developer evidence untouched. */
+#view-can .layout-shell .ui-current-observation{padding:10px!important;background:#132433!important}
+#view-can .layout-shell .ui-can-beginner{border:0!important;padding:0!important;margin:0!important;background:transparent;min-width:0}
+#view-can .layout-shell .ui-can-beginner-intro{font:12px/1.55 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:5px 0 8px!important;padding:7px 9px;background:#1a2e3f;border-left:3px solid #3fcfc0;border-radius:3px}
+#view-can .layout-shell .ui-can-beginner-scenario{font:12px/1.55 "Segoe UI",Arial,sans-serif;color:#f3f8fb;margin:8px 0 5px!important;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-beginner-outcome{font:11px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:3px 0 8px!important;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-beginner-frame-title{font:600 11px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:7px 0!important}
+#view-can .layout-shell .ui-can-beginner-rows{display:flex;flex-direction:column;border:1px solid #33505f;border-radius:5px;overflow:hidden;min-width:0}
+#view-can .layout-shell .ui-can-beginner-row{display:grid;grid-template-columns:minmax(118px,135px) minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:start;min-width:0;padding:6px 9px;border-bottom:1px solid #33505f;background:#1a2e3f}
+#view-can .layout-shell .ui-can-beginner-row:last-child{border-bottom:0}
+#view-can .layout-shell .ui-can-beginner-row:nth-child(2n){background:#132433}
+#view-can .layout-shell .ui-can-beginner-label{font:700 11px/1.45 "Segoe UI",Arial,sans-serif;color:#c3d3dc}
+#view-can .layout-shell .ui-can-beginner-value{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:7px}
+#view-can .layout-shell .ui-can-beginner-bits{font:700 clamp(12px,1.13vw,17px)/1.5 Consolas,"Courier New",monospace;color:#f3f8fb;letter-spacing:.035em;overflow-wrap:anywhere;min-width:0;font-variant-numeric:tabular-nums}
+#view-can .layout-shell .ui-can-beginner-value small{font:10px/1.5 "Segoe UI",Arial,sans-serif;color:#9fb4c2}
+#view-can .layout-shell .ui-can-beginner-row p{grid-column:2;margin:0!important;font:10px/1.4 "Segoe UI",Arial,sans-serif;color:#9fb4c2;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-beginner-outro{font:10px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:8px 0 0!important;overflow-wrap:anywhere}
+#view-can .layout-shell .ui-can-beginner-arbitration{margin-top:9px;padding:9px;border:1px solid #4c6878;border-radius:5px;background:#1a2e3f;color:#f3f8fb;font:11px/1.5 Consolas,monospace}
+#view-can .layout-shell .ui-can-beginner-arbitration strong{display:block;color:#3fcfc0;margin-bottom:4px;font:700 12px/1.5 "Segoe UI",Arial,sans-serif}
+#view-can .layout-shell .ui-can-beginner-arbitration p{margin:5px 0 0!important;font:11px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc}
+#view-can .layout-shell .ui-can-observation-extras{margin-top:8px;border-top:1px solid #33505f;padding-top:6px}
+#view-can .layout-shell .ui-can-observation-extras>summary{cursor:pointer;color:#c3d3dc;font:11px/1.6 "Segoe UI",Arial,sans-serif}
+#view-can .layout-shell .ui-can-observation-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:7px 0}
+#view-can .layout-shell .ui-can-observation-extra-grid>div{border:1px solid #33505f;padding:6px;display:flex;flex-direction:column;gap:2px;font:10px/1.4 "Segoe UI",Arial,sans-serif;min-width:0}
+#view-can .layout-shell .ui-can-observation-extra-grid strong{font:600 11px/1.5 Consolas,monospace;overflow-wrap:anywhere;color:#dde9ef}
+#view-can .layout-shell .ui-can-observation-extras>p{font:10px/1.5 "Segoe UI",Arial,sans-serif;color:#c3d3dc;margin:6px 0!important}
+#view-can .layout-shell .ui-can-beginner-empty{font:12px/1.6 "Segoe UI",Arial,sans-serif;color:#c3d3dc}
+@media(max-width:1140px){#view-can .layout-shell .ui-can-beginner-row{grid-template-columns:105px minmax(0,1fr)}#view-can .layout-shell .ui-can-beginner-row p{grid-column:1/-1}}
+
+/* Binary-first manual CAN input: compact and scroll-local, legacy HEX kept optional. */
+.ui-binary-builder{display:grid;gap:8px;margin-top:9px;padding:11px;border:1px solid #33505f;border-radius:8px;background:#0e1b27;color:#dde9ef}
+.ui-binary-intro,.ui-binary-help{font-size:11px;line-height:1.45;color:#c3d3dc}
+.ui-binary-help.is-error{color:#f8b0bb}
+.ui-binary-id-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.ui-binary-id-line input{width:150px;letter-spacing:2px;font:600 15px Consolas,monospace;padding:6px}
+.ui-binary-id-line small{color:#9fb4c2}
+.ui-binary-bit-row{display:flex;gap:3px;flex-wrap:nowrap;max-width:620px}
+.ui-binary-bit{width:26px;min-width:22px;max-width:35px;flex:1;background:#24394b;color:#f3f8fb;border:1px solid #4c6878;border-radius:4px;font:600 13px Consolas,monospace;cursor:pointer;padding:5px 0}
+.ui-binary-bit:hover,.ui-binary-bit:focus-visible{background:#3fcfc0;outline:1px solid #8be8de}
+.ui-binary-bit[data-bit="1"]{background:#1f6fb2;border-color:#4aa3ff}
+.ui-binary-bit[data-bit="P"]{background:transparent;border-style:dashed;color:#8aa0b4}
+.ui-silent{display:inline-flex;gap:6px;align-items:center;margin-right:8px;font-size:12px}
+.ui-binary-dlc-line,.ui-binary-data-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.ui-binary-dlc-line code{font-size:17px;color:#3fcfc0;margin-left:5px}
+.ui-binary-data-head{justify-content:space-between}
+.ui-binary-data-head button{padding:4px 9px;margin-left:4px}
+.ui-binary-data-list{display:grid;gap:5px;max-height:151px;overflow-y:auto;padding-right:5px}
+.ui-binary-byte-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font:11px Consolas,monospace}
+.ui-binary-byte-row>span{min-width:50px;color:#9fb4c2}
+.ui-binary-byte-row>input{width:123px;min-width:123px;letter-spacing:1.6px;font:600 13px Consolas,monospace;padding:5px}
+.ui-binary-byte-row .ui-binary-bit{max-width:29px;flex:0 1 29px;padding:5px 0}
+.ui-binary-rate{display:flex;align-items:center;gap:8px;font-size:12px}
+.ui-binary-rate select{max-width:120px}
+.ui-binary-advanced>summary{font-size:11px;color:#9fb4c2;cursor:pointer}
+.ui-binary-send{margin:7px 0;display:flex;justify-content:flex-end}
+.ui-binary-send button{font-weight:700;padding:9px 13px;background:#5aa8e8;border:1px solid #3fcfc0}
+@media(max-width:1100px){.ui-binary-byte-row>input{width:96px;min-width:96px}.ui-binary-byte-row .ui-binary-bit{min-width:20px;max-width:25px}}
+
+.ui-binary-builder{min-width:0}.ui-binary-data-list{min-width:0}.ui-binary-bit-row{min-width:0}
+
+/* ===== Workspace help ===== */
+#view-datahub .ui-title{flex-wrap:wrap;gap:8px}#view-datahub .ui-title>.ui-actions{flex-wrap:wrap;justify-content:flex-start}#view-datahub .datahub-source-notes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px}#view-datahub .datahub-source-notes button{padding:4px 8px}#view-datahub .datahub-nasa-meta{font:10px Consolas,monospace;overflow-wrap:anywhere;margin-top:4px}#view-datahub .datahub-data-grid{min-height:240px}#view-datahub .datahub-chart-panel{min-width:0;overflow:auto}#view-datahub .datahub-protocol-tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}#view-datahub .datahub-protocol-tabs .is-active{border-color:#3fcfc0;background:#24394b}#datahub-protocol-options{flex-wrap:wrap;gap:6px;margin-bottom:5px}#datahub-protocol-options label{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-width:0}#datahub-protocol-options select{max-width:290px}#datahub-protocol-options input{width:65px}#datahub-protocol-chart{min-width:0}#datahub-protocol-chart .datahub-protocol-svg{display:block;width:100%;height:auto;max-height:265px;background:#0e1b27}#datahub-protocol-chart circle{cursor:pointer}#datahub-protocol-chart circle:focus{outline:none;stroke:white;stroke-width:3}#datahub-chart-record{display:block;overflow-wrap:anywhere;max-height:85px;overflow:auto;font:10px Consolas,monospace}#view-datahub .datahub-chart-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:10px}#datahub-advanced-chart{margin-top:6px}#datahub-advanced-chart summary{cursor:pointer;font-size:11px}#datahub-source-state{font-size:11px;overflow-wrap:anywhere}.app-help-button{position:fixed;right:12px;bottom:4px;z-index:80;padding:4px 9px;border:1px solid #6f8797;border-radius:4px;background:#1a2e3f;color:#f3f8fb;font:11px 'Segoe UI',sans-serif}.app-glossary{color:#dde9ef;background:#132433;border:1px solid #4c6878;border-radius:8px;width:min(720px,90vw);max-height:82vh;padding:18px}.app-glossary::backdrop{background:#0009}.app-glossary input{box-sizing:border-box;width:100%;padding:8px;background:#0a141d;color:white;border:1px solid #4c6878}.app-glossary dl{overflow:auto;max-height:52vh}.app-glossary dt{color:#3fcfc0;font-weight:bold;margin-top:10px}.app-glossary dd{margin:4px 0 10px;line-height:1.5;font-size:13px}.app-glossary button{padding:6px 10px;background:#24394b;color:white;border:1px solid #6f8797}
+
+.bus-tabs .app-help-button{position:static;align-self:stretch;margin-left:4px;white-space:nowrap;flex-shrink:0}#view-datahub .datahub-shell{overflow:auto}
+#view-datahub .datahub-shell{gap:6px;padding:10px 12px}#view-datahub .ui-panel{padding:7px 10px}#view-datahub .datahub-routing{padding:6px 10px}#view-datahub #datahub-summary{padding:6px 10px}#view-datahub .datahub-data-grid{min-height:0;align-items:start}#datahub-protocol-options select{padding:4px}#view-datahub .datahub-chart-panel{min-height:0}#view-datahub .datahub-source-notes{line-height:1.3}#view-datahub .datahub-mapping-panel>summary{cursor:pointer;color:#c3d3dc}#view-datahub .datahub-chart-legend{max-height:42px;overflow:auto}@media(max-height:850px){#view-datahub .datahub-shell{gap:5px;padding:8px 12px}#view-datahub .ui-panel{padding:6px 9px}#view-datahub .datahub-decode .ui-muted{font-size:10px}}
+#view-datahub .datahub-shell{overflow:hidden;display:flex;flex-direction:column}#view-datahub .datahub-shell>*:not(.datahub-data-grid){flex-shrink:0}#view-datahub .datahub-data-grid{flex:1;min-height:0;overflow:hidden;align-items:stretch;grid-template-rows:minmax(0,1fr)}#view-datahub .datahub-data-grid>section{min-height:0;height:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}#view-datahub .datahub-data-grid>.datahub-chart-panel{display:block;overflow:auto}#view-datahub #datahub-preview{min-height:0;max-height:none;flex:1}#datahub-parse-options{font-size:11px}#datahub-parse-options>summary{cursor:pointer;color:#c3d3dc;padding:3px 0}#view-datahub .datahub-nasa-meta>summary{cursor:pointer}#view-datahub .datahub-source-notes[hidden],#view-datahub .datahub-routing[hidden]{display:none!important}
+
+/* ===== Communication evidence panels (was engineering-v7.css) ===== */
+/* RS232 / CAN - Communication evidence, not a second flight dashboard.
+   Presentation only: no UART, CAN, AIS or GCS engine code is overridden. */
+:root{--panel-stroke:#33505f;--mono-font:Consolas,'SFMono-Regular',ui-monospace,monospace}
+#view-comm .terminal-panel.app-flight-rx-active,#view-comm .terminal-panel.app-ais-rx-active{gap:8px}
+#view-comm .terminal-panel.app-flight-rx-active .terminal-screen,#view-comm .terminal-panel.app-ais-rx-active .terminal-screen{flex:0 0 auto;height:clamp(36px,6vh,66px);min-height:0;overflow:auto;background:#0e1b27;border:1px solid #24394b}
+#view-comm .app-protocol,#view-comm .app-ais-link{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-color:#4c6878 #0e1b27;border:1px solid var(--panel-stroke);border-radius:7px;background:#0e1b27;padding:12px 14px;color:#dde9ef}
+#view-comm .app-protocol[hidden],#view-comm .app-ais-link[hidden]{display:none!important}
+#view-comm .app-protocol{container-type:inline-size}
+.app-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid #24394b;padding-bottom:9px}
+.app-head h3{font:700 14px/1.35 'Segoe UI',Arial,sans-serif;letter-spacing:.045em;color:#dde9ef;margin:0 0 3px}
+.app-head span{font:10px/1.35 var(--mono-font);color:#9fb4c2}
+.app-head>strong{font:700 10px var(--mono-font);letter-spacing:.035em}
+.app-protocol .is-valid,.app-ais-link .is-valid{color:#3fcfc0}
+.app-protocol .is-waiting,.app-ais-link .is-waiting{color:#f0b44a}
+.app-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.app-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px 10px;background:#132433;border:1px solid #33505f;border-radius:5px}
+.app-stats small{font:700 9px/1.3 var(--mono-font);color:#9fb4c2;white-space:normal}
+.app-stats strong{font:700 19px/1.25 var(--mono-font);color:#f3f8fb;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.app-stats em{font:400 11px var(--mono-font);font-style:normal;color:#9fb4c2}
+.app-link-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:9px;min-width:0}
+.app-link-grid>section,.app-journal{min-width:0;border:1px solid #24394b;border-radius:5px;background:#0e1b27;padding:10px}
+.app-protocol h4{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:700 11px/1.3 'Segoe UI',Arial,sans-serif;color:#dde9ef;letter-spacing:.035em;margin:0 0 8px}
+.app-protocol h4 small{font:9px/1.3 var(--mono-font);color:#9fb4c2;letter-spacing:0;text-align:right}
+.app-tablewrap{overflow:auto;scrollbar-color:#4c6878 #132433}
+.app-link-table table{width:100%;border-collapse:collapse;font:11px/1.45 var(--mono-font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.app-link-table th,.app-link-table td{padding:6px 7px;text-align:right;border-bottom:1px solid #24394b;color:#dde9ef}
+.app-link-table thead th{font-size:9px;color:#9fb4c2;border-bottom:1px solid #33505f}
+.app-link-table td:first-child,.app-link-table th:first-child{text-align:left}
+.app-link-table tbody th{font-weight:700;color:#3fcfc0}
+.app-link-table p{font:10px/1.45 'Segoe UI',Arial,sans-serif;color:#9fb4c2;margin:8px 0 0}
+.app-last{display:flex;flex-direction:column;gap:5px;min-width:0}
+.app-wire-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;font:9px/1.4 var(--mono-font);color:#9fb4c2}
+.app-wire-meta span{display:flex;justify-content:space-between;gap:5px;min-width:0}
+.app-wire-meta b{color:#dde9ef;white-space:nowrap}
+.app-last label{font:700 9px/1.3 var(--mono-font);color:#9fb4c2;margin-top:3px}
+.app-raw{font:11px/1.5 var(--mono-font);display:block;width:100%;height:auto;min-height:30px;max-height:64px;overflow:auto;padding:6px 8px;border:1px solid #24394b;border-radius:4px;background:#0a141d;color:#3fcfc0;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-color:#4c6878 #0a141d}
+.app-hex{color:#dde9ef;white-space:pre-wrap}
+.app-no-data{font:11px/1.45 var(--mono-font);color:#9fb4c2;padding:7px 0}
+.app-journal{margin-top:9px}
+.app-events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 12px;max-height:106px;overflow-y:auto}
+.app-events>div{display:grid;grid-template-columns:65px 38px minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid #24394b;padding:4px 3px;min-width:0;font:10px/1.35 var(--mono-font);color:#c3d3dc}
+.app-events time{color:#9fb4c2;white-space:nowrap}
+.app-events b{color:#3fcfc0}
+.app-events span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-events small{color:#6f8797}
+.app-note{font:10px/1.45 var(--mono-font);color:#9fb4c2;margin:9px 0 0}
+.app-ais-detail{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px;font:10px var(--mono-font);color:#9fb4c2;padding:10px;background:#132433;border:1px solid #24394b;border-radius:5px}
+.app-ais-detail span{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.app-ais-detail b{color:#f3f8fb;font-size:11px;font-weight:700;white-space:nowrap}
+#view-comm .terminal-panel.app-ais-rx-active .app-ais-link{flex:0 0 auto;max-height:225px}
+#view-comm .terminal-panel.app-ais-rx-active .terminal-screen{flex:1 1 auto;min-height:95px}
+/* CAN telemetry is a bus observation area; emphasize actual captured frames, not interpretation. */
+#view-can .can-monitor{background:#0e1b27!important}
+#view-can .can-monitor .can-monitor-head h3{color:#dde9ef;letter-spacing:.03em}
+#view-can .can-controller{border-color:#33505f}
+#view-can .can-frames button{font:11px var(--mono-font);min-height:29px}
+#view-can .can-rxgrid{font-variant-numeric:tabular-nums}
+/* Shared navigation & panel grammar without replacing tab-specific interactions. */
+#view-datahub .datahub-shell,#view-can .ui-shell,#view-flight .ui-shell{font-variant-numeric:tabular-nums}
+#view-datahub .ui-panel h3,#view-can .ui-panel h3{font-size:12px;letter-spacing:.035em}
+#view-datahub .datahub-chart-panel,#view-datahub .datahub-data-grid>.ui-panel{min-width:0}
+#view-radar .ais-controls-strip button:focus-visible,#view-comm button:focus-visible{outline:2px solid #3fcfc0;outline-offset:2px}
+@container (max-width:930px){.app-link-grid{grid-template-columns:1fr}.app-events{grid-template-columns:1fr}.app-journal .app-events{max-height:90px}}
+@container (max-width:610px){.app-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.app-wire-meta{grid-template-columns:1fr}}
+@media(max-width:1250px){.app-link-grid{grid-template-columns:1fr}.app-events{grid-template-columns:1fr}.app-stats strong{font-size:16px}}
+@media(max-width:900px){#view-comm .terminal-panel.app-flight-rx-active{min-height:460px}#view-comm .terminal-panel.app-flight-rx-active .terminal-screen{height:42px}}
+
+/* Keep last sampled UART bytes visible alongside counters at common laptop sizes. */
+@container (min-width:700px){.app-link-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}.app-link-table table{font-size:10px}.app-link-table th,.app-link-table td{padding:5px 4px}}
+@media(max-width:1400px){.app-stats>div{padding:6px 7px}.app-link-grid>section{padding:8px}}
+
+/* Evidence-first layout. Neither protocol engine is changed. */
+#view-comm .app-protocol .app-stats small{letter-spacing:.01em}
+#view-comm .app-protocol .app-stats>div:nth-child(2){border-color:#4c6878}
+#view-comm .app-protocol .app-stats>div:last-child{background:#132433}
+#view-comm .app-protocol .app-note{margin-top:8px;border-top:1px solid #24394b;padding-top:8px;line-height:1.55}
+#view-comm .app-protocol .app-note strong{color:#dde9ef}
+/* One primary scrolling area per instrument region: the journal no longer hosts a
+   second vertical scrollbar within the observer's main scroll region. */
+#view-comm .app-protocol .app-events{max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-comm .app-protocol .app-events>div{min-height:23px}
+#view-comm .terminal-panel.app-flight-rx-active .app-protocol{overscroll-behavior:contain;scrollbar-gutter:stable}
+#view-comm .app-container{overscroll-behavior:contain}
+/* A browser file input only reflects an OS-picked file, not a bundled programmatic
+   reference. Show the registered dataset in a separate, truthful status label. */
+#view-datahub .datahub-upload input[type=file]{width:110px;max-width:110px;color:transparent;font-size:0}
+#view-datahub .datahub-upload input[type=file]::file-selector-button{font-size:11px;font-weight:650;cursor:pointer;background:#24394b;color:#f3f8fb;border:1px solid #4c6878;border-radius:5px;padding:7px 10px}
+#view-datahub .datahub-active-dataset{display:inline-flex;align-items:center;max-width:min(340px,38vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 10px;border:1px solid #33505f;border-radius:5px;background:#132433;color:#3fcfc0;font:600 11px Consolas,monospace}
+@media(max-width:1250px){#view-comm .app-protocol .app-events{grid-template-columns:1fr}}
+@media(max-width:900px){#view-datahub .datahub-active-dataset{max-width:280px}}
+
+/* Engineering display: receiver evidence first.
+   Read-only presentation; no bus timing or protocol handlers are overridden. */
+:root{
+  --lab-page:#0a141d;--lab-surface:#0e1b27;--lab-surface-raised:#132433;
+  --lab-line:#33505f;--lab-line-soft:#24394b;--lab-text:#f3f8fb;
+  --lab-secondary:#9fb4c2;--lab-live:#3fcfc0;--lab-focus:#3fcfc0;
+}
+#view-comm,#view-can,#view-flight,#view-datahub,#view-radar{color:var(--lab-text)}
+#view-comm .panel,#view-can .ui-panel,#view-datahub .ui-panel{border-color:var(--lab-line-soft);box-shadow:inset 0 1px 0 #ffffff06}
+#view-comm .panel-header,#view-can .ui-panel>h3,#view-datahub .ui-panel>h3{color:#c3d3dc;letter-spacing:.035em}
+#view-comm button:focus-visible,#view-comm select:focus-visible,#view-can button:focus-visible,#view-can select:focus-visible,#view-datahub button:focus-visible,#view-datahub select:focus-visible,#view-datahub input:focus-visible,.bus-tab:focus-visible{outline:2px solid var(--lab-focus);outline-offset:2px}
+#view-comm button,#view-can button,#view-datahub button{transition:background-color .12s ease,border-color .12s ease}
+/* One scroll owner in a desktop RS-232 workspace: the observer region. Neither
+   the browser page nor a nested event journal scrolls independently. */
+@media(min-width:1181px){
+ #view-comm .app-container{grid-template-rows:64px minmax(0,1fr) minmax(225px,.70fr);overflow:hidden;min-height:0;align-items:stretch}
+ #view-comm .terminal-panel{min-height:0;height:auto;overflow:hidden}
+ #view-comm .terminal-panel.app-flight-rx-active .app-protocol{overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-gutter:stable;scrollbar-color:#4c6878 #0e1b27}
+ #view-comm .terminal-panel.app-flight-rx-active .terminal-screen{height:34px;flex:0 0 34px;max-height:34px;overflow:hidden}
+ #view-comm .bottom-layout{min-height:0}
+ #view-comm .bottom-layout>.panel{overflow:hidden}
+ #view-comm #waveformCanvas{flex:1 1 auto;height:100%;min-height:0;max-height:100%;object-fit:fill}
+}
+#view-comm .app-protocol{background:linear-gradient(180deg,#132433,#0e1b27);}
+#view-comm .app-stats{margin:8px 0;gap:7px}
+#view-comm .app-stats>div{padding:8px 9px;min-height:57px;background:var(--lab-surface-raised)}
+#view-comm .app-stats strong{font-size:clamp(15px,1.1vw,20px);line-height:1.15}
+#view-comm .app-head h3{font-size:13px}
+#view-comm .app-head>strong{border:1px solid #33505f;border-radius:4px;padding:5px 8px;background:#132433}
+#view-comm .app-link-grid>section,#view-comm .app-journal{border-color:var(--lab-line-soft);background:#0e1b27}
+#view-comm .app-journal{margin-top:7px}
+#view-comm .app-events{line-height:1.45;scrollbar-width:none}
+#view-comm .app-events>div{padding:5px 4px;min-height:24px}
+#view-comm .app-link-table tbody tr:nth-child(even){background:#102b392b}
+#view-comm .app-link-table tbody tr:hover{background:#24394b}
+#view-comm .app-link-table th,#view-comm .app-link-table td{font-variant-numeric:tabular-nums}
+#view-comm .app-raw{font-size:11px;max-height:58px}
+#view-comm .app-note{background:#132433;border-radius:3px;padding:8px!important;color:var(--lab-secondary)}
+#view-comm #app-rx-scope-source{color:#c3d3dc!important;font-variant-numeric:tabular-nums}
+#view-comm .bottom-layout .panel-header{min-height:22px}
+#view-comm .stream-btn-grid{gap:5px}
+#view-comm .stream-btn-grid button{min-height:30px}
+/* Small devices: preserve settings and frame evidence without horizontal clipping. */
+@media(max-width:1180px){
+ #view-comm .app-container{overflow-y:auto;overscroll-behavior:contain}
+ #view-comm .terminal-panel.app-flight-rx-active .app-protocol{min-height:320px;overflow-y:auto}
+ #view-comm .app-link-grid{grid-template-columns:1fr}
+ #view-comm .app-events{grid-template-columns:1fr!important}
+}
+@media(max-width:780px){
+ #view-comm .app-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-comm .app-protocol h4{flex-wrap:wrap}
+}
+/* CAN: replace unused dark void with real selected-frame evidence. Nothing
+   here infers a fault cause or claims measured analog voltages. */
+#view-can .layout-shell .can-monitor-body{background:#0a141d;overflow-y:auto;scrollbar-color:#33505f #0a141d;gap:7px;padding:8px;overscroll-behavior:contain}
+#view-can .layout-shell .can-monitor-body>section{border:1px solid #24394b;border-radius:3px;background:#132433;padding:8px 10px;margin:0}
+#view-can .layout-shell .can-monitor-body>section h3{color:#c3d3dc;font-size:10px;margin-bottom:6px}
+#view-can .layout-shell .can-monitor-body .can-controller p{white-space:normal;line-height:1.45}
+#view-can .layout-shell .can-monitor-body .can-history .can-frames{gap:4px}
+#view-can .layout-shell .can-frames .can-frame{min-height:24px;border-color:#33505f}
+#view-can .layout-shell .can-frames .can-current{border-left:3px solid var(--lab-live);background:#24394b}
+#view-can .can-capture{font-variant-numeric:tabular-nums}
+
+#view-can .can-observed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+
+#view-can .can-observed-grid b{font-weight:650;color:#f3f8fb;white-space:nowrap}
+
+#view-can .can-byte-row small{color:#9fb4c2;font:10px var(--mono-font)}
+
+#view-can .layout-shell .can-wave .can-svg{background:linear-gradient(180deg,#0a141d,#0a141d)}
+#view-can .can-head .ui-muted,#view-can .layout-scope-nav span{font-variant-numeric:tabular-nums}
+
+@media(max-height:760px){#view-can .layout-shell .can-monitor-body{padding:5px;gap:4px}#view-can .layout-shell .can-monitor-body>section{padding:5px 7px}}
+/* Data Hub: data provenance, chart and source rows get priority over empty chrome. */
+#view-datahub .datahub-dataset-line{gap:7px 14px;line-height:1.45}
+#view-datahub #datahub-summary,#view-datahub .datahub-routing,#view-datahub .datahub-mapping-panel{border-color:var(--lab-line-soft)}
+#view-datahub .datahub-data-grid{align-items:stretch;min-height:0}
+#view-datahub #datahub-preview{scrollbar-color:#4c6878 #0e1b27;overscroll-behavior:contain}
+#view-datahub #datahub-preview .ui-table{font-variant-numeric:tabular-nums}
+#view-datahub #datahub-preview .ui-table thead{position:sticky;top:0;z-index:2;background:#1a2e3f}
+#view-datahub #datahub-preview .ui-table tbody tr:nth-child(even){background:#132433}
+#view-datahub #datahub-preview .ui-table tbody tr:hover{background:#24394b}
+#view-datahub #datahub-chart{min-height:230px}
+#view-datahub .datahub-chart-panel{border-color:var(--lab-line)}
+#view-datahub .datahub-chart-panel .ui-actions{gap:8px}
+/* GCS and AIS remain separate visualizations of validated receiver data. */
+#view-flight .gcs-pfd,#view-flight .gcs-map,#view-flight .gcs-readouts{border-color:#33505f}
+#view-flight .gcs-status-line{border-left:3px solid #3fcfc0}
+#view-flight .gcs-pfd-svg-wrap{border-color:#33505f}
+#view-flight .gcs-group{border-color:#33505f}
+#view-flight .g5-reading-list{font-variant-numeric:tabular-nums}
+#view-radar button:focus-visible,#view-flight button:focus-visible{outline:2px solid var(--lab-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#view-comm button,#view-can button,#view-datahub button{transition:none}}
+
+/* Desktop layout polish, observation first, no engine overrides */
+
+#view-comm .terminal-panel.app-flight-rx-active .app-protocol{padding:13px 15px;scrollbar-gutter:stable}
+#view-comm .app-head{gap:8px;padding-bottom:10px}
+#view-comm .app-stats{gap:8px;margin:9px 0 12px}
+#view-comm .app-link-grid{gap:10px}
+#view-comm .app-journal{margin-top:10px;padding:10px 12px}
+#view-comm .app-journal h4{margin-bottom:5px}
+#view-comm .app-events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px}
+#view-comm .app-events>div{padding:6px 7px;border-radius:2px;background:#132433;line-height:1.45}
+#view-comm .app-events>div:nth-child(4n+1),#view-comm .app-events>div:nth-child(4n+2){background:#0e1b27}
+#view-comm .app-protocol:focus-within{scrollbar-color:#3fcfc0 #0e1b27}
+#view-comm .app-protocol .app-wire-meta{font-size:10px}
+#view-comm .app-protocol .app-raw{font-size:11px;line-height:1.6}
+#view-can .layout-shell .can-monitor-body{gap:8px}
+#view-can .can-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:178px;overflow-y:auto;scrollbar-color:#4c6878 #0e1b27}
+#view-can .can-frames .can-frame{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-inline:8px;font-size:10px;min-height:29px}
+#view-can .can-frames .can-frame:focus-visible{outline:2px solid #3fcfc0;outline-offset:-2px}
+#view-can .can-monitor-body .can-capture{border-top:2px solid #4c6878}
+
+#view-can .can-monitor-head h3,#view-can .can-head h3{letter-spacing:.035em}
+#view-datahub .datahub-data-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:11px}
+#view-datahub .datahub-data-grid>.ui-panel{height:100%;min-height:315px}
+#view-datahub #datahub-preview{max-height:315px}
+#view-datahub #datahub-preview tbody tr[data-source-row]{cursor:pointer}
+#view-datahub #datahub-preview tbody tr[data-source-row]:focus-visible{outline:2px solid #3fcfc0;outline-offset:-2px}
+#view-datahub #datahub-preview tbody tr.datahub-selected-row{background:#24394b;box-shadow:inset 3px 0 #3fcfc0;color:#fff}
+#view-datahub .datahub-point-inspector{display:flex;align-items:center;flex-wrap:wrap;gap:7px 18px;min-height:29px;padding:6px 8px;margin:5px 0 3px;background:#132433;border:1px solid #33505f;border-radius:3px;color:#9fb4c2;font:11px/1.5 Consolas,monospace}
+#view-datahub .datahub-point-inspector strong{color:#3fcfc0}
+#view-datahub .datahub-point-inspector b{color:#f3f8fb}
+#view-datahub #datahub-chart-svg circle[data-source-row]{cursor:pointer}
+#view-datahub #datahub-chart-svg .datahub-chart-crosshair path{fill:none;stroke:#f0b44a;stroke-width:1.4;stroke-dasharray:4 3;opacity:.9}
+#view-datahub #datahub-chart-svg .datahub-chart-crosshair circle{fill:#f8d898;fill-opacity:.2;stroke:#f8d898;stroke-width:2}
+#view-flight .gcs-pfd-svg-wrap{background:#0e1b27;border-color:#33505f}
+#view-flight .gcs-pfd-svg{max-width:100%;max-height:100%;object-fit:contain}
+#view-flight .gcs-panel-title strong{color:#dde9ef}
+#view-flight .gcs-readouts{background:#0a141d}
+#view-flight .g5-reading-list,.g5-instrument-body{font-variant-numeric:tabular-nums}
+#view-flight .gcs-status-line{gap:10px}
+#view-flight .gcs-pfd,#view-flight .gcs-map{box-shadow:inset 0 1px 0 #ffffff10}
+#view-radar .ais-controls-strip{background:#0e1b27;border-color:#33505f;gap:8px;padding:7px 9px}
+#view-radar .ais-controls-strip button{background:#1a2e3f;border-color:#33505f;min-height:28px;font-size:11px}
+#view-radar .ais-controls-strip button.active{background:#173d45;border-color:#3fcfc0}
+#view-radar .ais-controls-strip button:focus-visible,#view-radar .btn-radar-play-sym:focus-visible{outline:2px solid #3fcfc0;outline-offset:2px}
+#view-radar .map-canvas-container{border-color:#33505f}
+@media(max-width:1400px){#view-comm .app-events{grid-template-columns:1fr}#view-can .can-frames{grid-template-columns:1fr}}
+@media(max-width:1100px){#view-datahub .datahub-data-grid{grid-template-columns:1fr}#view-datahub .datahub-data-grid>.ui-panel{height:auto;min-height:0}#view-datahub #datahub-preview{max-height:260px}}
+@media(max-width:750px){#view-radar .ais-controls-strip{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){#view-datahub button,#view-radar button{transition:none}}
+
+/* ===== Flight deck and lab layout refinements (was engineering-v8.css) ===== */
+/* Flight deck and protocol labs: presentation-only refinements.
+   No CAN/UART simulation, timing, decode, route, or source data modifications.
+   Fix the exact 1440–1490px breakpoint that previously hid two GCS instruments. */
+
+#view-comm :is(button,input,select):focus-visible,#view-can :is(button,input,select):focus-visible,#view-flight :is(button,input,select):focus-visible,#view-datahub :is(button,input,select):focus-visible,#view-radar :is(button,input,select):focus-visible{outline:2px solid #3fcfc0;outline-offset:1px}
+/* Data Hub: visible polyline must not inherit SVG's black default fill.
+   Source rows, axis numbers and interpolation continue to come from the chart model. */
+#view-datahub #datahub-chart-svg .datahub-series-line{fill:none!important;stroke:#3fcfc0!important;stroke-width:1.65!important;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.98}
+#view-datahub #datahub-chart-svg .datahub-gridline{stroke:#33505f;stroke-width:.75}
+#view-datahub #datahub-chart-svg circle[data-source-row]{fill:#3fcfc0;fill-opacity:.86;stroke:#0e1b27;stroke-width:.5}
+#view-datahub #datahub-chart-svg .datahub-chart-crosshair path{stroke:#f0b44a;stroke-width:1.6}
+#view-datahub #datahub-chart-svg .datahub-chart-crosshair circle{fill:#f0b44a;fill-opacity:.25;stroke:#f0b44a}
+#view-datahub #datahub-chart-svg{min-height:195px;max-height:260px;overflow:visible}
+#view-datahub .datahub-data-grid>.ui-panel{min-width:0;min-height:0}
+#view-datahub .datahub-chart-panel .datahub-point-inspector{flex-shrink:0}
+#view-datahub .datahub-shell{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#view-datahub #datahub-preview .ui-table{min-width:max-content}
+#view-datahub #datahub-preview{overflow:auto;overscroll-behavior:contain}
+#view-datahub #datahub-preview .ui-table thead th{position:sticky;top:0;z-index:3;background:#1a2e3f}
+@media(min-width:1120px){#view-datahub .datahub-data-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#view-datahub #datahub-preview{max-height:330px!important}}
+@media(max-height:800px){#view-datahub .datahub-shell{gap:7px}#view-datahub #datahub-chart-svg{max-height:220px;min-height:180px}}
+/* RS-232: one scroll owner for an extended RX journal, while the scope remains visible.
+   Existing TX/RX inputs, physical-cable control and tested UART waveform stay intact. */
+@media(min-width:1181px){
+ #view-comm .app-container{grid-template-rows:58px minmax(0,1fr) minmax(230px,.66fr)!important;overflow:hidden!important}
+ #view-comm .terminal-panel.app-flight-rx-active{min-height:0;overflow:hidden}
+ #view-comm .terminal-panel.app-flight-rx-active .app-protocol{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+ #view-comm .terminal-panel.app-flight-rx-active .terminal-screen{flex:0 0 28px;height:28px;max-height:28px;min-height:0}
+ #view-comm .bottom-layout{min-height:0;overflow:hidden}
+ #view-comm .bottom-layout>.panel{min-height:0}
+}
+#view-comm .app-events{max-height:none;overflow:visible;scrollbar-width:none}
+#view-comm .app-journal{min-height:85px}
+#view-comm .app-wire-meta span{font-variant-numeric:tabular-nums}
+#view-comm .app-last .app-raw{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#view-comm .app-no-data{border-left:3px solid #f0b44a;padding:7px 10px;background:#132433;color:#c3d3dc}
+#view-comm .app-stats strong{font-variant-numeric:tabular-nums}
+/* CAN: prevent critical TX controls from disappearing behind the lower row.
+   The TX tool column scrolls independently if viewport height is insufficient. */
+#view-can .layout-shell{grid-template-rows:38px minmax(340px,1.20fr) minmax(240px,.90fr)!important;gap:8px!important}
+#view-can .layout-shell>.ui-tx{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-color:#4c6878 #0e1b27;min-height:0!important}
+#view-can .layout-shell>.ui-tx .ui-optional-tools{margin-top:7px!important;flex-wrap:wrap}
+#view-can .layout-shell>.ui-tx>.ui-actions{gap:6px}
+#view-can .layout-shell>.ui-tx>.ui-actions :is(input,select){min-height:30px;height:30px!important}
+#view-can .layout-shell .can-monitor-body{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;min-height:0}
+#view-can .layout-shell .can-stream{overflow-y:auto!important;overscroll-behavior:contain}
+#view-can .layout-shell .can-wave{overflow:hidden!important}
+#view-can .layout-shell .can-svg{min-height:90px}
+#view-can .layout-shell .can-monitor-body>section{flex-shrink:0}
+#view-can .can-frames{overflow-y:auto;max-height:192px}
+#view-can .can-capture{scroll-margin:10px}
+@media(max-height:760px){
+ #view-can .layout-shell{grid-template-rows:34px minmax(300px,1.15fr) minmax(205px,.90fr)!important;gap:5px!important}
+ #view-can .layout-shell>.ui-tx>.ui-actions{gap:4px}
+ #view-can .layout-shell>.ui-tx>.ui-actions :is(input,select){height:27px!important;min-height:27px}
+}
+@media(max-width:1080px){
+ #view-can .layout-shell{grid-template-columns:minmax(170px,1fr) minmax(170px,1fr) minmax(275px,1.55fr)!important}
+ #view-can .layout-shell .can-play-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* The GCS has four *instrument systems*, not an endless list of cards.
+   Preserve all 17 receiver fields without switching to two rows at 1490px. */
+@media(min-width:1181px){
+ #view-flight .gcs-shell{height:100%!important;min-height:0;overflow:hidden!important;gap:7px}
+ #view-flight .gcs-content{flex:1;min-height:0;overflow-y:auto!important}
+ #view-flight .gcs-layout{height:100%!important;min-height:0!important;overflow:hidden!important;align-content:stretch!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:minmax(290px,1.6fr) minmax(196px,.90fr)!important;gap:8px!important}
+ #view-flight .gcs-side>.gcs-pfd{grid-column:1;grid-row:1}
+ #view-flight .gcs-map{grid-column:2;grid-row:1}
+ #view-flight .gcs-side>.gcs-readouts{grid-column:1/-1;grid-row:2}
+ #view-flight :is(.gcs-pfd,.gcs-map){min-height:0!important;overflow:hidden!important}
+ #view-flight .gcs-readouts.g5-system-ribbon{min-height:0!important;overflow:visible!important;padding:7px 9px!important;gap:5px}
+ #view-flight .gcs-groups{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr)!important;grid-template-rows:auto!important;grid-auto-rows:auto!important;gap:7px!important;min-height:0!important}
+ #view-flight .gcs-group.g5-instrument{min-height:0!important;overflow:visible!important}
+ #view-flight .g5-instrument-body{flex:none;padding:4px 8px;justify-content:flex-start}
+ #view-flight .g5-system-ribbon>.gcs-groups{flex:none}
+ #view-flight .g5-instrument>header{min-height:27px;padding:4px 8px}
+ #view-flight .g5-instrument .gcs-cell{min-height:23px;padding:3px 1px}
+ #view-flight .g5-instrument .gcs-cell .gcs-cell-value{font-size:clamp(12px,.92vw,17px)}
+ #view-flight .g5-instrument-note{padding:2px 7px 4px}
+ #view-flight .g5-compass{max-width:115px;max-height:115px}
+ #view-flight .gcs-disclaimer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* Header, status and the receive check share rows so the instruments get the height. */
+ #view-flight .gcs-shell{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr);column-gap:10px}
+ #view-flight .gcs-shell>*{grid-column:1/-1;min-width:0}
+ #view-flight .gcs-shell>.gcs-header{display:contents}
+ #view-flight .gcs-header>.gcs-brand{grid-area:1/1}
+ #view-flight .gcs-header>.gcs-brand small{display:none}
+ #view-flight .gcs-shell>.gcs-status-line{grid-area:1/1/2/3;justify-self:start;align-self:center}
+ #view-flight .gcs-header>.gcs-header-right{grid-area:1/3;align-self:center}
+ #view-flight .gcs-shell>#ui-live-controls{grid-area:3/1/4/2;align-self:center}
+ #view-flight .gcs-shell>#ui-live-controls>details>summary{padding:6px 10px;white-space:nowrap}
+ #view-flight .gcs-shell>#g15-flight-source-evidence{grid-area:3/2/4/4;align-self:center;margin:0}
+ #view-flight .gcs-shell>.gcs-content{grid-row:4}
+ /* HDG/ROLL/PITCH under the PFD repeat the telemetry cards; the instrument takes that height instead. */
+ #view-flight .gcs-pfd .gcs-pfd-footer{display:none}
+ #view-flight .gcs-pfd>.gcs-panel-title{margin-bottom:2px}
+ /* Readings in two columns: the telemetry strip is shorter, the PFD and map taller. */
+ #view-flight .g5-instrument .g5-reading-list:not(.g5-coordinates){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ #view-flight :is(.g5-navigation-layout,.g5-attitude-layout) .g5-reading-list{display:flex!important}
+ #view-flight .g5-instrument .g5-meter{grid-column:1/-1}
+ #view-flight .g5-compass{max-width:78px!important;max-height:78px!important}
+ #view-flight .g5-instrument .gcs-cell .gcs-cell-label{font-size:11px}
+ #view-flight .g5-instrument .gcs-cell .gcs-cell-value{font-size:clamp(14px,1.05vw,19px)}
+}
+@media(min-width:1181px) and (max-height:780px){
+ #view-flight .gcs-layout{grid-template-rows:minmax(250px,1.4fr) minmax(192px,.95fr)!important}
+ #view-flight .gcs-header{min-height:31px}
+ #view-flight .gcs-status-line{min-height:29px;padding:4px 9px}
+ #view-flight .g5-compass{max-width:90px;max-height:90px}
+}
+@media(max-width:1180px){
+ #view-flight .gcs-shell{overflow-y:auto!important}
+ #view-flight .gcs-content{overflow-y:auto!important}
+ #view-flight .gcs-layout{height:auto!important;grid-template-rows:minmax(325px,auto) auto!important;overflow:visible!important}
+ #view-flight .gcs-readouts.g5-system-ribbon{overflow:visible!important;min-height:0!important}
+ #view-flight .gcs-groups{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(160px,auto)!important}
+}
+@media(max-width:680px){#view-flight .gcs-groups{grid-template-columns:1fr!important}}
+#view-flight .gcs-pfd-svg-wrap{min-width:0;min-height:0}
+#view-flight .gcs-pfd-svg{width:100%!important;height:100%!important}
+#view-flight .g5-instrument .gcs-cell-value{font-variant-numeric:tabular-nums}
+/* AIS preserves its original 2D/3D/receiver mechanics; improve shared clarity only. */
+#view-radar .ais-controls-strip :is(button,select){min-height:30px}
+#view-radar .ais-controls-strip{gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){#view-flight *,#view-can *,#view-datahub *{scroll-behavior:auto!important}}
+
+/* Flight replay and map scale: presentation only, RX and CAN engines unchanged */
+#view-flight .g9-replay-deck{display:flex;align-items:center;gap:7px;min-height:36px;padding:4px 8px;background:#0e1b27;border:1px solid #33505f;border-radius:4px;white-space:nowrap;color:#dde9ef}
+#view-flight .g9-transport-buttons{display:flex;align-items:center;gap:4px;flex-shrink:0}
+#view-flight .g9-replay-deck button,#view-flight .g9-replay-deck select{border:1px solid #4c6878;border-radius:4px;background:#1a2e3f;color:#f3f8fb;padding:5px 8px;line-height:1.15;font-size:11px;font-weight:700;cursor:pointer}
+#view-flight .g9-replay-deck button:hover:not(:disabled){background:#33505f;border-color:#3fcfc0}
+#view-flight .g9-replay-deck button:disabled,#view-flight .g9-replay-deck select:disabled{opacity:.42;cursor:not-allowed}
+#view-flight .g9-replay-deck #g9-play:not(:disabled){border-color:#3fcfc0;color:#c3d3dc}
+#view-flight .g9-replay-deck #g9-pause:not(:disabled){border-color:#f0b44a}
+#view-flight .g9-progress-label{font:10px ui-monospace,Consolas,monospace;color:#9fb4c2;overflow:hidden;text-overflow:ellipsis;min-width:130px;max-width:250px;flex:0 1 auto}
+#view-flight .g9-replay-deck #g9-seek{flex:1 1 auto;min-width:78px;accent-color:#3fcfc0;cursor:ew-resize}
+#view-flight .g9-replay-deck #g9-seek:disabled{cursor:not-allowed}
+#view-flight .g9-replay-time{font:11px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:#dde9ef;flex:0 0 auto}
+#view-flight .g9-rate-label{font:10px ui-monospace,Consolas,monospace;letter-spacing:1px;color:#9fb4c2}
+#view-flight .g9-replay-deck #g9-speed{padding:4px 6px;max-width:75px}
+#view-flight .gcs-status-line{flex-shrink:0}
+
+#view-flight .g9-history-bar button,#view-flight .g9-history-bar select{font:10px ui-monospace,Consolas,monospace;padding:4px 5px;background:#1a2e3f;color:#dde9ef;border:1px solid #4c6878;border-radius:3px;flex:0 0 auto;cursor:pointer}
+
+#view-flight .g9-history-bar span{font-size:10px!important;min-width:0!important;max-width:133px!important}
+#view-flight .g9-airframe-config{position:relative;display:inline-block;z-index:7;min-width:0}
+#view-flight .g9-airframe-config>summary{list-style:none;padding:5px 6px;border:1px solid #4c6878;border-radius:3px;background:#1a2e3f;color:#c3d3dc;font-size:10px;cursor:pointer;white-space:nowrap}
+#view-flight .g9-airframe-config>summary::-webkit-details-marker{display:none}
+#view-flight .g9-airframe-fields{position:absolute;top:100%;left:0;z-index:15;display:grid;grid-template-columns:1fr;gap:6px;width:235px;max-width:min(280px,80vw);padding:9px;background:#0e1b27;border:1px solid #4c6878;box-shadow:0 8px 20px #020c15d9;color:#dde9ef}
+#view-flight .g9-airframe-fields label{display:flex;align-items:center;justify-content:space-between;gap:6px;font:10px ui-monospace,Consolas,monospace}
+#view-flight .g9-airframe-fields input{width:72px;padding:4px;background:#132433;color:#f3f8fb;border:1px solid #4c6878;border-radius:3px}
+#view-flight .g9-airframe-fields small{font-size:10px;line-height:1.35;color:#9fb4c2}
+#view-flight .gcs-layout{grid-template-rows:minmax(200px,1fr) auto!important}/* telemetry row sizes to its readings; a fixed row clipped them */
+#view-flight .gcs-shell{gap:5px!important}
+@media (max-width:1390px){
+ #view-flight .g9-progress-label{max-width:160px;min-width:65px}
+ #view-flight .g9-transport-buttons button{padding:4px 5px;font-size:10px}
+ #view-flight .g9-replay-deck{gap:4px;padding:4px 6px}
+ #view-flight .g9-rate-label{display:none}
+ 
+}
+@media (max-width:1100px){
+ #view-flight .g9-replay-deck{flex-wrap:wrap;white-space:normal}
+ #view-flight .g9-replay-deck #g9-seek{flex-basis:35%}
+ #view-flight .g9-replay-time{flex:0 0 auto}
+ #view-flight .gcs-layout{height:auto!important;grid-template-rows:auto auto!important}
+}
+@media(prefers-reduced-motion:reduce){#view-flight .g9-replay-deck *,#view-flight .g9-history-bar *{animation:none!important;transition:none!important}}
+
+/* Evidence legibility; existing protocol controls and route logic unchanged. */
+#view-can .can-monitor-body{gap:5px!important;padding:7px!important}
+#view-can .can-monitor-body>section{padding-bottom:5px!important}
+#view-can .can-history .can-frames{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(21px,auto);gap:3px;max-height:none!important;overflow:visible!important}
+#view-can .can-history .can-frame{min-width:0;width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;min-height:21px!important;padding:2px 5px!important}
+
+#view-can .can-monitor-body .can-observed-grid{column-gap:8px;row-gap:3px}
+
+#view-can .can-monitor-body .can-controller{font-size:10px}
+#view-can .can-monitor-body .can-meta{font-size:10px}
+#view-can .can-current{outline:1px solid #3fcfc0;outline-offset:-2px}
+#view-comm .app-last .app-hex{word-break:break-word;line-height:1.5}
+#view-comm .app-last code.app-raw{user-select:text}
+#view-flight .ui-map-pose{color:#dde9ef;font-variant-numeric:tabular-nums}
+@media(max-width:1180px){
+ #view-can .can-history .can-frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#view-can .can-current,#view-flight .g9-replay-deck{transition:none!important}}
+
+/* ===== Shared screen frame: the title lives in .screen-head, so in-screen duplicates are hidden ===== */
+#view-datahub .datahub-source-heading,#view-can .layout-header,#view-flight .gcs-brand{display:none!important}
+#view-datahub .datahub-shell,#view-can .layout-shell,#view-flight .gcs-shell{padding:0!important}
+#view-radar,#view-flight{overflow:hidden}
+/* Data Hub shows only the lab that fits the chosen data; MIL opens through that same button. */
+.datahub-workspace-routes button:disabled,#datahub-mil-analyze{display:none!important}
+.radar-harness-connect{margin-left:6px;padding:3px 9px;border:1px solid #3fcfc0;border-radius:4px;background:#173d45;color:#8be8de;font:600 11px/1.3 var(--font-sans);cursor:pointer;pointer-events:auto}

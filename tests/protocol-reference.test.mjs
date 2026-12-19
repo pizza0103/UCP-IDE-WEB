@@ -103,6 +103,13 @@ test('UART: 프레임 길이 표시는 Start + 데이터 + 패리티 + Stop (7N1
   assert.match(badge({ baud: 9600, dataBits: 7, parity: 'None', stop: 1 }), /RX Frame: 9 Bits \(Start 1 \+ Data 7 \+ Stop 1\)/);
   assert.match(badge({ baud: 9600, dataBits: 8, parity: 'Even', stop: 1 }), /RX Frame: 11 Bits/);
   assert.match(badge({ baud: 9600, dataBits: 5, parity: 'Odd', stop: 2 }), /RX Frame: 9 Bits/);
+  // 모든 조합: 7N1 9 · 7E1 10 · 8N1 10 · 8E1 11 · 8E2 12 ...
+  for (const dataBits of [5, 6, 7, 8])
+    for (const parity of ['None', 'Even', 'Odd'])
+      for (const stop of [1, 2]) {
+        const total = 1 + dataBits + (parity === 'None' ? 0 : 1) + stop;
+        assert.match(badge({ baud: 9600, dataBits, parity, stop }), new RegExp(`RX Frame: ${total} Bits`), `${dataBits}${parity[0]}${stop}`);
+      }
 });
 
 // ---------- CAN (ISO 11898-1, Classical 2.0A) ----------

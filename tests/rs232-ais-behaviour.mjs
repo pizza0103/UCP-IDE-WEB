@@ -24,7 +24,7 @@ const NUMBERS = { width: 800, height: 200, clientWidth: 800, clientHeight: 200, 
 const NULLS = new Set(['firstChild', 'lastChild', 'parentNode', 'parentElement', 'nextSibling', 'previousSibling', 'firstElementChild', 'lastElementChild', 'then', 'onload', 'onerror']);
 const TEXTS = new Set(['value', 'textContent', 'innerHTML', 'innerText', 'className', 'id', 'src', 'href', 'title']);
 
-function createWorld(initialValues) {
+export function createWorld(initialValues) {
   const log = [];
   const cache = new Map();
   const timers = [];

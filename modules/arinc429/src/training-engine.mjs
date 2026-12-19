@@ -1,4 +1,8 @@
-/** ARINC 429 logical-word teaching lab — NOT a physical-bus implementation. */
+/** ARINC 429 logical-word teaching lab — NOT a physical-bus implementation.
+ * Word integer: bit n of the word = integer bit n-1 (bit 1 = LSB), bit 1 is sent first.
+ * The label's MSB is bit 1 (ARINC 429 Part 1), so the label byte sits bit-reversed in the integer,
+ * the same packing as the recorded NASA/Data Bus Tools words (nasa429.mjs). */
+import { reverseByte } from './nasa429.mjs';
 const FIELD_MAX = 0x7ffff;
 const MAX_WORD = 0xffffffff;
 
@@ -86,7 +90,7 @@ export function buildWord({ label, sdi = 0, data = 0, ssm = 3 }) {
     throw new Error('SDI and SSM must be integers 0..3');
   if (!Number.isInteger(data) || data < 0 || data > FIELD_MAX)
     throw new Error('Data must be uint19');
-  return withOddParity(lb | (sdi << 8) | (data << 10) | (ssm << 29));
+  return withOddParity(reverseByte(lb) | (sdi << 8) | (data << 10) | (ssm << 29));
 }
 export function parseHex(input) {
   if (typeof input !== 'string' || !/^(?:0[xX])?[a-fA-F0-9]{8}$/.test(input.trim()))
@@ -100,7 +104,7 @@ export function decodeWord(raw) {
     raw: word,
     hex: word.toString(16).toUpperCase().padStart(8, '0'),
     bits: word.toString(2).padStart(32, '0'),
-    label: numberToLabel(word & 255),
+    label: numberToLabel(reverseByte(word & 255)),
     sdi: (word >>> 8) & 3,
     data: (word >>> 10) & FIELD_MAX,
     ssm: (word >>> 29) & 3,
@@ -214,8 +218,8 @@ export function interpret(rawOrDecoded, icd = LAB_ICD) {
 export function wireBits(raw) {
   const w = typeof raw === 'number' ? decodeWord(raw) : raw;
   const bits = [];
-  for (let bit = 8; bit >= 1; bit--) bits.push((w.raw >>> (bit - 1)) & 1);
-  for (let bit = 9; bit <= 32; bit++) bits.push((w.raw >>> (bit - 1)) & 1);
+  // Sent bit 1 first: label MSB→LSB, then SDI, DATA (LSB first), SSM, parity.
+  for (let bit = 1; bit <= 32; bit++) bits.push((w.raw >>> (bit - 1)) & 1);
   return bits;
 }
 export function timingPlan(raw, { rate = 100000, gapBits = 4 } = {}) {

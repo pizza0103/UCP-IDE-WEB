@@ -267,7 +267,7 @@ function paintAisLinkObserver(force = false) {
   host.innerHTML = `<div class="app-head"><div><h3>RS-232 / UART LINK OBSERVER</h3><span>AIS CSV → MAPPED BYTE → EXISTING UART FRAME SAMPLER</span></div><strong class="${accepted ? 'is-valid' : 'is-waiting'}">${aisStreamPlaying ? 'REPLAY ACTIVE' : attempted ? 'REPLAY HOLD' : 'WAITING'}</strong></div>
       <div class="app-stats"><div><small>SOURCE OBSERVATIONS</small><strong>${attempted} <em>/ ${aisPackets.length}</em></strong></div><div><small>UART RX ACCEPTED</small><strong>${accepted}</strong></div><div><small>NOT ACCEPTED</small><strong>${notAccepted}</strong></div><div><small>RX VESSELS</small><strong>${aisReceivedMap.size}</strong></div><div><small>VIRTUAL LINK</small><strong>${isCableConnected ? 'CLOSED' : 'OPEN'}</strong></div></div>
       <div class="app-ais-detail"><span>FRAME <b>${document.getElementById('txBaud').value} Bd · ${document.getElementById('txDataBits').value} data · ${document.getElementById('txParity').value} · ${document.getElementById('txStopBits').value} stop</b></span><span>LAST RX MMSI <b>${last?.mmsi || '—'}</b></span><span>LAST SAMPLE BYTE <b>${hex}</b></span><span>OBS TIME <b>${last ? new Date(last.t).toISOString() : '—'}</b></span></div>
-      <p class="app-note">This AIS emulator maps an observation to one test byte (rounded latitude & 0xFF). Not an NMEA/AIVDM receiver. See waveform and original terminal journal for UART evidence; decoded vessel tracks are shown in AIS Radar.</p>`;
+      <p class="app-note">AIS 관측 1건을 시험 바이트 1개(위도 반올림 & 0xFF)로 바꿔 UART로 보냅니다. NMEA/AIVDM 수신기는 아닙니다. UART 근거는 파형과 수신 기록에서, 선박 항적은 AIS Radar에서 확인합니다.</p>`;
 }
 function syncAisStreamUi() {
   if (!isAisLoaded) return;
@@ -329,15 +329,11 @@ function updateLiveFrameSpecBadge() {
   const rxStopBits = parseFloat(document.getElementById('rxStopBits').value);
 
   const hasParity = rxParity !== 'None';
-  // 8 data bits + parity is a real 11-bit 8E1/8O1 frame: the parity bit is added, never taken from the data.
-  const effectiveDataBits = rxDataBits;
-  const padBits = hasParity ? Math.max(0, 7 - effectiveDataBits) : 8 - effectiveDataBits;
-
-  let totalBits = 1 + effectiveDataBits + padBits + (hasParity ? 1 : 0) + rxStopBits;
-  let padText = padBits > 0 ? ` + Pad ${padBits}` : '';
-  let parityText = hasParity ? ' + Parity 1' : '';
+  // A UART frame is Start + N data bits + optional parity + stop: 7N1 = 9 bits, 8E1 = 11 bits. No filler bits.
+  const totalBits = 1 + rxDataBits + (hasParity ? 1 : 0) + rxStopBits;
+  const parityText = hasParity ? ' + Parity 1' : '';
   document.getElementById('frameSpecBadge').innerText =
-    `RX Frame: ${totalBits} Bits (Start 1 + Data ${effectiveDataBits}${padText}${parityText} + Stop ${rxStopBits})`;
+    `RX Frame: ${totalBits} Bits (Start 1 + Data ${rxDataBits}${parityText} + Stop ${rxStopBits})`;
 }
 
 // 입력 한 개를 바이트 값(0~255)으로: 0x43, 0b01000011(P는 0), 67, 글자 하나 'C'. 아니면 null.
@@ -434,17 +430,15 @@ function executeTransmissionInternal(dataByte, streamObj) {
     sessionBox.appendChild(card);
   }
 
-  // ① 송신 비트열: 데이터(LSB부터) + 남는 자리(Pad, 0) + 패리티. 7비트+패리티면 Pad 없이 8칸을 채운다.
+  // ① 송신 비트열: 데이터(LSB부터) + 패리티(있으면). 5~8비트 그대로 보내며 빈 자리를 채우는 비트는 없다.
   const txHasParity = txParity !== 'None';
   const txDataSlots = txDataBits;
-  const txPadSlots = txHasParity ? Math.max(0, 7 - txDataSlots) : 8 - txDataSlots;
 
   const txMask = (1 << txDataSlots) - 1;
   const txEffectiveData = dataByte & txMask;
 
   let txPayloadArray = [];
   for (let i = 0; i < txDataSlots; i++) txPayloadArray.push((txEffectiveData >> i) & 1);
-  for (let i = 0; i < txPadSlots; i++) txPayloadArray.push(0);
 
   let txParityBit = null;
   if (txHasParity) {
@@ -482,9 +476,7 @@ function executeTransmissionInternal(dataByte, streamObj) {
   txStream.push({ duration: txBitSeconds, bit: 0, type: 'start' });
 
   for (let i = 0; i < txPayloadArray.length; i++) {
-    let bitType = 'data';
-    if (i >= txDataSlots && i < txDataSlots + txPadSlots) bitType = 'pad';
-    else if (i === txPayloadArray.length - 1 && txHasParity) bitType = 'parity';
+    const bitType = i === txDataSlots && txHasParity ? 'parity' : 'data';
 
     txStream.push({ duration: txBitSeconds, bit: txPayloadArray[i], type: bitType });
   }
@@ -514,20 +506,20 @@ function executeTransmissionInternal(dataByte, streamObj) {
   //    두 쪽 속도가 다르면 읽는 시각이 어긋나 다른 값을 읽게 된다 (실제 UART와 같은 원리).
   const rxHasParity = rxParity !== 'None';
   const rxDataSlots = rxDataBits;
-  const rxPadSlots = rxHasParity ? Math.max(0, 7 - rxDataSlots) : 8 - rxDataSlots;
 
   const rxDisplayIntervals = [];
   let cursorTime = 0;
 
+  // 수신기는 Start 비트의 하강 에지(송신 idle이 끝나는 시각)에 맞춰 비트 칸을 센다. 속도가 달라도 출발점은 같다.
   for (let i = 0; i < SHARED_IDLE_BITS; i++) {
     rxDisplayIntervals.push({
       startTime: cursorTime,
-      endTime: cursorTime + rxBitSeconds,
+      endTime: cursorTime + txBitSeconds,
       bit: 1,
       type: 'idle',
       label: 'Idle'
     });
-    cursorTime += rxBitSeconds;
+    cursorTime += txBitSeconds;
   }
 
   const startSlotBegin = cursorTime;
@@ -556,7 +548,7 @@ function executeTransmissionInternal(dataByte, streamObj) {
 
     let bitLabel = `D${i}`;
     if (i === 0) bitLabel = `D0 (LSB)`;
-    else if (i === rxDataSlots - 1 && rxPadSlots === 0 && !rxHasParity) bitLabel = `D${i} (MSB)`;
+    else if (i === rxDataSlots - 1) bitLabel = `D${i} (MSB)`;
 
     rxSampledBits.push(b);
     rxSamples.push({ time: sampleTime, sampledBit: b, name: `D${i}` });
@@ -566,24 +558,6 @@ function executeTransmissionInternal(dataByte, streamObj) {
       bit: b,
       type: 'data',
       label: bitLabel
-    });
-    cursorTime += rxBitSeconds;
-  }
-
-  const rxPadBitsArray = [];
-  for (let i = 0; i < rxPadSlots; i++) {
-    const slotBegin = cursorTime;
-    const slotEnd = cursorTime + rxBitSeconds;
-    const sampleTime = slotBegin + 0.5 * rxBitSeconds;
-
-    rxPadBitsArray.push(0);
-    rxSamples.push({ time: sampleTime, sampledBit: 0, name: `Pad${i}` });
-    rxDisplayIntervals.push({
-      startTime: slotBegin,
-      endTime: slotEnd,
-      bit: 0,
-      type: 'pad',
-      label: `Pad(0)`
     });
     cursorTime += rxBitSeconds;
   }
@@ -610,8 +584,8 @@ function executeTransmissionInternal(dataByte, streamObj) {
   const stopSlotEnd = cursorTime + rxStopBits * rxBitSeconds;
   const stopSampleTime = stopSlotBegin + 0.5 * rxBitSeconds;
 
-  // 속도가 같으면 스톱 비트는 항상 1로 읽힌다. 다를 때만 그 시각의 선로 값을 읽는다.
-  const stopSampledBit = txBaud !== rxBaud ? getLineVoltageAtTime(stopSampleTime) : 1;
+  // 스톱 비트도 선로 값을 읽는다: 데이터 비트 수·패리티 설정이 다르면 이 자리에 0이 올 수 있다 (Framing Error).
+  const stopSampledBit = getLineVoltageAtTime(stopSampleTime);
 
   rxSamples.push({ time: stopSampleTime, sampledBit: stopSampledBit, name: 'Stop' });
   rxDisplayIntervals.push({
@@ -624,17 +598,8 @@ function executeTransmissionInternal(dataByte, streamObj) {
   cursorTime += rxStopBits * rxBitSeconds;
 
   let rxDecodedByte = 0;
-  let rxRegisterBits = [];
-
-  for (let i = 0; i < rxDataSlots; i++) {
-    rxDecodedByte |= rxSampledBits[i] << i;
-    rxRegisterBits.push(rxSampledBits[i]);
-  }
-  for (let i = 0; i < rxPadSlots; i++) rxRegisterBits.push(0);
-  if (rxHasParity) rxRegisterBits.push(rxParitySampledBit !== null ? rxParitySampledBit : 0);
-
-  let rxBinaryMsbFirst = '';
-  for (let i = 7; i >= 0; i--) rxBinaryMsbFirst += rxRegisterBits[i];
+  for (let i = 0; i < rxDataSlots; i++) rxDecodedByte |= rxSampledBits[i] << i;
+  const rxBinaryMsbFirst = rxSampledBits.slice().reverse().join('');
   const rxHexStr = '0x' + rxDecodedByte.toString(16).toUpperCase().padStart(2, '0');
 
   // ④ 검사: Start가 0, Stop이 1이 아니면 프레이밍 오류(FE). 받은 데이터로 계산한 패리티와 받은 패리티 비트가 다르면 패리티 오류(PE).
@@ -689,13 +654,11 @@ function executeTransmissionInternal(dataByte, streamObj) {
   addLog('1. LINE STATE', `선로 동기화 검출 완료 | 버스 전위 정상`, 'line');
   addLog(
     '2. RX REGISTER',
-    `수신 시프트 레지스터 래칭 &rarr; <strong>${rxHexStr}</strong> [8-bit Reg: ${rxBinaryMsbFirst}]`,
+    `수신 시프트 레지스터 래칭 &rarr; <strong>${rxHexStr}</strong> [${rxDataSlots}-bit Data: ${rxBinaryMsbFirst}]`,
     'reg'
   );
 
   let frameDescription = `프레임 구조: Start(0) + Data(${rxDataSlots}b: [${rxSampledBits.join('')}])`;
-  if (rxPadSlots > 0)
-    frameDescription += ` + ZeroPad(${rxPadSlots}b: [${rxPadBitsArray.join('')}])`;
   if (rxHasParity) frameDescription += ` + Parity(${rxParitySampledBit})`;
   frameDescription += ` + Stop(${rxStopBits}b)`;
   addLog('2-1. FRAME ARCH', frameDescription, 'pad');
@@ -917,19 +880,16 @@ function renderWaveformFrame(progress) {
         ? 'rgba(233,30,99,0.15)'
         : item.type === 'data'
           ? 'rgba(76,175,80,0.15)'
-          : item.type === 'pad'
-            ? 'rgba(2,136,209,0.2)'
-            : item.type === 'parity'
-              ? 'rgba(33,150,243,0.18)'
-              : 'rgba(255,152,0,0.15)';
+          : item.type === 'parity'
+            ? 'rgba(33,150,243,0.18)'
+            : 'rgba(255,152,0,0.15)';
     ctx.fillRect(x1, 25, rx2 - x1, height - 45);
 
     if (curX >= (x1 + x2) / 2) {
       ctx.fillStyle =
         item.label.includes('LSB') ||
         item.label.includes('MSB') ||
-        item.type === 'parity' ||
-        item.type === 'pad'
+        item.type === 'parity'
           ? '#00d2ff'
           : '#90a4ae';
       ctx.font =

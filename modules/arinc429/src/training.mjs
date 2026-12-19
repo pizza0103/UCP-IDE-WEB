@@ -206,7 +206,7 @@ function renderWordEvidence() {
   const detail = document.createElement('div');
   detail.className = 'arinc-edu-detail';
   detail.textContent =
-    '비트를 클릭하면 필드 의미가 표시됩니다. Bit 32→1 표기와 실제 전송 순서(Label bit 8→1, 이후 bit 9→32)는 다릅니다.';
+    '비트를 클릭하면 필드 의미가 표시됩니다. 전송은 bit 1부터 bit 32 순서이며, Label은 bit 1이 MSB라 이 32→1 표기에서는 Label 비트가 뒤집혀 보입니다.';
   for (let bit = 32; bit >= 1; bit--) {
     const b = document.createElement('button'),
       field = fieldOfBit(bit);
@@ -290,7 +290,7 @@ function renderBeginnerGuide() {
   const foot = document.createElement('div');
   foot.className = 'arinc-guide-wire';
   foot.textContent =
-    '전송 순서: Label (bit 8→1) → SDI (9→10) → DATA (11→29) → SSM (30→31) → Parity (32) · 화면의 비트 번호 순서(32→1)와 구분하세요.';
+    '전송 순서: bit 1→32 · Label (MSB부터) → SDI → DATA (LSB부터) → SSM → Parity · 화면의 비트 번호 순서(32→1)와 구분하세요.';
   root.append(foot);
 }
 
@@ -522,7 +522,7 @@ function faultWaveform(reference, rx) {
     `${rate / 1000} kbps · 1비트 ${bitUs} µs · 전체 ${wordUs} µs`;
   // Split the 32 transmitted bits into two consecutive 16-bit rows.
   // This doubles horizontal space per bit without introducing scrolling or losing the
-  // actual wire order (Label bits 8→1, then bits 9→32).
+  // actual wire order (bit 1 → bit 32).
   for (let line = 0; line < 2; line++) {
     const range = rows.slice(line * 16, (line + 1) * 16);
     const offset = line * 113;

@@ -59,10 +59,7 @@ export function fieldAtBit(bit) {
   return fieldOfBit(bit);
 }
 export function wireBitNumbers() {
-  return [
-    ...Array.from({ length: 8 }, (_, i) => 8 - i),
-    ...Array.from({ length: 24 }, (_, i) => 9 + i)
-  ];
+  return Array.from({ length: 32 }, (_, i) => 1 + i); // bit 1 is sent first
 }
 export function wireCompare(reference, corrupted) {
   decodeWord(reference);

@@ -1,4 +1,4 @@
-/** Seven classroom no-data mode codes: UI-visible, deterministic RT state model.
+/** No-data mode codes 0..8: UI-visible, deterministic RT state model.
  * This does not certify real 1553 timing, dual-redundant hardware or self-test.
  */
 import { NO_DATA_MODE_CODES, BROADCAST_MODE_CODES, encodeStatus } from './core.mjs';
@@ -39,6 +39,18 @@ export const MODE_LESSONS = Object.freeze({
     effect: 'A/B 송신기 상태를 비교',
     broadcast: true
   },
+  6: {
+    name: 'Inhibit Terminal Flag Bit',
+    description: 'RT의 Terminal Flag 비트 보고를 막습니다.',
+    effect: '이후 STATUS의 TF 비트는 0 (고장이 있어도)',
+    broadcast: true
+  },
+  7: {
+    name: 'Override Inhibit Terminal Flag Bit',
+    description: 'Terminal Flag 비트 보고를 다시 허용합니다.',
+    effect: '이후 STATUS의 TF 비트가 RT 상태를 다시 반영',
+    broadcast: true
+  },
   8: {
     name: 'Reset Remote Terminal',
     description: 'RT를 초기화하도록 요청합니다.',
@@ -59,7 +71,8 @@ export function rtModeState(state, rt) {
       busB: true,
       syncCount: 0,
       selfTest: 'IDLE',
-      resetCount: 0
+      resetCount: 0,
+      terminalFlagInhibited: false
     }
   );
 }
@@ -72,8 +85,11 @@ function updateRt(base, rt, code, { broadcast, bus, accept, statusFlags }) {
       note: '저장된 이전 STATUS 재전송 (초기에는 상태 비트 0 가정)'
     };
   const next = { ...old };
+  if (code === 6) next.terminalFlagInhibited = true;
+  if (code === 7 || code === 8) next.terminalFlagInhibited = false;
   const status = encodeStatus(rt, {
     ...statusFlags,
+    terminalFlag: Boolean(statusFlags.terminalFlag) && !next.terminalFlagInhibited,
     broadcastReceived: broadcast,
     dynamicBusControl: code === 0 && accept
   });
@@ -89,7 +105,7 @@ function updateRt(base, rt, code, { broadcast, bus, accept, statusFlags }) {
       break;
     case 3:
       next.selfTest = 'REQUESTED';
-      note = '자가 진단 시작 요청 · 100 ms 완료 검증 미구현';
+      note = '자가 진단 시작 요청 기록 (진단 완료 판정은 RT 구현 범위)';
       break;
     case 4:
       next[bus === 'A' ? 'busB' : 'busA'] = false;
@@ -99,13 +115,19 @@ function updateRt(base, rt, code, { broadcast, bus, accept, statusFlags }) {
       next[bus === 'A' ? 'busB' : 'busA'] = true;
       note = `BUS ${bus === 'A' ? 'B' : 'A'} 송신기 활성화`;
       break;
+    case 6:
+      note = 'Terminal Flag 보고 금지 (STATUS TF=0)';
+      break;
+    case 7:
+      note = 'Terminal Flag 보고 다시 허용';
+      break;
     case 8:
       next.busA = true;
       next.busB = true;
       next.syncCount = 0;
       next.selfTest = 'IDLE';
       next.resetCount++;
-      note = 'STATUS 후 RT 상태 초기화 · 5 ms 완료 검증 미구현';
+      note = 'STATUS 후 RT 상태 초기화 기록 (Terminal Flag 보고 금지도 해제)';
       break;
   }
   return { next, status, note };

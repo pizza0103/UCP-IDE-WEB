@@ -2,7 +2,7 @@
 // it cannot command real 1553 hardware, certify an RT, or prove failover.
 const BUS_POLICY = Object.freeze({
   RESPONSE_TIMEOUT: '응답 시간 재확인, 정책에 따른 제한적 재시도 검토',
-  RT_BUSY: 'RT Busy 해제 여부를 추후 STATUS 기록으로 확인',
+  RT_BUSY: 'RT Busy 해제 여부를 다음 STATUS 기록으로 확인',
   RT_MESSAGE_ERROR: '오류 STATUS 데이터를 사용하지 않고 재검사',
   PARITY_ERROR: '이상 워드 격리 및 BC 재전송 정책 검토',
   MESSAGE_LENGTH_MISMATCH: '선언된 WC와 기록 DATA 수 불일치: 해당 메시지 사용 보류',

@@ -8,8 +8,8 @@ import {
 import {MODE_LESSONS,modeLabInitial,rtModeState,simulateModeCommand} from '../mode-lab.mjs';
 import {codeText} from '../../../tests/code-text.mjs'; // compares code without layout spaces (code is Prettier-formatted)
 
-const codes=[0,1,2,3,4,5,8];
-const broadcasts=[1,3,4,5,8];
+const codes=[0,1,2,3,4,5,6,7,8];
+const broadcasts=[1,3,4,5,6,7,8];
 for(const code of codes)test(`mode ${code} direct uses 5-bit code / no data / one status`,()=>{
  const msg=makeMessage(MODELS.MODE_SYNC,{rt:5,modeCode:code});
  assert.deepEqual(msg.words.map(w=>w.kind),['COMMAND','STATUS']);
@@ -33,7 +33,7 @@ test('unsupported/no-data T/R=0 errors are diagnosed independently',()=>{
  const msg={words:[createWord('COMMAND',encodeCommand({rt:5,tr:0,sa:0,count:1}),'BC'),createWord('STATUS',encodeStatus(5),'RT5')]};
  assert.equal(receiveMessage(msg).verdict,'REJECT');
  assert.ok(receiveMessage(msg).errors.includes('UNSUPPORTED_MODE_CODE'));
- assert.throws(()=>makeMessage(MODELS.MODE_SYNC,{modeCode:7}),/UNSUPPORTED_MODE_CODE/);
+ assert.throws(()=>makeMessage(MODELS.MODE_SYNC,{modeCode:9}),/UNSUPPORTED_MODE_CODE/);
 });
 test('RT=0 is valid for unicast mode and legacy normal model',()=>{
  assert.equal(receiveMessage(makeMessage(MODELS.MODE_SYNC,{modeCode:1,rt:0})).verdict,'ACCEPT');
@@ -80,7 +80,18 @@ test('self test requested and reset restores bus state, keeps no timed PASS clai
  assert.equal(rtModeState(reset.next,6).busB,true);
  assert.equal(rtModeState(reset.next,6).selfTest,'IDLE');
  assert.equal(rtModeState(reset.next,6).resetCount,1);
- assert.match(reset.note,/미구현/);
+ assert.match(reset.note,/기록/);assert.doesNotMatch(reset.note,/완료|PASS/);
+});
+test('mode 6 inhibits the Terminal Flag bit in later STATUS words; mode 7 and reset lift it',()=>{
+ const tf=decodeStatus;
+ const inhibit=simulateModeCommand(modeLabInitial(),{rt:4,modeCode:6,statusFlags:{terminalFlag:true}});
+ assert.equal(tf(inhibit.statusValue).flags.terminalFlag,false);
+ const still=simulateModeCommand(inhibit.next,{rt:4,modeCode:1,statusFlags:{terminalFlag:true}});
+ assert.equal(tf(still.statusValue).flags.terminalFlag,false);
+ const lifted=simulateModeCommand(still.next,{rt:4,modeCode:7,statusFlags:{terminalFlag:true}});
+ assert.equal(tf(lifted.statusValue).flags.terminalFlag,true);
+ const again=simulateModeCommand(simulateModeCommand(lifted.next,{rt:4,modeCode:6}).next,{rt:4,modeCode:8,statusFlags:{terminalFlag:true}});
+ assert.equal(tf(again.statusValue).flags.terminalFlag,true);
 });
 test('normal status flags supported in Synchronize, status replay preserves them',()=>{
  const a=simulateModeCommand(modeLabInitial(),{rt:4,modeCode:1,statusFlags:{serviceRequest:true}});
@@ -97,11 +108,11 @@ test('invalid command removes the RT response; no-data mode cannot have data-fau
   assert.throws(()=>injectFault(m,'DATA_MISSING'),/NO_DATA_WORD_IN_MODEL/);
  }
 });
-test('Mode lab view keeps only seven codes, binary-first and simpler selectors',()=>{
+test('Mode lab view lists the no-data codes 0..8, binary-first and simpler selectors',()=>{
  const html=codeText(readFileSync(new URL('../view.html',import.meta.url),'utf8'),new URL('../view.html',import.meta.url));
  const ui=codeText(readFileSync(new URL('../ui.mjs',import.meta.url),'utf8'),new URL('../ui.mjs',import.meta.url));
  const select=html.match(/<select id="mil1553ModeCode">([\s\S]*?)<\/select>/);
- assert.ok(select);assert.equal((select[1].match(/<option/g)||[]).length,7);
+ assert.ok(select);assert.equal((select[1].match(/<option/g)||[]).length,9);
  for(const code of codes)assert.ok(select[1].includes(`value="${code}"`));
  assert.ok(html.includes('5비트'));
  for(const id of ['mil1553ModeTip','mil1553ModeBus','mil1553ModeAccept','mil1553PayloadKind']){

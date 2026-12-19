@@ -6,15 +6,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {appSource,functionSource} from './app-source.mjs'; // index.html + the scripts and styles it links
 const html=appSource;
-// Audited UART fix (2026-12-18): 8 data bits + parity used to drop bit 7 (0xC3 at 8E1 arrived as 0x43 and was accepted).
-// The original is compared after applying exactly these replacements; any other change to sampling still fails.
-const UART_FRAMING_FIX=[
- ['const txDataSlots = txHasParity ? Math.min(txDataBits, 7) : txDataBits;\n      const txPadSlots = txHasParity ? (7 - txDataSlots) : (8 - txDataSlots);','const txDataSlots = txDataBits;\n      const txPadSlots = txHasParity ? Math.max(0, 7 - txDataSlots) : (8 - txDataSlots);'],
- ['for (let i = 0; i < 8; i++) {\n        let bitType = \'data\';','for (let i = 0; i < txPayloadArray.length; i++) {\n        let bitType = \'data\';'],
- ['else if (i === 7 && txHasParity) bitType = \'parity\';','else if (i === txPayloadArray.length - 1 && txHasParity) bitType = \'parity\';'],
- ['const rxDataSlots = rxHasParity ? Math.min(rxDataBits, 7) : rxDataBits;\n      const rxPadSlots = rxHasParity ? (7 - rxDataSlots) : (8 - rxDataSlots);','const rxDataSlots = rxDataBits;\n      const rxPadSlots = rxHasParity ? Math.max(0, 7 - rxDataSlots) : (8 - rxDataSlots);']
-];
-const withFramingFix=text=>UART_FRAMING_FIX.reduce((t,[a,b])=>{t=t.replace(/\r/g,'');assert.equal(t.split(a).length,2,'fix anchor: '+a.slice(0,40));return t.replace(a,b);},text);
+// UART history: 2026-12-18 8E1 kept only 7 data bits; 2026-12-19 filler (pad) bits removed. Protocol checks: protocol-reference.test.mjs.
 test('AIS projection gracefully handles unsupported API and preserves camera controls',()=>{
  const source=functionSource('setMapProjection');
  const labels={};const ctx={aisMap:{getZoom:()=>4,easeTo:()=>{}},currentMapProj:'globe',document:{getElementById:id=>labels[id]??={classList:{toggle(){}},innerText:''}},showAisMapStatus:()=>{}};
@@ -51,21 +43,20 @@ test('AIS CSV parser returns exactly what the original page returns',()=>{
  for(const text of samples)assert.equal(parse(functionSource('parseUniversalCsv'),text),parse(originalParser,text));
 });
 
-test('diagnostic hooks preserve actual UART outcomes and sampled waveform across byte/configuration matrix',()=>{
- const original=withFramingFix(readFileSync(new URL('./reference/original-app.html',import.meta.url),'utf8'));
- const body=(text,name)=>{const start=text.indexOf('    function '+name+'(');assert.ok(start>=0);return text.slice(start,text.indexOf('\n    }',start)+6);};
+// UART 결과 자체가 표준과 맞는지는 tests/protocol-reference.test.mjs가 참조 UART와 비교한다 (2026-12-19: 채움 비트 제거로 원본과 일부 결과가 달라짐).
+test('diagnostic hooks do not change UART outcomes or sampled waveform across byte/configuration matrix',()=>{
  function run(source,byte,settings,withDiagnostics){
   const element=()=>({children:[],appendChild(x){this.children.push(x);},removeChild(x){this.children.splice(this.children.indexOf(x),1);},get firstChild(){return this.children[0];}});
   const values={txBaud:9600,rxBaud:9600,txDataBits:8,rxDataBits:8,txParity:'None',rxParity:'None',txStopBits:1,rxStopBits:1,...settings},nodes={terminalLog:element()},outcome=[],waves=[],diagnosis=[];
   const context={sessionCounter:0,isCableConnected:settings.connected!==false,document:{getElementById:id=>nodes[id]??={value:String(values[id])},createElement:element},window:withDiagnostics?{appDiagnosis:{recordRS232:r=>diagnosis.push(r)}}:{},finishExecution:(_box,...args)=>outcome.push(args),drawFloatingWaveform:()=>waves.push('FLOATING'),startWaveformSweep:(...args)=>waves.push(args)};
-  const fn=name=>source===html?functionSource(name):body(source,name); // 지금 코드는 불러온 스크립트에서, 원본은 원본 페이지 글자에서 꺼낸다
+  const fn=functionSource;
   const returned=vm.runInNewContext(fn('computeParity')+'\n'+fn('executeTransmissionInternal')+'\nexecuteTransmissionInternal('+byte+',null);',context);
   return JSON.parse(JSON.stringify({returned,outcome,waves,diagnosis}));
  }
  const configurations=[{}, {connected:false},{txDataBits:7,rxDataBits:7},{txParity:'Even',rxParity:'Even'},{txParity:'Odd',rxParity:'Odd'},{rxBaud:4800},{rxBaud:19200},{rxParity:'Even'},{txStopBits:2,rxStopBits:2},{rxDataBits:7}];
  for(const byte of [0,1,0x43,0x80,0xff])for(const settings of configurations){
-  const baseline=run(original,byte,settings,false),without=run(html,byte,settings,false),withHook=run(html,byte,settings,true);
-  assert.deepEqual(without,baseline);assert.deepEqual({...withHook,diagnosis:[]},baseline);
+  const without=run(html,byte,settings,false),withHook=run(html,byte,settings,true);
+  assert.deepEqual({...withHook,diagnosis:[]},without);
   assert.equal(withHook.diagnosis.length,1);const event=withHook.diagnosis[0];
   assert.equal(event.source,'MANUAL_UART');assert.equal(event.meta.txBaud,settings.txBaud??9600);
   if(settings.connected===false)assert.deepEqual(event.types,['LINE_DISCONNECTED']);

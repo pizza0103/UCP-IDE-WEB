@@ -6,7 +6,7 @@ export function fieldOfBit(bit) {
 }
 export const FIELD_MEANING = Object.freeze({
   LABEL:
-    'Label: 옥탈 표기된 데이터 종류 식별자 (bit 1..8). 링크에서는 bit 8부터 bit 1 순서로 전송.',
+    'Label: 8진수로 읽는 데이터 종류 식별자 (bit 1..8, bit 1이 MSB). 가장 먼저 전송되며 MSB부터 나갑니다.',
   SDI: 'SDI: Source/Destination Identifier (bit 9..10). 장치·구성별 의미는 ICD로 결정.',
   DATA: 'DATA: 19비트 데이터 영역 (bit 11..29). BNR/BCD 해석은 Label의 ICD 정의에 의존.',
   SSM: 'SSM: Sign/Status Matrix (bit 30..31). BNR과 BCD의 상태 의미가 서로 다름.',

@@ -10,9 +10,9 @@ export function buildWordGuide(txRaw, rxRaw) {
     {
       id: 'LABEL',
       name: '① Label',
-      bits: '8–1',
+      bits: '1–8',
       width: 8,
-      binary: bin(rx.raw & 0xff, 8),
+      binary: bin(rx.raw & 0xff, 8).split('').reverse().join(''),
       help: '어떤 데이터인지 구분하는 8비트 식별자. 일반적으로 8진수 Label을 사용합니다.',
       extra: `Label ${rx.label} (8진수) · ${spec?.name ?? '미정의'}`
     },

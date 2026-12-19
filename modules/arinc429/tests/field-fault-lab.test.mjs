@@ -36,7 +36,7 @@ test('two changed DATA bits preserve odd parity but alter numeric value with ori
 test('validate bit count, duplicates, and wire order',()=>{
  assert.throws(()=>injectTargetFault(baseline,[]));assert.throws(()=>injectTargetFault(baseline,[1,2,3]));
  assert.throws(()=>injectTargetFault(baseline,[11,11]));assert.throws(()=>injectTargetFault(baseline,[33]));
- assert.deepEqual(wireBitNumbers().slice(0,10),[8,7,6,5,4,3,2,1,9,10]);
+ assert.deepEqual(wireBitNumbers().slice(0,10),[1,2,3,4,5,6,7,8,9,10]); // ARINC 429: bit 1 (label MSB) is sent first
  assert.equal(wireBitNumbers().at(-1),32);
  assert.equal(wireCompare(baseline,baseline).filter(x=>x.changed).length,0);
 });

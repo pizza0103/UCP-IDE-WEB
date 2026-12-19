@@ -87,9 +87,11 @@ export const NO_DATA_MODE_CODES = Object.freeze({
   3: 'Initiate Self Test',
   4: 'Transmitter Shutdown',
   5: 'Override Transmitter Shutdown',
+  6: 'Inhibit Terminal Flag Bit',
+  7: 'Override Inhibit Terminal Flag Bit',
   8: 'Reset Remote Terminal'
 });
-export const BROADCAST_MODE_CODES = Object.freeze([1, 3, 4, 5, 8]);
+export const BROADCAST_MODE_CODES = Object.freeze([1, 3, 4, 5, 6, 7, 8]);
 export const MODELS = Object.freeze({
   BC_TO_RT: 'BC_TO_RT',
   RT_TO_BC: 'RT_TO_BC',
@@ -264,7 +266,7 @@ export function makeMessage(model, options = {}) {
         ...words.map(v => d(v, 'BC'))
       ];
       break;
-    /** Classroom scope: seven no-data mode commands, 5-bit code and T/R=1.
+    /** No-data mode commands 0..8 (MIL-STD-1553B Table I), 5-bit code and T/R=1.
      * Command and STATUS are bus observations. RT state effects live in mode-lab.mjs.
      */
     case MODELS.MODE_SYNC: {
@@ -393,7 +395,7 @@ export function receiveMessage(received) {
   expect('COMMAND');
   if (cmd.mode) {
     layout = cmd.broadcast ? 'MODE_CODE_BROADCAST' : 'MODE_CODE';
-    // Only seven classroom no-data Mode Codes are implemented.
+    // Mode Codes 0..8 (no data word) are implemented; others are reported as unsupported.
     if (!Object.hasOwn(NO_DATA_MODE_CODES, cmd.modeCode) || cmd.tr !== 1)
       err('UNSUPPORTED_MODE_CODE');
     if (cmd.broadcast && !BROADCAST_MODE_CODES.includes(cmd.modeCode))

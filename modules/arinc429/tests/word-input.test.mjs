@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {EXAMPLE_GROUND_SPEED_WORD,parseBinaryWord,fieldBitsFromWord,composeFieldWord,decodeTeachingWord,bitsOf} from '../src/word-input.mjs';
 import {encodeBcd,injectBitFlip,injectTwoBitFlip,countOnes} from '../src/training-engine.mjs';
 
-test('independent known vector: 312 octal BNR 245.5 kt is 0x603D60CA',()=>{
- assert.equal(EXAMPLE_GROUND_SPEED_WORD,0x603d60ca);
- const result=decodeTeachingWord(parseBinaryWord('01100000001111010110000011001010'));
+// Label 312(8진) = 11001010 with bit 1 as MSB, so bits 8..1 of the word read 01010011 (byte 0x53).
+test('independent known vector: 312 octal BNR 245.5 kt is 0x603D6053',()=>{
+ assert.equal(EXAMPLE_GROUND_SPEED_WORD,0x603d6053);
+ const result=decodeTeachingWord(parseBinaryWord('01100000001111010110000001010011'));
  assert.equal(result.reading.value,245.5);
  assert.equal(result.word.label,'312');
  assert.equal(result.components.label,'11001010');
@@ -57,12 +58,13 @@ test('bad bits and wrong length are rejected',()=>{
  for(const [key,bad] of [['label','111'],['sdi','222'],['data','0'.repeat(18)],['ssm','111'],['parity','01']]){
   assert.throws(()=>composeFieldWord({...fields,[key]:bad},{autoParity:false}));
  }
- assert.equal(parseBinaryWord('0110000000111101 0110000011001010'),EXAMPLE_GROUND_SPEED_WORD);
+ assert.equal(parseBinaryWord('0110000000111101 0110000001010011'),EXAMPLE_GROUND_SPEED_WORD);
 });
-test('32-bit view is bit32 to bit1, wire order is explicitly separate',()=>{
- assert.equal(bitsOf(EXAMPLE_GROUND_SPEED_WORD,32),'01100000001111010110000011001010');
+test('32-bit view is bit32 to bit1, label field is shown MSB (bit 1) first',()=>{
+ assert.equal(bitsOf(EXAMPLE_GROUND_SPEED_WORD,32),'01100000001111010110000001010011');
  const g=fieldBitsFromWord(EXAMPLE_GROUND_SPEED_WORD);
- assert.equal(g.parity+g.ssm+g.data+g.sdi+g.label,bitsOf(EXAMPLE_GROUND_SPEED_WORD,32));
+ assert.equal(g.label,'11001010');
+ assert.equal(g.parity+g.ssm+g.data+g.sdi+[...g.label].reverse().join(''),bitsOf(EXAMPLE_GROUND_SPEED_WORD,32));
 });
 test('BCD training label 120 is decoded using BCD and its own sign SSM',()=>{
  const raw=encodeBcd({label:'120',value:-12.3,resolution:0.1,ssm:3});

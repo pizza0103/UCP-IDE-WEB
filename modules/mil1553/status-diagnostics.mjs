@@ -30,7 +30,7 @@ export const STATUS_FLAGS = Object.freeze([
     label: 'Service Request',
     severity: 'REQUEST',
     detail: 'RT가 별도 서비스 처리를 요청',
-    action: 'BC 서비스 요청 처리 또는 Vector Word 조회 검토(미구현)'
+    action: 'BC가 Transmit Vector Word (Mode Code 16)로 요청 내용을 조회'
   }),
   Object.freeze({
     key: 'broadcastReceived',
@@ -48,7 +48,7 @@ export const STATUS_FLAGS = Object.freeze([
     label: 'Busy',
     severity: 'BLOCKED',
     detail: 'RT/서브시스템이 요청된 데이터 전송을 처리할 수 없는 상태',
-    action: 'BC에서 재스케줄 또는 후속 조회 검토(미구현)'
+    action: 'BC가 같은 메시지를 다시 스케줄하거나 후속 조회'
   }),
   Object.freeze({
     key: 'subsystemFlag',
@@ -66,7 +66,7 @@ export const STATUS_FLAGS = Object.freeze([
     label: 'Dynamic Bus Control Acceptance',
     severity: 'INFORMATION',
     detail: '동적 버스 제어 인수 요청에 대한 승인 상태',
-    action: '동적 버스 제어 명령 문맥을 함께 확인(현재 미구현)'
+    action: '직전 Dynamic Bus Control (Mode Code 0) 명령과 함께 확인'
   }),
   Object.freeze({
     key: 'terminalFlag',
@@ -75,7 +75,7 @@ export const STATUS_FLAGS = Object.freeze([
     label: 'Terminal Flag',
     severity: 'FAULT',
     detail: 'RT 자체의 이상 상태',
-    action: 'RT 진단/BIT 정보 검토(현재 미구현)'
+    action: 'RT 자체 진단 결과 (Transmit BIT Word, Mode Code 19) 확인'
   })
 ]);
 export function analyzeStatusWord(word) {

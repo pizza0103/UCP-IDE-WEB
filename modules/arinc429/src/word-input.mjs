@@ -3,6 +3,7 @@
  * This is NOT the on-wire transmission order and NOT an aircraft ICD.
  */
 import { LAB_ICD, countOnes, decodeWord, interpret, encodeBnr } from './training-engine.mjs';
+import { reverseByte } from './nasa429.mjs';
 
 export const FIELD_WIDTHS = Object.freeze({ label: 8, sdi: 2, data: 19, ssm: 2, parity: 1 });
 export const EXAMPLE_GROUND_SPEED_WORD = encodeBnr({
@@ -23,7 +24,7 @@ export function parseBinaryWord(input) {
 export function fieldBitsFromWord(raw) {
   const w = decodeWord(raw);
   return {
-    label: bitsOf(raw & 255, 8),
+    label: bitsOf(reverseByte(raw & 255), 8), // label MSB (bit 1) first
     sdi: bitsOf(w.sdi, 2),
     data: bitsOf(w.data, 19),
     ssm: bitsOf(w.ssm, 2),
@@ -37,7 +38,8 @@ export function composeFieldWord(fields, { autoParity = true } = {}) {
     if (typeof fields[key] !== 'string' || !new RegExp(`^[01]{${width}}$`).test(fields[key]))
       throw Error(`${key.toUpperCase()}는 0과 1로 된 ${width}비트여야 합니다.`);
   }
-  const lower31 = `${fields.ssm}${fields.data}${fields.sdi}${fields.label}`;
+  // Written bit 31→1: the label field (entered MSB = bit 1 first) goes in reversed.
+  const lower31 = `${fields.ssm}${fields.data}${fields.sdi}${[...fields.label].reverse().join('')}`;
   const parity = autoParity
     ? String(countOnes(Number.parseInt(lower31, 2)) % 2 === 0 ? 1 : 0)
     : fields.parity;

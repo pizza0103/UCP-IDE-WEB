@@ -157,7 +157,7 @@ function arbSummary(bus, selectedWire = null) {
 
 function frameSummary(entry, rx) {
   if (!entry) return '송신 전 · 수신 데이터 없음';
-  return `TX Node ${e(entry.source || entry.nodeId || '—')} · ${e(entry.frame?.wire?.length || 0)} bus bits · ${rx.valid ? `observed CRC ${bitValue(rx.crc, 15)}` : e(rx.reason)} · ${entry.errors?.length ? e(entry.errors.map(x => x.type).join(', ')) : 'no flagged frame event'}`;
+  return `송신 노드 ${e(entry.source || entry.nodeId || '—')} · 버스 ${e(entry.frame?.wire?.length || 0)}비트 · ${rx.valid ? `수신 CRC-15 ${bitValue(rx.crc, 15)}` : e(rx.reason)} · ${entry.errors?.length ? e(entry.errors.map(x => x.type).join(', ')) : '오류 이벤트 없음'}`;
 }
 
 export function renderCanWorkspace({

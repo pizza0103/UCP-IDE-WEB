@@ -235,7 +235,8 @@ function manualSend(mode = 'single') {
     const lessonStatus = el('ui-lesson-evidence');
     if (lessonStatus) {
       lessonStatus.removeAttribute('data-matched');
-      lessonStatus.textContent = '실제 CAN 버스 시험 처리 중...';
+      // A scenario run fills this in after the send; a plain send leaves the neutral hint, never a stuck "processing".
+      lessonStatus.textContent = '시나리오를 실행하면 가상 버스의 송신 시도·ACK·오류·중재 결과가 표시됩니다.';
     }
     const input = validateManualInput(
       el('ui-manual-id').value,

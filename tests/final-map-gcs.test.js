@@ -33,7 +33,7 @@ test('AIS fallback draws received visible ships and their actual tracks when Map
  vm.runInNewContext(source+';showAisCoordinateFallback("blocked");',ctx);
  const svg=nodes['app-ais-coordinate-fallback'].innerHTML;
  assert.match(svg,/<polyline/);assert.match(svg,/123/);assert.doesNotMatch(svg,/>hidden</);assert.match(svg,/1 received vessels/);
- assert.equal(nodes['app-ais-map-retry'].textContent,'Retry basemap');
+ assert.equal(nodes['app-ais-map-retry'].textContent,'지도 다시 불러오기');
 });
 // 예전에는 이 자리에서 uart-lab.js·radar.js의 함수 글자가 원본 페이지(tests/reference/original-app.html)와
 // 같은지(허용된 추가 몇 줄 제외) 비교했다. 코드를 읽기 쉽게 정리하면서 글자 비교를 동작 비교로 바꿨다.
@@ -125,7 +125,7 @@ test('Flight map retains one map, latest pre-load GPS, visible error fallback an
   assert.ok(node.children.some(n=>n.textContent.includes('TILES UNAVAILABLE')),'tile failure must not claim an application failure');
   assert.ok(node.children.some(n=>n.title?.includes('tiles blocked')),'technical root cause must remain available as diagnostic evidence');
   assert.ok(node.children.some(n=>n.innerHTML.includes('<svg')),'coordinate fallback must be visible');
-  assert.ok(node.children.some(n=>n.textContent.includes('Retry')),'retry must be available');
+  assert.ok(node.children.some(n=>n.textContent.includes('다시 불러오기')),'retry must be available');
  }finally{releaseFlightMap();delete globalThis.maplibregl;globalThis.document=oldDocument;}
 });
 test('External live overlay uses distinct GeoJSON, persists before load/remount, clears without touching primary track or camera',()=>{

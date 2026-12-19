@@ -20,7 +20,7 @@ test('AIS original transport and replay functions not replaced',()=>{
 test('Flight GCS v2 route/source remains aligned with validated UART or CAN receiver',()=>{
   assert.match(index,/flightGcsBasic\(gcsLabel\(\)\)/);
   assert.match(index,/source:gcsLabel\(\)/);
-  assert.match(index,/subtitle\.textContent=`\$\{gcsLabel\(\)\} · OBSERVED POSITIONS ONLY`/);
+  assert.match(index,/subtitle\.textContent=`\$\{gcsLabel\(\)\} · 수신 위치`/);
   assert.match(index,/drawFlightMap\(\)/);
 });
 test('CAN emulator explains empty FLIGHT_UART session without inventing frames',()=>{

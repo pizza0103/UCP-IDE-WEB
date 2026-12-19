@@ -141,6 +141,8 @@ html:not(.dev-mode) .dev-only{display:none!important}
 #view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar)>.bottom-layout{grid-area:3/1/4/-1!important;min-height:0;min-width:0}
 @media(max-height:800px){#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){grid-template-rows:max-content minmax(250px,1fr) minmax(225px,.8fr)!important}}
 @media(max-width:1180px){#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){grid-template-columns:minmax(185px,1fr) minmax(185px,1fr) minmax(0,1.3fr)}}
+/* Wide screens: TX above RX in one column, so neither card is half empty and the log and waveform get the space. */
+@media(min-width:1600px) and (min-height:900px){#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis){grid-template-columns:300px minmax(0,1fr)!important;grid-template-rows:auto max-content minmax(0,1fr) minmax(300px,1.25fr)!important}#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis)>.uart-settings-grid{grid-area:2/1!important}#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis)>.uart-settings-grid+.uart-settings-grid{grid-area:3/1!important}#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis)>.terminal-panel{grid-area:2/2/4/3!important;height:auto}#view-comm:not(.csv-replaying) .app-container:has(>.diag-tab-toolbar):not(.show-diagnosis)>.bottom-layout{grid-area:4/1/5/-1!important}}
 
 /* Shared record tabs only; the protocol labs keep their own layout. */
 .diag-tab-toolbar>.app-practice-modes{display:flex;gap:4px;flex:0 0 auto;min-width:0;align-items:center}

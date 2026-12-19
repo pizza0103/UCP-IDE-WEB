@@ -449,7 +449,7 @@ function updateHud(s) {
       ? s.telemetry.attitude.signal?.HEADING
       : null;
   const time = selected ? `RX ${formatHistoryTime(selected.timeUs)}` : 'CURRENT RX';
-  s.hud.textContent = `${s.historyPinned ? 'HISTORY' : 'LIVE'} · ${time} · ${p ? `LAT ${p.LAT.toFixed(6)}° · LON ${p.LON.toFixed(6)}°` : 'POSITION NO DATA'} · ${alt && Number.isFinite(alt.ALT_MSL) ? `MSL ${alt.ALT_MSL.toFixed(2)}m` : 'MSL NO DATA'} · ${Number.isFinite(heading) ? `HDG ${heading.toFixed(1)}°` : 'HDG NO DATA'} · RX ONLY${s.mode === '3d' ? ' · GENERIC AIRFRAME 1:1 (DECLARED SIZE) · FLAT DATUM' : ''}`;
+  s.hud.textContent = `${s.historyPinned ? 'HISTORY' : 'LIVE'} · ${time} · ${p ? `LAT ${p.LAT.toFixed(6)}° · LON ${p.LON.toFixed(6)}°` : 'POSITION NO DATA'} · ${alt && Number.isFinite(alt.ALT_MSL) ? `MSL ${alt.ALT_MSL.toFixed(2)}m` : 'MSL NO DATA'} · ${Number.isFinite(heading) ? `HDG ${heading.toFixed(1)}°` : 'HDG NO DATA'}${s.mode === '3d' ? ' · AIRFRAME 1:1' : ''}`;
   const pose = s.historyPinned ? s.historyPose : s.pose;
   if (s.node.dataset) {
     s.node.dataset.aircraft3dStatus = pose ? 'READY' : 'NO VALID RX POSE';
@@ -739,7 +739,7 @@ export function updateFlightMap(
     status.style.cssText =
       'position:absolute;top:0;left:0;right:0;padding:7px 10px;color:#d8eaf4;background:#173342;z-index:3;font-size:11px';
     status.setAttribute('role', 'status');
-    retry.textContent = 'Retry basemap';
+    retry.textContent = '지도 다시 불러오기';
     retry.style.cssText = 'position:absolute;right:8px;top:42px;z-index:4';
     node.append(canvas, fallback, status, retry);
     toolbar.className = 'ui-map-tools';
@@ -839,7 +839,7 @@ export function updateFlightMap(
     const modelForm = document.createElement('details');
     modelForm.className = 'g9-airframe-config';
     modelForm.innerHTML =
-      '<summary title="Generic reference aircraft, not aircraft identity from CSV">AIRFRAME · 1:1</summary><div class="g9-airframe-fields"><label>WINGSPAN m <input type="number" data-airframe="span" min="3" max="45" step="0.1" value="12"></label><label>LENGTH m <input type="number" data-airframe="length" min="3" max="45" step="0.1" value="8.7"></label><label>HEIGHT m <input type="number" data-airframe="height" min="1" max="15" step="0.1" value="3"></label><small>Generic fixed-wing reference · size is user-declared, not present in flight CSV. Terrain not surveyed. No 3D exaggeration.</small></div>';
+      '<summary title="일반 고정익 기체 모델 (CSV의 실제 기체 정보 아님)">AIRFRAME · 1:1</summary><div class="g9-airframe-fields"><label>WINGSPAN m <input type="number" data-airframe="span" min="3" max="45" step="0.1" value="12"></label><label>LENGTH m <input type="number" data-airframe="length" min="3" max="45" step="0.1" value="8.7"></label><label>HEIGHT m <input type="number" data-airframe="height" min="1" max="15" step="0.1" value="3"></label><small>일반 고정익 기체 모델입니다. 크기는 입력값이며 비행 CSV에는 없습니다.</small></div>';
     for (const input of modelForm.querySelectorAll?.('input') || []) {
       input.addEventListener('change', () => {
         const v = Number(input.value);

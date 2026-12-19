@@ -84,7 +84,7 @@ function showAisCoordinateFallback(reason) {
   if (!retry) {
     retry = document.createElement('button');
     retry.id = 'app-ais-map-retry';
-    retry.textContent = 'Retry basemap';
+    retry.textContent = '지도 다시 불러오기';
     retry.style.cssText = 'position:absolute;right:10px;top:10px;z-index:12';
     retry.onclick = retryAisBasemap;
     host.appendChild(retry);

@@ -59,7 +59,7 @@ let uartSim = null,
   sim = null,
   timer = null,
   active = 'bus',
-  speed = 1,
+  speed = 10, // Flight replay default: 40 min of flight in 4 min
   uartPlaybackRate = 0.05,
   selected = null,
   playCursor = 0;
@@ -942,8 +942,11 @@ function updateG9Transport() {
   if (rate) {
     rate.disabled = !max;
     const actual = route === 'FLIGHT_UART' ? uartPlaybackRate : speed;
-    if (document.activeElement !== rate)
-      rate.value = [...rate.options].some(o => Number(o.value) === actual) ? String(actual) : '1';
+    if (document.activeElement !== rate) {
+      // RS-232 → Flight UART replay sets its own rate (e.g. 0.05×); show it rather than a wrong option.
+      if (![...rate.options].some(o => Number(o.value) === actual)) rate.add(new Option(`${actual}×`, String(actual)));
+      rate.value = String(actual);
+    }
   }
 }
 function wireG9Transport() {
@@ -1131,7 +1134,7 @@ function renderFlight() {
         ? `UART RX · ${uartSim.validRx || 0} valid`
         : sim
           ? `CAN RX · ${observedAcceptedFrameCount(sim.frames)} accepted`
-          : 'NO VALID RECEIVER DATA';
+          : 'NO RX DATA';
   const transport = el('gcs-transport-mode');
   if (transport)
     transport.textContent =
@@ -1192,7 +1195,7 @@ function renderFlight() {
   if (positionLabel) positionLabel.textContent = formatFlightReplayPosition(playback, selection);
   paintFlightInstruments(root);
   const subtitle = root.querySelector('.gcs-map-footer span:first-child');
-  if (subtitle) subtitle.textContent = `${gcsLabel()} · OBSERVED POSITIONS ONLY`;
+  if (subtitle) subtitle.textContent = `${gcsLabel()} · 수신 위치`;
   if (!root.dataset.historyListener) {
     root.addEventListener('flight-history-selection', () => renderFlight());
     root.dataset.historyListener = '1';

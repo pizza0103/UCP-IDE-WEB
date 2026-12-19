@@ -1,6 +1,12 @@
 /* App shell and legacy RS-232 / AIS Radar styles (moved verbatim from index.html). */
 /* Dark scrollbars everywhere (inherited into the protocol shadow roots). */
 :root{color-scheme:dark;scrollbar-color:#33505f #0a141d}
+/* Consolas has no Hangul; Chrome then fell back to a fixed-width Korean font that looked spaced out.
+   Same family name, Hangul range only, mapped to Malgun Gothic. Latin glyphs stay Consolas (canvas text too). */
+@font-face{font-family:Consolas;src:local('Consolas');font-weight:100 599}
+@font-face{font-family:Consolas;src:local('Consolas Bold'),local('Consolas-Bold');font-weight:600 900}
+@font-face{font-family:Consolas;src:local('Malgun Gothic'),local('MalgunGothic');font-weight:100 599;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
+@font-face{font-family:Consolas;src:local('Malgun Gothic Bold'),local('MalgunGothicBold');font-weight:600 900;unicode-range:U+1100-11FF,U+3130-318F,U+AC00-D7A3}
 .ais-controls-strip > div:last-child{min-width:280px!important}
 #map .maplibregl-popup{z-index:8}#map .maplibregl-ctrl-top-right,#map .maplibregl-ctrl-bottom-right{z-index:8}
 

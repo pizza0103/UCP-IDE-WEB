@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {needsFullCsv} from '../modules/arinc429/tests/full-csv.mjs';
 let server;const base='http://127.0.0.1:8877';
-before(async()=>{server=spawn(process.execPath,['server.mjs','8877'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});let logs='';server.stderr.on('data',b=>logs+=b);for(let i=0;i<200;i++){try{if((await fetch(base+'/api/health')).ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('SERVER_START_TIMEOUT '+logs);});
+before(async()=>{server=spawn(process.execPath,['server.mjs','8877'],{cwd:new URL('../',import.meta.url),stdio:'pipe'});let logs='',exited=null;server.stdout.on('data',b=>logs+=b);server.stderr.on('data',b=>logs+=b);server.on('exit',c=>exited=c);
+ // Wait up to 60 s (the full suite runs many test files at once), but continue as soon as /api/health answers.
+ for(let i=0;i<600&&exited===null;i++){try{if((await fetch(base+'/api/health')).ok)return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error((exited===null?'SERVER_START_TIMEOUT ':'SERVER_EXITED '+exited+' ')+logs);});
 after(()=>server?.kill());
 test('ARINC ready metadata includes verified dataset, equipment and synthetic identity',{skip:needsFullCsv},async()=>{const r=await fetch(base+'/api/arinc429/meta');assert.equal(r.status,200);const m=await r.json();assert.equal(m.rows,1775232);assert.equal(m.csvHashVerified,true);assert.equal(m.equipmentCount,5);assert.equal(m.faultScenarioCount,3550);assert.equal(m.syntheticFaults,true);});
 test('bounded paging preserves exact received raw word',{skip:needsFullCsv},async()=>{const r=await fetch(base+'/api/arinc429/rows?from=0&count=1');assert.equal(r.status,200);const p=await r.json();assert.equal(p.rows.length,1);assert.equal(p.rows[0].record_index,'1');assert.match(p.rows[0].raw_hex,/^[0-9A-F]{8}$/);assert.equal(p.next,1);});

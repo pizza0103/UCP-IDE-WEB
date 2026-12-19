@@ -24,7 +24,7 @@
       document.getElementById('view-mil1553').classList.toggle('active',target === 'mil1553');
       document.getElementById('tab-mil1553').classList.toggle('active',target === 'mil1553');
       // ARINC loads about 1 MB of NASA data, so it mounts the first time its tab opens.
-      if(target === 'arinc429'){window.appMountArinc?.();setTimeout(()=>window.dispatchEvent(new Event('resize')),80);}
+      if(target === 'arinc429'){window.appMountArinc?.();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));}
       document.getElementById('view-comm').classList.toggle('active', target === 'comm');
       document.getElementById('view-radar').classList.toggle('active', target === 'radar');
       document.getElementById('view-can').classList.toggle('active', target === 'can');
@@ -37,13 +37,13 @@
       document.getElementById('tab-radar').classList.toggle('active', target === 'radar');
 
       if (target === 'flight') {
-        setTimeout(() => window.appFlightGcsResize?.(), 80);
+        requestAnimationFrame(() => window.appFlightGcsResize?.());
       } else if (target === 'can') {
         window.appRefreshCanObservation?.();
       } else if (target === 'radar' && aisMap) {
-        setTimeout(() => { aisMap.resize(); }, 60);
+        requestAnimationFrame(() => aisMap.resize());
       } else if (target === 'comm') {
-        setTimeout(() => { resizeAllCanvases(); window.appFlightUartScopeRefresh?.(); }, 50);
+        requestAnimationFrame(() => { resizeAllCanvases(); window.appFlightUartScopeRefresh?.(); });
       }
     }
 

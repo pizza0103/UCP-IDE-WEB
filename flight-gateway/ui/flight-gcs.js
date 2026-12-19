@@ -143,7 +143,7 @@ function pfd({ att, air, alt, source }) {
   const sourceShort = esc(source);
   const aria = `${attitudeOK ? `roll ${number(roll, 1)} pitch ${number(pitch, 1)}` : 'ATTITUDE NO DATA'}, ${headingText}`;
   return `<section class="g2-pfd g2-card gcs-pfd" aria-label="Primary Flight Display">
-    <div class="gcs-panel-title"><div><strong>PRIMARY FLIGHT DISPLAY</strong><span>VERIFIED RECEIVER · FLIGHT DECK</span></div>${state(att)}</div>
+    <div class="gcs-panel-title"><div><strong>PRIMARY FLIGHT DISPLAY</strong><span>CAN 수신값</span></div>${state(att)}</div>
     <div class="gcs-pfd-svg-wrap"><svg class="gcs-pfd-svg" role="img" aria-label="${esc(aria)}" viewBox="0 0 1000 575" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <clipPath id="gcs-horizon-mask"><rect x="235" y="30" width="530" height="449"/></clipPath>
@@ -214,18 +214,18 @@ export function flightGcsSide({ att, air, alt, pos, power, source = 'CAN RX' }) 
     `<div class="g5-reading-list">${metric(power, 'BATT_V', 'VOLTAGE', 'V', 2)}${metric(power, 'BATT_A', 'CURRENT', 'A', 2)}${metric(power, 'BATT_PCT', 'REMAINING', '%', 0, 'primary')}${meter(power, 'BATT_PCT', 'Battery remaining')}${metric(power, 'GPS_SATS', 'SATELLITES', '', 0)}</div>`,
     '0x050 · RECORDED DATA'
   );
-  return `${pfd({ att, air, alt, source })}<div class="gcs-readouts g5-system-ribbon" aria-label="All 17 decoded flight signals"><div class="gcs-readout-head"><strong>SYSTEM TELEMETRY <small> / RECEIVER VERIFIED</small></strong><span>${hasPosition ? 'TRACK AVAILABLE' : 'NO VALID POSITION'} · 17 RX SIGNALS · — = NO DATA</span></div><div class="gcs-groups">${attitude}${movement}${navigation}${powerGroup}</div><div class="gcs-disclaimer">* 이 기록에는 피토 센서가 없어 대기속도 자리에 대지속도를 표시합니다.</div></div>`;
+  return `${pfd({ att, air, alt, source })}<div class="gcs-readouts g5-system-ribbon" aria-label="All 17 decoded flight signals"><div class="gcs-readout-head"><strong>SYSTEM TELEMETRY <small> / CAN 수신값</small></strong><span>${hasPosition ? 'TRACK AVAILABLE' : 'NO VALID POSITION'} · 17 RX SIGNALS · — = NO DATA</span></div><div class="gcs-groups">${attitude}${movement}${navigation}${powerGroup}</div><div class="gcs-disclaimer">* 이 기록에는 피토 센서가 없어 대기속도 자리에 대지속도를 표시합니다.</div></div>`;
 }
 export function flightGcsFrame({ source }) {
   return `<div class="ui-shell ui-flight-workspace g2-shell gcs-shell">
   <header class="gcs-header"><div class="gcs-brand"><span class="gcs-brand-mark">F</span><div><strong>FLIGHT DECK</strong><small>수신 데이터 기반 지상 관제 화면</small></div></div><div class="gcs-header-right"><span id="ui-flight-session" class="gcs-session"></span></div></header>
-  <div class="gcs-status-line" aria-live="polite"><span id="gcs-transport-mode" class="gcs-recorded">VIRTUAL RECEIVER</span><span id="ui-flight-source">NO VALID RECEIVER DATA</span><span id="gcs-replay-position">ROW — / — · T —</span></div>
+  <div class="gcs-status-line" aria-live="polite"><span id="gcs-transport-mode" class="gcs-recorded">VIRTUAL RECEIVER</span><span id="ui-flight-source">NO RX DATA</span><span id="gcs-replay-position">ROW — / — · T —</span></div>
   <nav class="g9-replay-deck" aria-label="Flight CSV source replay timeline">
     <div class="g9-transport-buttons"><button type="button" id="g9-play" title="재생">▶ 재생</button><button type="button" id="g9-pause" title="일시정지">❚❚ 일시정지</button><button type="button" id="g9-step" title="다음 1건">+1</button></div>
     <span id="g9-progress-label" class="g9-progress-label">NO REPLAY SESSION</span>
     <input id="g9-seek" type="range" min="0" max="0" step="1" value="0" disabled aria-label="Seek to source CSV row; commits on release"/>
     <span id="g9-time" class="g9-replay-time">— / —</span>
-    <label for="g9-speed" class="g9-rate-label">속도</label><select id="g9-speed" aria-label="Flight replay speed"><option value="0.01">0.01×</option><option value="0.05">0.05×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select>
+    <label for="g9-speed" class="g9-rate-label">속도</label><select id="g9-speed" aria-label="Flight replay speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option></select>
     <button id="g9-restart" type="button" title="첫 행으로">⟲ 처음으로</button>
   </nav>
   <div id="ui-live-controls"></div>
@@ -235,5 +235,5 @@ export function flightGcsFrame({ source }) {
  </div>`;
 }
 export function flightGcsBasic(source) {
-  return `<div class="g2-layout gcs-layout"><div class="ui-gcs-right g2-side gcs-side"></div><section class="g2-map gcs-map" aria-label="Navigation and aircraft track"><div class="gcs-panel-title"><div><strong>POSITION / TRACK</strong><span>${esc(source)} · VERIFIED GNSS</span></div><span class="gcs-small-status">2D MAP</span></div><div id="ui-flight-map" class="ui-flight-map"></div><div class="gcs-map-footer"><span>OBSERVED POSITION ONLY</span><span>MAP · OSM</span></div></section></div>`;
+  return `<div class="g2-layout gcs-layout"><div class="ui-gcs-right g2-side gcs-side"></div><section class="g2-map gcs-map" aria-label="Navigation and aircraft track"><div class="gcs-panel-title"><div><strong>POSITION / TRACK</strong><span>${esc(source)} · GNSS</span></div><span class="gcs-small-status">2D MAP</span></div><div id="ui-flight-map" class="ui-flight-map"></div><div class="gcs-map-footer"><span>OBSERVED POSITION ONLY</span><span>MAP · OSM</span></div></section></div>`;
 }

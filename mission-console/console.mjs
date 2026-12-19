@@ -798,6 +798,11 @@ function animate(time) {
       batch++;
     }
   }
+  // While another app tab is shown (the frame is display:none), keep the replay clock but skip drawing.
+  if (window.frameElement && !window.frameElement.offsetParent) {
+    requestAnimationFrame(animate);
+    return;
+  }
   $('waveScan').setAttribute('x1', String((time * 0.12) % 680));
   $('waveScan').setAttribute('x2', String((time * 0.12) % 680));
   drawInstruments(time);

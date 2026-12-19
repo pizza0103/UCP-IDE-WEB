@@ -160,7 +160,7 @@ export function paintReplayEvidence(detail, p, options) {
     );
   if (!p.words.length)
     sequence.append(node('p', 'UNKNOWN · 해석 가능한 워드 없음. 원본 보기로 확인하세요.'));
-  evidence.replaceChildren(node('h4', 'DETECTED · 기존 진단'));
+  evidence.replaceChildren(node('h4', 'DETECTED · 검출 근거'));
   if (!p.diagnostics.length)
     evidence.append(node('p', '0 · 미검출 (안전·공격 부재는 미검증)', 'mil-no-finding'));
   for (const e of p.diagnostics) {

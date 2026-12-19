@@ -146,7 +146,7 @@ function step(number, label, bits, meaning, extra = '') {
 function createBeginnerFrameGuide(frame, observation) {
   const box = document.createElement('section');
   box.className = 'ui-can-beginner';
-  box.setAttribute('aria-label', 'CAN 비트별 초보 실습 안내');
+  box.setAttribute('aria-label', 'CAN 프레임 비트 안내');
   const intro = document.createElement('p');
   intro.className = 'ui-can-beginner-intro';
   intro.textContent =
@@ -155,7 +155,7 @@ function createBeginnerFrameGuide(frame, observation) {
   if (!frame) {
     const empty = document.createElement('p');
     empty.className = 'ui-can-beginner-empty';
-    empty.textContent = '왼쪽 01 · 정상 DATA를 누르면 실제 가상 프레임의 2진수가 나타납니다.';
+    empty.textContent = '프레임을 송신하거나 오른쪽 아래 01 · 정상 DATA를 누르면 수신 프레임의 2진수가 표시됩니다.';
     box.append(empty);
     return box;
   }
@@ -299,7 +299,7 @@ function simplifyTechnicalHistory(body, selectedFrame = null) {
   const note = document.createElement('p');
   note.className = 'ui-can-advanced-help';
   note.textContent =
-    '처음 공부할 때는 펼칠 필요 없습니다. 엔지니어링 분석용 기록과 과거 누적 이력입니다. HEX는 여기에서만 보조 표기합니다.';
+    '프레임 이력, 오류 카운터(TEC/REC), 중재 기록입니다.';
   const content = document.createElement('div');
   content.className = 'ui-can-advanced-content';
   const descriptions = [
@@ -342,7 +342,7 @@ export function decorateCanPracticeMonitor(viewRoot, observation = null, selecte
   const body = viewRoot?.querySelector?.('.can-monitor-body');
   if (!body) return false;
   const monitorHeading = viewRoot.querySelector?.('.can-monitor-head h3');
-  if (monitorHeading) monitorHeading.textContent = '3. CAN 프레임 읽는 순서 · 2진수 기본';
+  if (monitorHeading) monitorHeading.textContent = '3. 수신 프레임 해석';
   const scopeCaption = viewRoot.querySelector?.('.can-scope-note');
   if (scopeCaption)
     scopeCaption.textContent = scopeCaption.textContent.replace(

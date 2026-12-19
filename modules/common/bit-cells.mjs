@@ -49,7 +49,7 @@ function ensureStyle(host) {
 }
 
 /**
- * fields: [{key,label,width,bits?,locked?:index[]}]  (locked positions are fixed to P, e.g. unused UART data bits)
+ * fields: [{key,label,width,bits?,locked?:index[],hint?:bits=>text}]  (locked positions are fixed to P, e.g. unused UART data bits)
  * onChange(key,bits,all) runs after every click. Returns {get,set,setFields}.
  */
 export function mountBitCells(host, { fields, onChange = () => {} }) {
@@ -86,7 +86,7 @@ export function mountBitCells(host, { fields, onChange = () => {} }) {
         row.append(b);
       });
       const hint = doc.createElement('small');
-      hint.textContent = fieldHint(f.bits);
+      hint.textContent = f.hint ? f.hint(f.bits) : fieldHint(f.bits);
       box.append(title, row, hint);
       wrap.append(box);
     }

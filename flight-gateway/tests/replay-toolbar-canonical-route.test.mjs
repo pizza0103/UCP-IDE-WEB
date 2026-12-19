@@ -33,7 +33,8 @@ test('ARINC-style in-tab transport persists with diagnosis, including horizontal
  assert.match(center,/button\.onclick=\(\)=>\{const s=state\.get\(p\);s\.open=!s\.open/);
  assert.match(center,/diag-row-\$\{tabOf\(r\)\.toLowerCase\(\)\}/);
  assert.match(center,/diag-has-detected/);
- assert.match(styles,/\.diag-tab-toolbar:not\(\.has-csv\) \.csv-transport\{display:flex!important\}/);
+ // The replay bar shows only once a CSV is loaded; direct practice keeps the toolbar short.
+ assert.match(styles,/\.diag-tab-toolbar:not\(\.has-csv\) \.csv-transport,/);
  assert.match(styles,/\.diag-tab-toolbar \.csv-transport input\[type=range\]/);
  assert.match(styles,/\.diag-shell \.diag-row-detected \.diag-outcome\{color:#f8b0bb/);
 });

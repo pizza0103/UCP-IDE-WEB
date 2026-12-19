@@ -188,7 +188,7 @@ export function initProtocolCharts({ onSelect }) {
       };
     } else if (protocol === 'MIL') {
       options.textContent =
-        'MIL 기록 메시지 분포 · 기존 시나리오 선택기에서 원본 또는 교육용 데이터를 선택하세요.';
+        'MIL 기록 메시지 분포 · 시나리오 선택에서 원본 또는 교육용 데이터를 선택하세요.';
     } else options.textContent = '선택한 데이터는 이 프로토콜 그래프의 입력이 아닙니다.';
   }
   async function draw() {

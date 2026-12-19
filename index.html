@@ -26,16 +26,16 @@
   <!-- Top Bus Navigation Tabs -->
   <nav class="bus-tabs" aria-label="화면 이동">
     <span class="app-brand"><i>U</i>UCP-IDE <small>항공 통신 프로토콜 실습</small></span>
-    <button type="button" class="bus-tab active" id="tab-datahub">◈ Data Hub</button>
+    <button type="button" class="bus-tab active" id="tab-datahub">Data Hub</button>
     <span class="tab-group">실습</span>
     <button type="button" class="bus-tab" id="tab-rs232">RS-232</button>
     <button type="button" class="bus-tab" id="tab-can">CAN</button>
     <button type="button" class="bus-tab" id="tab-arinc429">ARINC 429</button>
     <button type="button" class="bus-tab" id="tab-mil1553">MIL-STD-1553B</button>
     <span class="tab-apps"><span class="tab-group">응용</span>
-    <button type="button" class="bus-tab" id="tab-flight">✈ Flight GCS</button>
-    <button type="button" class="bus-tab" id="tab-radar">📡 AIS Radar</button>
-    <button type="button" class="bus-tab" id="tab-mission">◇ Mission Console</button></span>
+    <button type="button" class="bus-tab" id="tab-flight">Flight GCS</button>
+    <button type="button" class="bus-tab" id="tab-radar">AIS Radar</button>
+    <button type="button" class="bus-tab" id="tab-mission">Mission Console</button></span>
   </nav>
   <header class="screen-head" id="screen-head"><span class="screen-group" id="screen-group">데이터</span><h1 id="screen-title">Data Hub</h1><p id="screen-sub">① CSV 고르기 → ② 가상 하네스 연결 → ③ 통신 실습 열기 → ④ 재생·오류 진단 → ⑤ 응용 화면(GCS · Radar · Mission)에서 ▶</p></header>
   </div>
@@ -54,10 +54,10 @@
       <div class="cable-bay-panel">
         <div style="display:flex; flex-direction:column; gap:2px;">
           <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:11.5px; font-weight:800;" id="cableStatusTitle">VIRTUAL RS-232 HARNESS: DISCONNECTED (OPEN)</span>
+            <span style="font-size:11.5px; font-weight:800;" id="cableStatusTitle">RS-232 · DISCONNECTED</span>
             <span id="cableLedBadge" style="width:7px; height:7px; border-radius:50%; background:#f06478; box-shadow:0 0 6px #f06478;"></span>
           </div>
-          <span style="font-size:10px; color:var(--accent-amber);" id="cableActionHint">⚠️ 선로가 분리되어 있습니다. 커넥터를 클릭하여 장비 포트에 결속(Plug-in)하세요!</span>
+          <span style="font-size:10px; color:var(--accent-amber);" id="cableActionHint">하네스가 연결되지 않았습니다. 커넥터를 클릭해 연결하세요.</span>
         </div>
 
         <svg class="cable-stage-svg" viewBox="0 0 230 38">
@@ -91,7 +91,7 @@
       </div>
 
       <div class="panel uart-settings-grid">
-        <div class="panel-header"><span>1. Transmitter (TX)</span><span class="badge">HOST</span></div>
+        <div class="panel-header"><span>1. 송신 설정 (TX)</span><span class="badge">HOST</span></div>
         <div class="control-group"><label>Baud Rate</label>
           <select id="txBaud">
             <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
@@ -116,7 +116,7 @@
 
       <!-- Receiver (RX) - Default 8 Bits -->
       <div class="panel uart-settings-grid">
-        <div class="panel-header"><span>2. Receiver Emulator (RX)</span><span class="badge">DEVICE</span></div>
+        <div class="panel-header"><span>2. 수신 설정 (RX)</span><span class="badge">DEVICE</span></div>
         <div class="control-group"><label>Baud Rate</label>
           <select id="rxBaud">
             <option value="2400">2400</option><option value="4800">4800</option><option value="9600" selected>9600</option><option value="19200">19200</option><option value="115200">115200</option>
@@ -141,15 +141,15 @@
 
       <div class="panel terminal-panel">
         <div class="panel-header">
-          <span>3. UART Receiver / Protocol Observation</span>
-          <span id="commBadge" class="badge" style="color:var(--accent-red); background:rgba(240,100,120,0.15);">NO CARRIER</span>
+          <span>3. 수신 결과</span>
+          <span id="commBadge" class="badge" style="color:var(--accent-red); background:rgba(240,100,120,0.15);">미연결</span>
         </div>
-        <details class="app-uart-log-help"><summary>UART 로그 읽는 법</summary><p>TX = 송신 데이터 · RX REGISTER = 샘플링 후 복호화한 수신 바이트 · FRAME ARCH = 시작/데이터/패리티/정지 비트 구성 · FE = Framing Error · PE = Parity Error. 로그와 파형은 가상 통신 실습 결과이며 실제 RS-232 전압 측정이 아닙니다.</p></details>
+        <details class="app-uart-log-help"><summary>UART 로그 읽는 법</summary><p>TX = 송신 데이터 · RX REGISTER = 샘플링 후 복호화한 수신 바이트 · FRAME ARCH = 시작/데이터/패리티/정지 비트 구성 · FE = Framing Error · PE = Parity Error.</p></details>
         <div id="app-flight-rx-dashboard" class="app-flight-rx-dashboard app-protocol" hidden aria-label="Verified UART communication evidence"></div>
         <div id="app-ais-link-dashboard" class="app-ais-link" hidden aria-label="AIS virtual UART observation"></div>
         <div class="terminal-screen" id="terminalLog">
           <div class="log-card card-warn" id="initialCableAttention">
-            <span class="tag-badge tag-warn">ATTENTION</span>
+            <span class="tag-badge tag-warn">안내</span>
             <span>Data Hub에서 RS-232 가상 하네스를 연결하세요.</span>
           </div>
         </div>
@@ -158,10 +158,10 @@
       <div class="bottom-layout">
         <div class="panel">
           <div class="panel-header">
-            <span>UART Frame Waveform / Virtual Sampler</span>
+            <span>UART 프레임 파형</span>
             <span id="frameSpecBadge" class="badge">RX Frame: 10 Bits</span>
           </div>
-          <div id="app-rx-scope-source" aria-live="polite" style="font:11px Consolas,monospace;color:#9fb4c2;padding:3px 8px;min-height:14px;">Manual RS-232 scope · Flight Stream uses virtual verified UART RX</div>
+          <div id="app-rx-scope-source" aria-live="polite" style="font:11px Consolas,monospace;color:#9fb4c2;padding:3px 8px;min-height:14px;"></div>
           <canvas id="waveformCanvas"></canvas>
         </div>
 
@@ -183,15 +183,15 @@
               <div class="stream-btn-grid">
                 <button style="background:#1a2e3f; color:var(--accent-blue);" id="btnStreamPlayPause" disabled>▶ 재생</button>
                 <button style="background:#132433; color:var(--accent-red);" id="btnStreamStop" disabled>⏹ 정지</button>
-                <button style="background:#1a2e3f; color:var(--text-muted);" id="btnStreamReset">↺ 리셋</button>
+                <button style="background:#1a2e3f; color:var(--text-muted);" id="btnStreamReset">⟲ 처음으로</button>
                 <select id="streamSpeedSelect">
                   <option value="0.01">0.01x (파형 관찰)</option>
-                  <option value="0.05" selected>0.05x (기본 파형 관찰)</option>
+                  <option value="0.05" selected>0.05×</option>
                   <option value="0.1">0.1x</option>
                   <option value="0.25">0.25x</option>
                   <option value="0.5">0.5x</option>
                   <option value="1">1x (실제 시간)</option>
-                  <option value="5">5x (검증 모드)</option>
+                  <option value="5">5×</option>
                   <option value="60">60x</option>
                   <option value="300">300x</option>
                   <option value="900">900x</option>
@@ -212,8 +212,8 @@
           </div>
 
           <div class="btn-row">
-            <button class="btn-clear" id="btnClearResults">Clear</button>
-            <button class="btn-transmit" id="btnTransmit">Transmit [Enter]</button>
+            <button class="btn-clear" id="btnClearResults">지우기</button>
+            <button class="btn-transmit" id="btnTransmit">송신 (Enter)</button>
               <button style="grid-column:1/-1;background:#173d45;color:#fff;" id="app-convert-to-can" title="Flight UART RX 세션에서 CAN RX 세션으로 전환">CAN으로 변환</button>
           </div>
         </div>
@@ -229,13 +229,13 @@
       <div class="radar-viewport-card">
         
         <div class="ais-controls-strip">
-          <button id="btnProjGlobe">🌐 둥근 지구본 뷰</button>
-          <button id="btnProjPort" class="active">⚓ 항만 2D 지도</button><button id="btnProjShip3d">◈ 선박 3D</button>
+          <button id="btnProjGlobe">지구본</button>
+          <button id="btnProjPort" class="active">2D 지도</button><button id="btnProjShip3d">선박 3D</button>
           <button id="btnFitAisBounds">항적 영역 맞춤</button>
 
           <input type="text" id="mapTilerKey" placeholder="MapTiler API Key (위성/3D)" style="width:140px;" />
-          <button id="btnSatellite">🛰️ 위성지도 ON/OFF</button>
-          <button id="btnTerrain">⛰️ 3D 지형 ON/OFF</button>
+          <button id="btnSatellite">위성 지도</button>
+          <button id="btnTerrain">지형</button>
 
           <label style="display:flex; align-items:center; gap:3px; font-size:10px; color:var(--text-muted); cursor:pointer;">
             <input type="checkbox" id="chkShowTrail" checked /> 누적 항적
@@ -258,7 +258,7 @@
 
           <div class="map-hud-overlay hud-banner">
             <strong id="ais-view-title" style="color:#a3ecc4;">PORT 2D AIS VTS</strong>
-            <small id="ais-view-subtitle" style="display:block; color:#9fb4c2; margin-top:2px;">RECEIVED POSITIONS / TRACKS · OPTIONAL GLOBE VIEW</small>
+            <small id="ais-view-subtitle" style="display:block; color:#9fb4c2; margin-top:2px;">수신 위치 · 항적</small>
           </div>
 
           <div class="map-hud-overlay hud-camera">
@@ -271,7 +271,7 @@
 
       <div class="manifest-card">
         <div class="panel-header">
-          <span>🚢 RECEIVED VESSELS</span>
+          <span>수신 선박</span>
           <span id="vesselCountBadge" class="badge">0 / 0</span>
         </div>
 
@@ -281,7 +281,7 @@
           <div class="master-checkbox-bar">
             <label>
               <input type="checkbox" id="chkSelectAllVessels" checked />
-              <span>모든 선박 표시 (Show All)</span>
+              <span>모두 표시</span>
             </label>
             <span id="lblRxOkCount" style="color:var(--accent-green); font-size:9.5px;">RX: 0</span><span id="app-ais-fault-status" style="font-size:10px;color:#f0b44a;margin-left:7px" role="status">SOURCE HOLD: 0</span>
           </div>
@@ -294,7 +294,7 @@
         </div>
 
         <div id="vesselDetailPanel">
-          <strong style="color:var(--accent-blue);">선박 상세 제원 (Globe 3D VTS)</strong><br>
+          <strong style="color:var(--accent-blue);">선박 상세</strong><br>
           <span style="color:var(--text-muted);">지도 상의 3D 선박이나 목록을 클릭하면 상세 제원과 팝업이 표출됩니다.</span>
         </div>
       </div>

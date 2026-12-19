@@ -1,14 +1,16 @@
 // App shell (classic script): screen titles, top tab switching and page start-up.
 // Start-up runs on DOMContentLoaded, after every script has loaded, so the order of the script tags does not matter here.
+    // Verification tools (trace export, golden compare, replay settings JSON) appear only with ?dev=1 in the address.
+    if (/[?&]dev(=|&|$)/.test(globalThis.location?.search || '')) document.documentElement.classList.add('dev-mode');
     const SCREEN_HEAD={
       datahub:['데이터','Data Hub','① CSV 고르기 → ② 가상 하네스 연결 → ③ 통신 실습 열기 → ④ 재생·오류 진단 → ⑤ 응용 화면(GCS · Radar · Mission)에서 ▶'],
-      comm:['실습','RS-232 통신 실습','UART 9600 8N1 · 직접 실습 또는 AIS CSV 재생·오류 진단 · 물리 케이블 미사용'],
-      can:['실습','CAN 통신 실습','Classical CAN 2.0A · 가상 CAN 버스 · 직접 실습 또는 비행 CAN CSV 재생·오류 진단'],
-      arinc429:['실습','ARINC 429 통신 실습','32비트 워드 직접 실습 · NASA 비행 데이터 CSV 수신·해석'],
-      mil1553:['실습','MIL-STD-1553B 통신 실습','BC 명령 → RT 응답 → BM 기록 · ISOT CSV 재생·오류 진단 · 물리 버스 미사용'],
-      flight:['응용','Flight GCS','CAN 실습 CSV를 수신한 비행 데이터로 PFD · 지도 · 계기 표시 · 실제 항공기 아님'],
+      comm:['실습','RS-232 통신 실습','TIA-232 · UART 9600 8N1 · 직접 실습 · AIS CSV 재생·오류 진단'],
+      can:['실습','CAN 통신 실습','ISO 11898-1 · Classical CAN 2.0A · 직접 실습 · 비행 CAN CSV 재생·오류 진단'],
+      arinc429:['실습','ARINC 429 통신 실습','32비트 워드 · 100 / 12.5 kbps · 직접 실습 · NASA 비행 데이터 수신·해석'],
+      mil1553:['실습','MIL-STD-1553B 통신 실습','1 Mbps · Manchester II · BC 명령 → RT 응답 → BM 기록 · ISOT CSV 재생·오류 진단'],
+      flight:['응용','Flight GCS','CAN으로 수신한 비행 데이터를 PFD · 지도 · 계기로 표시'],
       radar:['응용','AIS Radar','RS-232 실습 CSV로 받은 AIS 선박 위치를 지도에 표시'],
-      mission:['응용','Mission Console','MIL 실습 CSV의 1553 메시지와 비행 기록으로 장비 상태 표시 · 소프트웨어 모델']
+      mission:['응용','Mission Console','1553B 메시지와 비행 기록으로 항공전자 장비 상태 표시']
     };
     function switchMainTab(target) {
       const head = SCREEN_HEAD[target];

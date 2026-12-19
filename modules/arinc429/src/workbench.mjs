@@ -50,7 +50,7 @@ export const category = e =>
 export function ladder(e) {
   const r = e.receiver ?? e.analysis?.received;
   if (!r)
-    return '<p>OFFLINE_REFERENCE_COMPARISON · 기존 원본 검증 기록. 수신기 판정과 구분합니다.</p>';
+    return '<p>원본 참조값 비교 기록 (수신기 판정과 별도)</p>';
   return (
     '<div class="evidence-ladder"><b>① 관측 · 수신 근거</b><p>' +
     esc(r.word?.hex ?? '워드 없는 누락 시각 사건') +
@@ -114,6 +114,19 @@ export function ladder(e) {
     ' · 물리 I/O 미측정</p></div>'
   );
 }
+const RULE_NAME = {
+  PARITY_ERROR: '패리티 오류',
+  UNKNOWN_LABEL: '미등록 Label',
+  UNMAPPED_ICD: 'ICD 미대응 SDI',
+  SDI_POLICY_MISMATCH: 'SDI 정책 위반',
+  SSM_FAILURE_WARNING: 'SSM 고장 경고',
+  SSM_NO_COMPUTED_DATA: 'SSM 계산값 없음',
+  SSM_FUNCTIONAL_TEST: 'SSM 기능 시험',
+  ICD_RANGE_VIOLATION: '범위 초과',
+  RATE_OF_CHANGE_ANOMALY: '변화율 이상',
+  STALE_OR_MISSING_UPDATE: '갱신 누락',
+  DATA_FIELD_OR_FORMAT_INVALID: '데이터 형식 오류'
+};
 export function mountWorkbench(root, state, onChange) {
   const $ = id => root.getElementById(id),
     host = document.createElement('details');
@@ -128,11 +141,10 @@ export function mountWorkbench(root, state, onChange) {
         r.code +
         '" checked>' +
         r.code +
+        (RULE_NAME[r.code] ? ' · ' + RULE_NAME[r.code] : '') +
         '</label>'
     ).join('') +
-    '</div><p>수신 규칙 ' +
-    RULE_VERSION +
-    ' · 범위·변화율·주기·SDI는 출처 있는 정책만 적용. 예제의 USER_ASSUMPTION은 실험 가정입니다.</p><div id="savedHistory"></div>';
+    '</div><p>수신 규칙: 범위·변화율·주기·SDI는 출처가 있는 정책만 적용합니다. 예제의 범위는 사용자 가정입니다.</p><div id="savedHistory"></div>';
   $('diagDetail').parentElement.before(host);
   let offset = 0,
     limit = 10,
@@ -252,7 +264,7 @@ export function mountWorkbench(root, state, onChange) {
   $('policyApply').onclick = () => {
     try {
       const row = state.sourceRow;
-      if (!row) throw Error('먼저 1워드 수신');
+      if (!row) throw Error('먼저 +1로 워드를 수신하세요.');
       const w = decode429(row.raw_hex),
         d = getIcd(state.icd, Number(row.bus_index_0based), w.label, w.sdi);
       if (!d) throw Error('ICD 없음');

@@ -45,6 +45,8 @@
 | 수신측 관측 | `flight-gateway/can/observed-rx.js` | 수신 결과 |
 | 수동 송신·학습 시나리오 | `flight-gateway/index.js:212,233,332` | `manualBus`, `manualSend`, `runCanLesson` |
 | CAN 화면(파형·노드 상태) | `flight-gateway/ui/can-workspace.js:163` | `renderCanWorkspace`, `waveSvg` |
+| 직접 실습 배치 (1. 프레임 만들기 · 오른쪽 아래 오류 주입·시나리오) | `flight-gateway/ui/can-lab.js:94,98`, `diagnostic-center.css` | `txMarkup`, `faultMarkup` |
+| 검증용 패널 (Trace·Golden·Flight 세션 오류 설정)은 주소 끝 `?dev=1`일 때만 표시 | `ui/shell.js:4`, `diagnostic-center.css` (`.dev-only`) | `dev-mode` 클래스 |
 | CSV 행 검사 (ID 범위·11/29비트·DLC·카운터·체크섬·주기) | `flight-gateway/ui/csv-diagnostics.js:103` | `scanCANRow` |
 | 비행 DBC 해석 | `flight-gateway/gateway/dbc-codec.js` | DBC 인코드/디코드 |
 | 비행 CAN CSV → 수신 프레임 | `flight-gateway/core/can-csv-receiver.js:10,19` | `canCsvRows`, `checkCanFrame` |

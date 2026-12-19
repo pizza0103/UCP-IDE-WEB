@@ -130,3 +130,5 @@
 #view-datahub #datahub-protocol-chart{min-height:245px;padding-bottom:18px}
 #view-datahub #datahub-protocol-chart svg{width:100%;height:auto;max-height:none!important;display:block}
 #view-datahub #datahub-protocol-options{display:flex;flex-wrap:wrap;min-height:35px}
+/* Empty states: say what to do first instead of showing a blank panel. */
+#view-datahub #datahub-preview:empty::before{content:"위의 프로토콜 버튼에서 CSV를 고르거나 [파일 선택]으로 불러오면 처음 15행을 표시합니다.";display:block;padding:18px 4px;color:#9fb4c2;font-size:13px}

@@ -52,12 +52,12 @@ export const SCENARIOS = Object.freeze({
 });
 export const DATASETS = Object.freeze({
   benign: '정상 (Benign)',
-  dos1: 'DoS 1',
-  dos2: 'DoS 2 · Broadcast',
-  injection3: 'Injection 3',
-  injection4: 'Injection 4',
-  logic5: 'Logic 5',
-  logic6: 'Logic 6'
+  dos1: 'Attack 1 · Basic DoS',
+  dos2: 'Attack 2 · Broadcast DoS',
+  injection3: 'Attack 3 · Subtle Injection',
+  injection4: 'Attack 4 · Noisy Injection',
+  logic5: 'Attack 5 · Logic',
+  logic6: 'Attack 6 · Logic Injection'
 });
 const headerFields = [
   'msgId',

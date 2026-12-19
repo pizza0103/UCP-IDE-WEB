@@ -63,7 +63,7 @@ await step('ARINC 429 cause analysis',async()=>{
 
 await step('MIL-STD-1553B replay + detection',async()=>{
  await hub();await page.click('#datahub-mil-open');await page.waitForTimeout(1500);await connect('MIL-STD-1553B');await page.click('#datahub-route-mil');await page.waitForTimeout(2000);
- await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption({index:3});await page.locator('#view-mil1553 #mil1553CsvPlay').click();
+ await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption('40');await page.locator('#view-mil1553 #mil1553CsvPlay').click();
  await page.waitForFunction(()=>/210 \/ 210/.test(document.getElementById('view-mil1553').shadowRoot.textContent),null,{timeout:120000});
  return '210 / 210 messages replayed';});
 await step('MIL-STD-1553B cause analysis',async()=>{

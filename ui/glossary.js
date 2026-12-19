@@ -1,6 +1,10 @@
 // Glossary pop-ups for protocol terms used across the app.
 export const terms = [
   [
+    '시뮬레이션 범위와 한계',
+    'UCP-IDE는 브라우저에서 동작하는 소프트웨어 에뮬레이터입니다. TIA-232 UART 프레임, ISO 11898-1 Classical CAN 프레임·중재·오류 카운터, ARINC 429 32비트 워드, MIL-STD-1553B 명령·상태·데이터 워드를 비트 수준에서 모델링합니다. 전압·임피던스·전송선 특성 같은 물리 계층과 실제 장비의 타이밍은 모델링하지 않으며, 파형은 이상화한 신호 레벨입니다. 재생 데이터는 AIS 선박 기록, ArduPilot 비행 기록, NASA 공개 비행 데이터, ISOT MIL-STD-1553 데이터셋을 다시 읽은 것이며 실제 항공기·선박·장비와 연결되지 않습니다.'
+  ],
+  [
     'CSV',
     'Comma-Separated Values. 쉼표 등 구분자로 저장하는 표 파일입니다. 파일을 읽었다고 물리 통신이 수행된 것은 아닙니다.'
   ],
@@ -161,7 +165,12 @@ export function initGlossary() {
   button.setAttribute('aria-label', '용어 설명');
   button.setAttribute('aria-haspopup', 'dialog');
   button.onclick = () => open();
-  document.querySelector('.bus-tabs').append(button);
+  const sim = document.createElement('button');
+  sim.className = 'app-sim-badge';
+  sim.textContent = 'SIMULATION';
+  sim.title = '시뮬레이션 범위와 한계';
+  sim.dataset.appHelp = '시뮬레이션 범위';
+  document.querySelector('.bus-tabs').append(sim, button);
   dialog.querySelector('button').onclick = () => dialog.close();
   search.oninput = draw;
   dialog.addEventListener('keydown', e => {

@@ -3,17 +3,17 @@ import { adaptCsv } from '../../flight-gateway/data/csv-adapter.js';
 import { parseCSV } from '../../flight-gateway/data/data-hub.js';
 // The CSV omits raw command words, sync patterns, per-word parity, and voltage traces.
 export const DATASETS = Object.freeze([
-  ['benign', 'Normal (Benign) Data/1553_Benign.csv', '정상 기록'],
-  ['dos1', 'Attack 1 (Basic DOS)/1553_dos_attack1.csv', 'Basic DoS'],
-  ['dos2', 'Attack 2 (Broadcast DOS)/1553_dos_attack2(broadcast).csv', 'Broadcast DoS'],
+  ['benign', 'Normal (Benign) Data/1553_Benign.csv', '정상 (Benign)'],
+  ['dos1', 'Attack 1 (Basic DOS)/1553_dos_attack1.csv', 'Attack 1 · Basic DoS'],
+  ['dos2', 'Attack 2 (Broadcast DOS)/1553_dos_attack2(broadcast).csv', 'Attack 2 · Broadcast DoS'],
   [
     'injection3',
     'Attack 3(Subtle Injection)/1553_subtle injection_attack3.csv',
-    'Subtle Injection'
+    'Attack 3 · Subtle Injection'
   ],
-  ['injection4', 'Attack 4(Noisy Injection)/1553_noisy injection_attack4.csv', 'Noisy Injection'],
-  ['logic5', 'Attack 5(Logic )/1553_logic_attack5-1.csv', 'Logic Attack 5'],
-  ['logic6', 'Attack6(Logic_Injection)/1553_logic_injection_attack6.csv', 'Logic Injection 6']
+  ['injection4', 'Attack 4(Noisy Injection)/1553_noisy injection_attack4.csv', 'Attack 4 · Noisy Injection'],
+  ['logic5', 'Attack 5(Logic )/1553_logic_attack5-1.csv', 'Attack 5 · Logic'],
+  ['logic6', 'Attack6(Logic_Injection)/1553_logic_injection_attack6.csv', 'Attack 6 · Logic Injection']
 ]);
 export function parseCsv(text) {
   // Other bus-monitor layouts -> ISOT columns; ISOT files pass unchanged.

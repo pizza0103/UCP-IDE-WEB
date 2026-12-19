@@ -41,11 +41,11 @@
 #view-comm.csv-replaying #terminalLog{display:flex!important;flex-direction:column;gap:4px;overflow:auto;min-height:0;flex:1}
 .csv-uart-record,.csv-recent button{display:block;text-align:left;border:1px solid #33505f;border-radius:4px;padding:7px 9px;background:#1a2e3f;color:#dde9ef;font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere;cursor:pointer}
 .csv-uart-record[aria-pressed=true],.csv-recent button[aria-pressed=true]{background:#33505f;border-color:#3fcfc0}.csv-raw{font:15px Consolas,monospace;color:#c3d3dc;overflow-wrap:anywhere}
-#view-can .ui-shell:has(>.diag-tab-toolbar){grid-template-rows:auto auto minmax(260px,1fr) minmax(200px,.65fr)!important;overflow:auto;min-height:0}
+#view-can .ui-shell:has(>.diag-tab-toolbar){grid-template-rows:auto minmax(250px,1fr) auto minmax(190px,.62fr)!important;overflow:auto;min-height:0}
 #view-can .diag-tab-toolbar{grid-row:1!important;grid-column:1/-1!important}
 #view-can .ui-shell:has(>.diag-tab-toolbar)>.ui-title{grid-row:2!important}
 #view-can.csv-replaying .ui-shell{display:flex!important;flex-direction:column;overflow:auto}
-#view-can.csv-replaying .ui-tx,#view-can.csv-replaying .can-stream{display:none!important}
+#view-can.csv-replaying .ui-tx,#view-can.csv-replaying .can-faults{display:none!important}
 #view-can.csv-replaying #ui-content{display:block!important;flex:1;min-height:0}
 #view-can .csv-can-grid{display:grid!important;grid-template-columns:minmax(200px,.7fr) minmax(0,1.3fr)!important;grid-template-rows:auto minmax(160px,1fr)!important;gap:8px;min-height:0}
 #view-can .csv-can-grid>.can-rx{grid-area:1/1!important}
@@ -62,8 +62,45 @@
 .mil1553-wrap .diag-tab-toolbar .mil1553-replay{flex:1;border:0;background:none;margin:0;padding:0}.mil1553-wrap .diag-tab-toolbar:not(.has-csv) .mil1553-replay{display:none}.mil1553-wrap.csv-replaying .mil1553-mode-switch{display:none}.mil1553-wrap .mil1553-head{order:-1}.mil1553-wrap .diag-heading p{margin:3px 0}.mil1553-wrap .diag-tabs{margin:8px 0}.mil1553-wrap .diag-heading small{display:none}
 #view-can.protocol-diagnosing .ui-shell.show-diagnosis>#ui-content{display:none!important}
 #view-can.csv-replaying .layout-shell #ui-content>.csv-can-grid{display:grid!important}
-#view-can .layout-shell:not(.csv-replaying)>.ui-tx,#view-can .layout-shell:not(.csv-replaying) .can-rx,#view-can .layout-shell:not(.csv-replaying) .can-monitor{grid-row:3!important;overflow:auto}
-#view-can .layout-shell:not(.csv-replaying) .can-wave,#view-can .layout-shell:not(.csv-replaying)>.can-stream{grid-row:4!important}
+/* Direct lab: frame builder is the main area, received result strip under it, scenarios and fault injection bottom right. */
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx{grid-row:2!important;grid-column:1/3!important;overflow:auto}
+#view-can .layout-shell:not(.csv-replaying) .can-monitor{grid-row:2!important;grid-column:3!important;overflow:auto}
+#view-can .layout-shell:not(.csv-replaying) .can-rx{grid-row:3!important;grid-column:1/3!important;overflow:hidden}
+#view-can .layout-shell:not(.csv-replaying) .can-rx .can-rxgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+#view-can .layout-shell:not(.csv-replaying) .can-rx .can-rxgrid>div{border-bottom:0;padding-bottom:0}
+#view-can .layout-shell:not(.csv-replaying) .can-wave{grid-row:4!important;grid-column:1/3!important}
+#view-can .layout-shell:not(.csv-replaying)>.can-faults{grid-row:3/5!important;grid-column:3!important;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto;padding:10px!important}
+#view-can .can-faults h3{margin:0;font-size:12px}
+#view-can .can-faults .ui-lesson-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0}
+#view-can .can-faults .ui-lesson-buttons button{min-width:0;white-space:normal;padding:6px 4px;font:600 11px/1.3 "Segoe UI",Arial,sans-serif}
+#view-can .can-faults .ui-lesson-evidence{margin:0;min-height:0;padding:7px 9px;font-size:11px}
+#view-can .can-fault-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:11px}
+#view-can .can-fault-grid label{display:flex;align-items:center;gap:6px;min-width:0;margin:0}
+#view-can .can-fault-grid select,#view-can .can-fault-grid input:not([type=checkbox]){flex:1;min-width:0;height:28px}
+#view-can .can-fault-actions{display:flex;flex-wrap:wrap;gap:5px}
+#view-can .can-fault-actions button{font-size:11px;padding:6px 8px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-manual-editor>summary{display:none}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-builder{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"intro intro" "id bits" "dlc rate" "head head" "data data" "help help";align-items:center;gap:7px 12px;margin-top:0}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-intro{grid-area:intro}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-id-line{grid-area:id;flex-wrap:nowrap}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-id-line label{flex-direction:row;width:auto;white-space:nowrap}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-id-line input{width:120px;flex:none;height:28px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx #ui-binary-id-bits{grid-area:bits}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-dlc-line{grid-area:dlc}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-rate{grid-area:rate;flex-direction:row;width:auto;justify-self:start}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-rate select{width:120px;height:28px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-help{grid-area:help}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-data-head{grid-area:head}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-data-list{grid-area:data;grid-template-columns:repeat(auto-fill,minmax(296px,1fr));gap:5px 12px;max-height:none;overflow:visible}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-byte-row{flex-wrap:nowrap;gap:2px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-byte-row>span{min-width:42px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-byte-row>input{width:84px;min-width:84px;height:26px;letter-spacing:1px;font-size:12px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-bit{flex:0 0 20px;width:20px;min-width:20px;max-width:20px;height:24px;min-height:24px;padding:0;font-size:11px}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-send{margin:6px 0 0}
+html:not(.dev-mode) .dev-only{display:none!important}
+#view-can .layout-shell>.ui-tx>h3 #ui-manual-send{width:auto!important;min-height:30px;padding:5px 14px;font-weight:700;margin-left:auto}
+#view-can .layout-shell:not(.csv-replaying)>.ui-tx .ui-binary-rate select{height:30px}
+.diag-tab-toolbar .app-practice-modes button[aria-pressed="true"]{background:#1d5560!important;border-color:#3fcfc0!important;color:#fff!important;box-shadow:inset 0 -2px 0 #3fcfc0}
 #view-comm:not(.csv-replaying) .app-container>.terminal-panel{grid-area:2/3/3/4}
 #view-comm:not(.csv-replaying) .app-container>.panel:not(.terminal-panel){grid-row:2}
 #view-comm:not(.csv-replaying) .app-container>.bottom-layout{grid-area:3/1/4/4}
@@ -75,8 +112,7 @@
 .diag-tab-toolbar .csv-transport{order:4;flex:0 0 100%;width:100%;gap:7px;min-width:0}
 .diag-tab-toolbar .csv-transport input[type=range]{flex:1 1 240px;min-width:125px;max-width:none;accent-color:#3fcfc0}
 .diag-tab-toolbar .csv-transport output{min-width:155px;text-align:right;font-variant-numeric:tabular-nums}
-.diag-tab-toolbar .csv-source{order:5;flex:0 0 100%;display:block!important}
-.diag-tab-toolbar:not(.has-csv) .csv-transport{display:flex!important}
+.diag-tab-toolbar.has-csv .csv-source{order:5;flex:0 0 100%;display:block!important}
 .diag-tab-toolbar:not(.has-csv) .csv-transport button:disabled{cursor:not-allowed}
 .diag-tab-toolbar .mil1553-replay{order:4;flex-basis:100%!important;width:100%}
 .diag-tab-toolbar>button{order:2}

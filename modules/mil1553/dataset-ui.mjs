@@ -490,7 +490,7 @@ export function mount1553DatasetViewer(root) {
     cursor = Math.max(-1, Math.min(rows.length - 1, index));
     window.appDiagnosis?.seekReplay('MIL-STD-1553B', cursor);
     const now = performance.now();
-    if (!live || Number(speed.value) <= 5 || now - lastPaint >= 100 || cursor === rows.length - 1) {
+    if (!live || Number(speed.value) <= 10 || now - lastPaint >= 100 || cursor === rows.length - 1) {
       renderList();
       renderRecord(cursor);
       lastPaint = now;
@@ -514,14 +514,14 @@ export function mount1553DatasetViewer(root) {
       stopPlayback();
       return;
     }
-    frameId = setTimeout(tick, Math.max(25, 500 / Number(speed.value)));
+    frameId = setTimeout(tick, Math.max(25, 1000 / Number(speed.value)));
   }
   play.onclick = () => {
     if (!rows.length) return;
     if (cursor >= rows.length - 1) jump(-1);
     playing = true;
     setStatus();
-    frameId = setTimeout(tick, 500 / Number(speed.value));
+    frameId = setTimeout(tick, 1000 / Number(speed.value));
   };
   pauseBtn.onclick = () => {
     stopPlayback();
@@ -544,7 +544,7 @@ export function mount1553DatasetViewer(root) {
   speed.onchange = () => {
     if (playing) {
       clearTimeout(frameId);
-      frameId = setTimeout(tick, Math.max(25, 500 / Number(speed.value)));
+      frameId = setTimeout(tick, Math.max(25, 1000 / Number(speed.value)));
     }
   };
   prev.onclick = () => {

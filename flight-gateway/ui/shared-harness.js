@@ -37,7 +37,7 @@ export function initSharedHarness() {
     led.style.background = color;
     led.style.boxShadow = '0 0 8px ' + color;
     const hint = document.getElementById('cableActionHint');
-    hint.textContent = connected ? '시뮬레이션 연결됨 · 클릭하여 해제' : '클릭하여 시뮬레이션 연결';
+    hint.textContent = connected ? '연결됨 · 클릭하면 해제' : '클릭하면 연결';
     hint.style.color = 'var(--text-muted)';
     panel.setAttribute('aria-pressed', String(connected));
     panel.setAttribute(

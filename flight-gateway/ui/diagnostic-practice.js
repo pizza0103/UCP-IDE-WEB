@@ -19,7 +19,7 @@ export function initDiagnosticPractice() {
     '.practice-wire{overflow:auto;max-height:150px;font:10px Consolas;line-height:2}.practice-wire span{display:inline-block;border-right:1px solid #385269;min-width:12px;text-align:center}.practice-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.practice-tools textarea{background:#0b1929;color:#dbeafa;border:1px solid #355473;padding:6px;min-width:220px;max-width:100%}';
   document.head.append(style);
   host.innerHTML =
-    '<details class="ui-panel" id="diagnostic-practice"><summary>Student Diagnostic Practice · 관측 기반 진단 제출</summary><p class="ui-muted">새 문제는 브라우저 안의 가상 CAN 버스에서 오류와 재시도를 계산합니다. 정답·오류명은 제출 전 응답에 포함되지 않습니다. 아래 관측 비트로 진단하세요. 기존 Advanced 패널은 정답이 보이는 실습실이며 이 문제와 별개입니다.</p><div class="practice-tools"><button id="practice-new">새 관측 문제</button><select id="practice-choice" aria-label="진단 선택"><option value="">오류 진단 선택</option>' +
+    '<details class="ui-panel" id="diagnostic-practice"><summary>오류 진단 연습</summary><p class="ui-muted">새 문제는 브라우저 안의 가상 CAN 버스에서 오류와 재시도를 계산합니다. 아래 관측 비트로 진단하세요. 진단을 제출하면 정답과 해설이 표시됩니다.</p><div class="practice-tools"><button id="practice-new">새 관측 문제</button><select id="practice-choice" aria-label="진단 선택"><option value="">오류 진단 선택</option>' +
     ['BIT_ERROR', 'STUFF_ERROR', 'FORM_ERROR', 'CRC_ERROR', 'ACK_ERROR']
       .map(x => '<option>' + x + '</option>')
       .join('') +
@@ -46,7 +46,7 @@ export function initDiagnosticPractice() {
       exercise = await request('./api/diagnostics/exercise', {});
       get('practice-choice').value = '';
       get('practice-notes').value = '';
-      get('practice-status').textContent = '관측 준비 · ' + exercise.exercise_id + ' · 정답 비공개';
+      get('practice-status').textContent = '문제 준비 완료 · 관측 비트를 보고 진단을 제출하세요.';
       get('practice-observations').innerHTML =
         '<div class="ui-muted">' +
         esc(exercise.task) +

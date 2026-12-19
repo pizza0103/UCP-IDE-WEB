@@ -88,7 +88,7 @@ export function initDiagnosticCenter() {
         limit: 100,
         selected: -1,
         error: '',
-        speed: 1,
+        speed: TIMED.has(p) ? 60 : 10, // recorded time ×60, or rows per second
         playing: false,
         frame: 0,
         lastWall: 0,
@@ -356,7 +356,7 @@ export function initDiagnosticCenter() {
     const select = document.createElement('select');
     select.setAttribute('aria-label', p + ' 데이터 소스');
     select.innerHTML =
-      '<option value="workspace">기존 통신 실습</option><option value="synthetic">오류 혼합 CSV (순차 재생)</option><option value="local">로컬 CSV 선택…</option><option value="hub">Data Hub…</option><option value="loaded" disabled>선택한 CSV</option>';
+      '<option value="workspace">직접 입력 (CSV 없음)</option><option value="synthetic">오류 혼합 CSV (순차 재생)</option><option value="local">로컬 CSV 선택…</option><option value="hub">Data Hub…</option><option value="loaded" disabled>선택한 CSV</option>';
     label.append(select);
     const input = document.createElement('input');
     input.type = 'file';
@@ -385,7 +385,7 @@ export function initDiagnosticCenter() {
     if (!mil) {
       replay = document.createElement('div');
       replay.className = 'csv-transport';
-      replay.innerHTML = `<button type="button" data-replay="play">▶ 재생</button><button type="button" data-replay="pause">Ⅱ 일시정지</button><button type="button" data-replay="step">1메시지</button><button type="button" data-replay="reset">↺ 처음</button><label>속도 <select data-replay="speed" aria-label="${esc(p)} 재생 속도">${TIMED.has(p) ? '<option value="1">1× · 기록 시간 그대로</option><option value="10">10×</option><option value="60">60× · 1분=1초</option><option value="600">600×</option>' : '<option value="1">1× · 2건/초</option><option value="2">2×</option><option value="5">5×</option><option value="20">20× · 빠른 검사</option>'}</select></label><input aria-label="${esc(p)} CSV 재생 커서" type="range" data-replay="seek" min="0" max="0" value="0" disabled><output data-field="counter">0 / 0 · CSV 미연결</output>`;
+      replay.innerHTML = `<button type="button" data-replay="play">▶ 재생</button><button type="button" data-replay="pause">❚❚ 일시정지</button><button type="button" data-replay="step" title="다음 1건">+1</button><button type="button" data-replay="reset">⟲ 처음으로</button><label>${TIMED.has(p) ? '속도' : '읽기 속도'} <select data-replay="speed" aria-label="${esc(p)} 재생 속도">${TIMED.has(p) ? '<option value="1">1× (기록 시간)</option><option value="10">10×</option><option value="60" selected>60×</option><option value="600">600×</option><option value="3600">3600×</option>' : '<option value="2">2건/초</option><option value="10" selected>10건/초</option><option value="40">40건/초</option>'}</select></label><input aria-label="${esc(p)} CSV 재생 커서" type="range" data-replay="seek" min="0" max="0" value="0" disabled><output data-field="counter">0 / 0 · CSV 미연결</output>`;
       const on = (action, cb) =>
         replay
           .querySelector(`[data-replay="${action}"]`)
@@ -436,6 +436,8 @@ export function initDiagnosticCenter() {
       directMode,
       csvMode
     });
+    directMode.setAttribute('aria-pressed', 'true');
+    csvMode.setAttribute('aria-pressed', 'false');
     if (p === 'RS-232') {
       const watcher = new MutationObserver(() => {
         if (root.classList.contains('active') && root.classList.contains('csv-replaying')) {
@@ -583,7 +585,7 @@ export function initDiagnosticCenter() {
         document.getElementById('ui-content')?.replaceChildren(...entry.savedCanChildren);
         entry.savedCanChildren = null;
       }
-      entry.source.textContent = '기존 통신 실습';
+      entry.source.textContent = '직접 입력 (CSV 없음)';
       if (p === 'MIL-STD-1553B') window.appMil1553Replay?.showDirect?.();
       else if (p === 'CAN') window.appRefreshCanObservation?.();
       else {
@@ -612,7 +614,7 @@ export function initDiagnosticCenter() {
     const stream = entry.root.classList.contains('csv-replaying') ? replays.get(p) : null;
     entry.source.textContent = stream
       ? `${stream.filename} · ${fixtureLabel(stream.filename) ?? '로컬 CSV'} · 오프라인 재생 · 물리층 미검증`
-      : '기존 통신 실습 · CSV 재생 미선택';
+      : '직접 입력 (CSV 없음)';
     if (!host) return;
     const seekbar = host.querySelector('[data-replay="seek"]');
     seekbar.max = String(stream?.rows.length || 0);
@@ -705,9 +707,9 @@ export function initDiagnosticCenter() {
         refresh(p);
         return;
       }
-      s.frame = setTimeout(tick, timed ? 100 : 500 / s.speed);
+      s.frame = setTimeout(tick, timed ? 100 : 1000 / s.speed);
     };
-    s.frame = setTimeout(tick, timed ? 100 : 500 / s.speed);
+    s.frame = setTimeout(tick, timed ? 100 : 1000 / s.speed);
     updateReplay(p);
   }
   // Rows that share one recorded time stamp arrive one after another across the gap to the next

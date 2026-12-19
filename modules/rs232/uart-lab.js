@@ -62,7 +62,7 @@ function applyRsCableConnection(connected) {
     document.getElementById('statusFraming').innerText = 'NO SAMPLE';
     document.getElementById('statusParity').className = 'status-val-err';
     document.getElementById('statusParity').innerText = 'NO SAMPLE';
-    document.getElementById('commBadge').innerText = 'NO CARRIER';
+    document.getElementById('commBadge').innerText = '미연결';
     document.getElementById('commBadge').style.color = 'var(--accent-red)';
     document.getElementById('commBadge').style.background = 'rgba(255, 61, 113, 0.15)';
 
@@ -96,7 +96,7 @@ function syncStreamUi(state = {}) {
   file.style.color = loaded ? 'var(--accent-green)' : 'var(--accent-blue)';
   playBtn.disabled = !loaded;
   stopBtn.disabled = !loaded;
-  playBtn.textContent = playing ? '⏸ 일시정지' : completed ? '✓ 재생 완료' : '▶ 재생';
+  playBtn.textContent = playing ? '❚❚ 일시정지' : completed ? '✓ 재생 완료' : '▶ 재생';
   playBtn.title = completed ? '다시 재생하려면 클릭하세요.' : '';
   playBtn.style.background = playing ? '#e65100' : '#1b2a3a';
   progress.style.width = `${progressPct.toFixed(1)}%`;
@@ -106,7 +106,7 @@ function syncStreamUi(state = {}) {
     if (window.appRs232StreamKind === 'flight')
       document.getElementById('app-ais-link-dashboard')?.setAttribute('hidden', '');
     const label = state.progressLabel ? ` · ${state.progressLabel}` : '';
-    hint.textContent = `Flight UART / RS-232 재생${label} · AIS와 동일한 Data Hub Stream UI 사용`;
+    hint.textContent = `Flight UART / RS-232 재생${label}`;
   } else if (mode === 'gateway' && loaded) {
     const label = state.progressLabel ? ` · ${state.progressLabel}` : '';
     hint.textContent = `Flight CSV → RS-232 UART RX → CAN Gateway${label} · CAN 탭과 동일 세션 재생`;
@@ -114,7 +114,7 @@ function syncStreamUi(state = {}) {
     paintAisLinkObserver();
     restoreManualRs232Status();
     const label = state.progressLabel ? ` · ${state.progressLabel}` : '';
-    hint.textContent = `AIS / RS-232 재생${label} · 기존 항만 재생 UI`;
+    hint.textContent = `AIS / RS-232 재생${label}`;
   } else {
     restoreManualRs232Status();
     hint.textContent = 'AIS / Flight 선택 데이터셋의 재생 상태를 동일한 UI로 표시합니다.';
@@ -829,7 +829,7 @@ function drawFloatingWaveform() {
   ctx.fillStyle = '#ff80ab';
   ctx.font = '11px Consolas, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('⚠️ OPEN LINE: NO CARRIER DETECTED (HIGH-Z FLOATING)', width / 2 + 30, 90);
+  ctx.fillText('하네스 미연결 · 신호 없음', width / 2 + 30, 90);
   ctx.restore();
 }
 

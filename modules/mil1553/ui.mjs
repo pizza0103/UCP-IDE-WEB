@@ -46,7 +46,7 @@ const diagLabels = {
   RT_TO_RT_COMMAND_MISMATCH: 'RT 간 명령 조건 불일치',
   RT_TO_ALL_COMMAND_MISMATCH: 'RT 전체 방송 명령 조건 불일치',
   STATUS_RESERVED: '상태 예약 비트 사용',
-  UNSUPPORTED_MODE_CODE: '선택한 수업 범위 외 Mode Code',
+  UNSUPPORTED_MODE_CODE: '지원하지 않는 Mode Code (지원: 00000–00101, 01000)',
   MODE_BROADCAST_FORBIDDEN: '이 Mode Code는 Broadcast 불가',
   INVALID_BROADCAST_DIRECTION: 'Broadcast 방향 오류'
 };
@@ -686,7 +686,7 @@ export async function initMil1553UI() {
       }
     };
     const fieldsFor = words => [
-      { key: 'rt', label: '수신 RT', width: 5, bits: valueBits(get('mil1553Rt').value, 5) },
+      { key: 'rt', label: 'RT 주소', width: 5, bits: valueBits(get('mil1553Rt').value, 5) },
       { key: 'sa', label: 'Subaddress', width: 5, bits: valueBits(get('mil1553Sa').value, 5) },
       ...words.map((bits, i) => ({ key: 'd' + i, label: 'DATA ' + i, width: 16, bits }))
     ];
@@ -761,7 +761,7 @@ export async function initMil1553UI() {
     updateMode();
     mount1553DatasetViewer(root);
   } catch (e) {
-    host.textContent = '1553B 화면을 불러오지 못했어: ' + e.message;
+    host.textContent = 'MIL-STD-1553B 화면을 불러오지 못했습니다: ' + e.message;
     mounted = false;
   }
 }

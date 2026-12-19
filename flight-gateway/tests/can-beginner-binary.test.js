@@ -59,6 +59,6 @@ test('educational presentation never modifies CAN engine and keeps advanced reco
   assert.match(panel,/DATA · 8비트씩/);
   assert.match(panel,/프레임을 선택하면/);
   const canInput=codeText(readFileSync(new URL('../ui/can-lab.js',import.meta.url),'utf8'),new URL('../ui/can-lab.js',import.meta.url));
-  assert.match(canInput,/01 · 정상 DATA부터 누르세요/);
+  assert.match(canInput,/data-can-lesson/); // scenario 01 · 정상 DATA stays one click away
   assert.match(canInput,/id="ui-manual-id"/);
 });

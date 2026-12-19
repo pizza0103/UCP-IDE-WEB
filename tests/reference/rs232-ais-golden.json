@@ -1,7 +1,7 @@
 {
  "uart-byte-matrix": {
   "operations": 4381,
-  "sha256": "b6291a5fd913493c638c743d0579737abf0c0ba4e56dda8fdbb3c5d46d35113f",
+  "sha256": "3642e56ce4ad0ca7a75085845a7c625341e25d90f2762d93742593482d90020c",
   "errors": 0,
   "tail": [
    "#statusRxHw.innerText=\"RX ACCEPTED\"",
@@ -16,7 +16,7 @@
  },
  "uart-waveform-sweep": {
   "operations": 12233,
-  "sha256": "24f81632392404c61c6d59a705fbc37cc37d59000c1583fce2545fce084c97ac",
+  "sha256": "fe77df2432ad96252e83a764eec49158f30902fa968c4d0fce5263909ea59046",
   "errors": 0,
   "tail": [
    "#waveformCanvas.getContext(2d).stroke()",
@@ -46,7 +46,7 @@
  },
  "uart-controls-and-helpers": {
   "operations": 555,
-  "sha256": "adb3b78ccb30b6bee92fe7acb9f8e405303aaf39011730235580c8953a0ec87d",
+  "sha256": "bda5e1b6d11c528fb80dbe9aee1e14bb21bb5b63b5c1c046aeb7d567bc166a5c",
   "errors": 0,
   "tail": [
    "#waveformCanvas.getContext(2d).stroke()",
@@ -76,7 +76,7 @@
  },
  "ais-replay-demo-and-controls": {
   "operations": 10120,
-  "sha256": "a766e2a7b12cf4964ec44a72dfbeb05199ee2e539c175fe103ef3a64e85f21a8",
+  "sha256": "0e446cbec43343ef46a2d1dca1ddc8ea1a42cde4c468aba84a6cd712de36e766",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",
@@ -91,7 +91,7 @@
  },
  "ais-replay-denmark": {
   "operations": 111236,
-  "sha256": "cea89ef7b3680b47294605afcf22417bae433823a401ce9a9e456dca2c9babec",
+  "sha256": "f0ab46593958dc43d2c89c50103f74073a7a140416b3b0f73a64d86edb99749c",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",
@@ -106,7 +106,7 @@
  },
  "ais-replay-edge-rows": {
   "operations": 10068,
-  "sha256": "b85c9782951632f3630da234c6d93ac8d6b07375312a9f53caf41d8a6af70b0c",
+  "sha256": "8b2e94538f8ad808e7b166c2fed53240721cedb4890df9e0f3d24371a8a83f2b",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",
@@ -121,7 +121,7 @@
  },
  "ais-map-controls": {
   "operations": 249,
-  "sha256": "4608a7ae69b411d39c71835b59970929d82717b094ae25b5f697cc5061763c9a",
+  "sha256": "8c86271f63bf5c2ba646aad66ee95e9b46b31fe3073514371eb81f95d0c615d2",
   "errors": 0,
   "tail": [
    "raf(16)",

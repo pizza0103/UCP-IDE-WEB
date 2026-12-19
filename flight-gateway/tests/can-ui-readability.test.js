@@ -49,6 +49,6 @@ test('missing monitor DOM is handled safely without altering any engine',()=>{
 test('UI keeps editor inputs addressable and independent from Flight CSV',()=>{
  const source=readFileSync(new URL('../ui/can-lab.js',import.meta.url),'utf8');
  for(const id of ['ui-manual-id','ui-manual-dlc','ui-manual-hex','ui-manual-bitrate','ui-manual-send','ui-lesson-evidence'])assert.ok(source.includes(`id="${id}"`),id);
- assert.match(source,/<details class="ui-manual-editor">/);
+ assert.match(source,/<details class="ui-manual-editor"( open)?>/);
  assert.match(source,/Flight GCS/);
 });

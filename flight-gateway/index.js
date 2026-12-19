@@ -25,6 +25,7 @@ import {
 import {
   validateManualInput,
   txMarkup,
+  faultMarkup,
   busMarkup,
   injectPendingUartFault,
   uartControlsMarkup
@@ -196,8 +197,6 @@ function runDirect() {
     sim.runAll();
     currentSession.sim = sim;
     selected = null;
-    el('ui-summary').textContent =
-      `Direct DBC reference · ${sim.rows.length} rows · NO UART RX EVIDENCE`;
     currentSession.bus.frames = sim.frames.slice();
     currentSession.clockUs = sim.simUs;
     render();
@@ -326,7 +325,7 @@ function manualSend(mode = 'single') {
       );
     render();
   } catch (e) {
-    el('ui-manual-result').textContent = 'INVALID / TX BLOCKED: ' + e.message;
+    el('ui-manual-result').textContent = '입력 오류 · 송신 안 함: ' + e.message;
   }
 }
 function runCanLesson(id) {
@@ -424,7 +423,7 @@ const fmt = (num, n = 2) => (Number.isFinite(num) ? Number(num).toFixed(n) : '�
 // B11: Reparent only the four optional tool panels into one viewport-bound modal.
 // Do not clone the inputs: CAN bus/replay event handlers remain attached to originals.
 function mountCanToolDialogs() {
-  const ids = ['ui-advanced', 'diagnostic-practice', 'ui-replay-details', 'can-engineering'];
+  const ids = ['ui-flight-faults', 'diagnostic-practice', 'ui-replay-details', 'can-engineering'];
   document.getElementById('modal-overlay')?.remove();
   const overlay = document.createElement('div');
   overlay.id = 'modal-overlay';
@@ -506,16 +505,8 @@ function mountCanToolDialogs() {
 
 function markup() {
   el('view-can').innerHTML = `<div class="ui-shell can-shell layout-shell">
- <header class="ui-title layout-header"><div><h2>◇ Classical CAN 2.0A / Communication Emulator</h2><div class="ui-muted">가상 CAN 버스 · TX / RX 독립 · 3채널 파형</div></div><div class="layout-link"><span class="ui-status">● VIRTUAL CAN BUS</span></div></header>
  ${txMarkup()}<div id="ui-content"></div>
- <section class="ui-panel can-stream" aria-label="CAN 송신 및 Data Hub Stream 조작">
-  <div class="can-mode-buttons"><button id="ui-focus-tx" class="ui-mode-selected">Direct Input</button><button id="ui-hub">Data Hub Stream</button></div>
-  <div class="can-dataset" id="ui-route-label">Route: RS232_GATEWAY · NO SESSION</div>
-  <div class="can-progress-track"><div id="can-progress" class="can-progress-fill"></div></div>
-  <div class="can-play-buttons"><button id="ui-play">▶ 재생</button><button id="ui-stop">■ 정지</button><button id="ui-step">+1 행</button><button id="ui-reset">↺ 리셋</button><select id="ui-speed" aria-label="재생 속도"><option value="0.01">0.01×</option><option value="0.05">0.05×</option><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="10">10×</option><option value="60">60×</option><option value="300">300×</option></select></div>
-  <div class="can-session"><label>경로/세션 <select id="ui-session-select"></select></label></div>
-  <div id="ui-clock" class="ui-status">NO DATA</div><div id="ui-summary" class="ui-muted">Data Hub에서 Flight CSV 선택 또는 Gateway 전환</div>
- </section></div>`;
+ ${faultMarkup()}</div>`;
   el('ui-replay-host').innerHTML = replayMarkup();
   initDiagnosticPractice();
   wireReplayControls();
@@ -536,7 +527,7 @@ function markup() {
       b.requestRecovery('TX_A');
       b.observeRecessiveBits(128 * 11);
       render();
-      el('ui-manual-result').textContent = 'Recovery sequence observed: 128 × 11 recessive bits';
+      el('ui-manual-result').textContent = 'Bus-off 복구: 11 열성 비트 × 128 관측';
     }
   };
   for (const id of ['ui-manual-id', 'ui-manual-dlc', 'ui-manual-hex', 'ui-manual-bitrate'])
@@ -549,77 +540,12 @@ function markup() {
           el('ui-manual-bitrate').value
         );
         el('ui-manual-send').disabled = false;
-        el('ui-manual-result').textContent = 'TX ready · MANUAL_CAN isolated';
+        el('ui-manual-result').textContent = '송신 준비 완료';
       } catch (e) {
         el('ui-manual-send').disabled = true;
         el('ui-manual-result').textContent = e.message;
       }
     };
-  el('ui-session-select').onchange = e => {
-    const id = e.target.value;
-    const session = [...sessionArchive, currentSession].find(x => x?.session_id === id);
-    if (session && session !== currentSession) {
-      pause();
-      resetFlightHistorySelection();
-      archiveCurrent();
-      currentSession = session;
-      const i = sessionArchive.indexOf(session);
-      if (i >= 0) sessionArchive.splice(i, 1);
-      route = session.route;
-      sim = session.sim || null;
-      uartSim = session.uartSim || null;
-      syncFlightSettings();
-      playCursor =
-        (route === 'FLIGHT_UART' ? uartSim?.simUs : sim?.simUs || currentSession.clockUs || 0) /
-        1e6;
-      selected = null;
-      scopeStart = 0;
-      render();
-    }
-  };
-  el('ui-hub').onclick = () => window.switchMainTab('datahub');
-  el('ui-focus-tx').onclick = () => {
-    document.querySelector('.ui-manual-editor').open = true;
-    el('ui-binary-id').focus();
-  };
-  el('ui-stop').onclick = () => {
-    pause();
-    render();
-  };
-  el('ui-play').onclick = toggle;
-  el('ui-step').onclick = () => {
-    pause();
-    if (route === 'FLIGHT_UART' && uartSim) {
-      uartSim.next();
-      render();
-    } else if (sim && route !== 'MANUAL_CAN') {
-      applyFlightControls();
-      sim.next();
-      render();
-    }
-  };
-  el('ui-reset').onclick = () => {
-    pause();
-    if (route === 'MANUAL_CAN') {
-      currentSession.bus.frames = [];
-      currentSession.manualBus = null;
-      currentSession.clockUs = 0;
-      selected = null;
-    } else if (route === 'FLIGHT_UART') uartSim?.reset();
-    else sim?.reset();
-    selected = null;
-    highlightBit = null;
-    scopeStart = 0;
-    playCursor = 0;
-    render();
-  };
-  el('ui-speed').onchange = e => {
-    speed = Number(e.target.value);
-    if (timer) {
-      pause();
-      play();
-    }
-  };
   render();
 }
 
@@ -745,11 +671,9 @@ function load(csv) {
     if (currentSession) currentSession.sim = sim;
     selected = null;
     playCursor = 0;
-    el('ui-summary').textContent =
-      `${rows.length.toLocaleString()} source rows · ${fmt(rows[0].t_s)}–${fmt(rows.at(-1).t_s)}s · original timestamps`;
     render();
   } catch (e) {
-    el('ui-summary').textContent = 'CSV ERROR: ' + e.message;
+    console.warn('Flight CSV error: ' + e.message);
     syncLegacyStreamUi();
   }
 }
@@ -791,13 +715,11 @@ function play() {
     }
     render();
   }, 50);
-  el('ui-play').textContent = 'Ⅱ 일시정지';
   syncLegacyStreamUi();
 }
 function pause() {
   if (timer) clearInterval(timer);
   timer = null;
-  if (el('ui-play')) el('ui-play').textContent = '▶ 재생';
   syncLegacyStreamUi();
 }
 function toggle() {
@@ -982,7 +904,7 @@ function drawFlightMap() {
   );
 }
 function flightMarkup() {
-  return flightGcsFrame({ source: gcsLabel(), session: currentSession?.session_id, route });
+  return flightGcsFrame({ source: gcsLabel() });
 }
 // The flight deck has no expand dialogs or telemetry inspector.
 // Navigation buttons are the only GCS controls; all 17 signals are always visible.
@@ -1005,7 +927,7 @@ function updateG9Transport() {
     label.textContent = engine
       ? `${route === 'FLIGHT_UART' ? 'UART RX' : route === 'RS232_GATEWAY' ? 'UART → CAN RX' : route === 'DIRECT_DBC_CAN' ? 'DIRECT CAN' : 'RX'} · ${idx.toLocaleString()} / ${max.toLocaleString()} ROWS`
       : labCanCsv()
-        ? `CAN 실습 CSV ${labCanCsv().filename} · ▶ PLAY로 수신 시작`
+        ? `CAN 실습 CSV ${labCanCsv().filename} · ▶ 재생으로 수신 시작`
         : 'NO RX REPLAY · ' + noFlightCsvReason();
   if (time) {
     const current = Number.isFinite(engine?.simUs) ? engine.simUs / 1e6 : null,
@@ -1013,7 +935,7 @@ function updateG9Transport() {
     time.textContent = `${current === null ? '—' : fmt(current, 2)} / ${total === null ? '—' : fmt(total, 2)} s`;
   }
   if (playButton)
-    playButton.textContent = timer ? 'Ⅱ PLAYING' : max && idx >= max ? '↻ REPLAY' : '▶ PLAY';
+    playButton.textContent = timer ? '재생 중 · 일시정지' : max && idx >= max ? '⟲ 다시 재생' : '▶ 재생';
   for (const id of ['g9-play', 'g9-pause', 'g9-step', 'g9-restart'])
     if (el(id)) el(id).disabled = !max && !(id === 'g9-play' && labCanCsv());
   const rate = el('g9-speed');
@@ -1186,11 +1108,18 @@ function paintFlightInstruments(root, force = false) {
   lastSidePaintAt = now;
   lastSidePaintKey = key;
 }
+const ROUTE_LABEL = {
+  RS232_GATEWAY: 'RS-232 → CAN 게이트웨이',
+  CAN_CSV: 'CAN CSV 재생',
+  MANUAL_CAN: 'CAN 직접 송신',
+  FLIGHT_UART: 'Flight UART 재생',
+  DIRECT_DBC_CAN: 'DBC CAN 재생'
+};
 function renderFlight() {
   const root = el('ui-flight-content');
   if (!root) return;
   const session = el('ui-flight-session');
-  if (session) session.textContent = `${currentSession?.session_id || 'NONE'} · ${route}`;
+  if (session) session.textContent = ROUTE_LABEL[route] || route;
   for (const id of ['ui-flight-uart-step', 'ui-flight-uart-play', 'ui-flight-uart-convert']) {
     const control = el(id);
     if (control) control.style.display = 'none';
@@ -1413,52 +1342,6 @@ function render() {
             : null,
       { route, session: currentSession?.session_id, playing: !!timer }
     );
-  const sels = [...sessionArchive, currentSession].filter(Boolean);
-  const chooser = el('ui-session-select');
-  if (chooser) {
-    const options = sels
-      .map(
-        x =>
-          `<option value="${x.session_id}" ${x === currentSession ? 'selected' : ''}>${x.route} · ${x.session_id}</option>`
-      )
-      .join('');
-    if (chooser.innerHTML !== options) chooser.innerHTML = options;
-  }
-  if (el('ui-route-label'))
-    el('ui-route-label').textContent =
-      `${currentSession?.dataset_name || '수동 CAN'} · ${route === 'RS232_GATEWAY' ? 'RS-232 → CAN Gateway' : route === 'DIRECT_DBC_CAN' ? 'Direct CAN' : route === 'FLIGHT_UART' ? 'UART 수신 전용' : 'Manual CAN'}`;
-  el('ui-route-label').title =
-    `${route} · ${currentSession?.dataset_id || 'no dataset'} · isolated virtual bus`;
-  el('ui-clock').textContent = sim
-    ? `SIM ${fmt(Number.isFinite(sim.simUs) ? sim.simUs / 1e6 : sim.rows.at(-1).t_s, 3)}s · ${sim.index}/${sim.rows.length} rows`
-    : uartSim
-      ? `UART ${fmt(uartSim.simUs / 1e6, 3)}s · ${uartSim.index}/${uartSim.rows.length} rows`
-      : route === 'MANUAL_CAN'
-        ? `BUS ${fmt(currentSession.clockUs, 1)} µs · ${displayFrames().length} attempt(s)`
-        : 'NO DATA';
-  const playback = route !== 'MANUAL_CAN' && !!(sim || uartSim);
-  el('ui-play').disabled = !playback;
-  el('ui-step').disabled = !playback;
-  for (const id of ['ui-play', 'ui-step'])
-    el(id).title = playback
-      ? '선택 세션의 실제 source row 재생'
-      : route === 'MANUAL_CAN'
-        ? '수동 프레임은 CAN TX로 전송합니다. CSV 재생 세션과 분리되어 있습니다.'
-        : 'Data Hub에서 Flight CSV 경로를 선택하세요.';
-  if (route === 'MANUAL_CAN')
-    el('ui-summary').textContent = 'MANUAL CAN · No CSV · Flight GCS isolated';
-  else if (sim)
-    el('ui-summary').textContent = `${sim.rows.length.toLocaleString()} source rows · ${route}`;
-  else if (uartSim)
-    el('ui-summary').textContent =
-      `${uartSim.rows.length.toLocaleString()} UART source rows · CAN frame=0`;
-  const source = route === 'FLIGHT_UART' ? uartSim : route === 'MANUAL_CAN' ? null : sim;
-  const done = !!source && source.rows.length > 0 && source.index >= source.rows.length;
-  const percent = source?.rows.length
-    ? Math.max(0, Math.min(100, (source.index / source.rows.length) * 100))
-    : 0;
-  if (el('can-progress')) el('can-progress').style.width = percent + '%';
-  if (el('ui-play') && !timer) el('ui-play').textContent = done ? '✓ 재생 완료' : '▶ 재생';
   const observedFrames = displayFrames();
   const observedFrame = observedFrames[selected ?? observedFrames.length - 1];
   const observedBus = route === 'MANUAL_CAN' ? currentSession?.manualBus : sim?.bus;
@@ -1718,7 +1601,6 @@ export function initFlightGateway() {
   window.appGatewaySetSpeed = value => {
     if (route !== 'RS232_GATEWAY' || !sim) return;
     speed = Math.max(0.01, Math.min(300, Number(value) || 1));
-    if (el('ui-speed')) el('ui-speed').value = String(speed);
     if (timer) {
       pause();
       play();

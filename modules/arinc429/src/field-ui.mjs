@@ -173,7 +173,7 @@ export function mountFieldUI(root, getSource, onRun) {
   get('runDemo').onclick = () => {
     try {
       const { row, icd } = getSource();
-      if (!row) throw Error('먼저 1워드 수신');
+      if (!row) throw Error('먼저 +1로 워드를 수신하세요.');
       const a = onRun(demoRequest(row, get('fieldDemo').value, icd));
       get('fieldResult').innerHTML = a.timingEvidence ?? fieldEvidence(a);
     } catch (e) {

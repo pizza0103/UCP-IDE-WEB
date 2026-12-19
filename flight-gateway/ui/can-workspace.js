@@ -219,16 +219,16 @@ export function renderCanWorkspace({
   const ackText = rx.valid ? (rx.ack === 0 ? 'ACK 0 · DOMINANT' : 'ACK 1 · NO ACK') : 'ACK —';
   const error = item?.errors?.[0];
   return `<div class="can-workspace-grid">
-   <section class="ui-panel can-rx"><h3>2. RECEIVER EMULATOR (RX) <span class="layout-badge">DEVICE</span></h3><div class="ui-muted">버스 관측 비트에서 독립 디코딩</div>
+   <section class="ui-panel can-rx"><h3>2. 수신 (RX) <span class="layout-badge">DEVICE</span></h3><div class="ui-muted">버스 관측 비트에서 독립 디코딩</div>
     <div class="can-rxgrid"><div><span>RX DATA</span><strong class="${accepted ? 'ui-status' : filterRejected ? 'ui-warn' : ''}">${e(rxText)}</strong></div><div><span>CRC / FRAME</span><strong class="${rx.valid ? 'ui-status' : 'ui-warn'}">${rx.valid ? 'PASS' : e(rx.reason)}</strong></div><div><span>ACK / Filter</span><strong>${ackText} · ${accepted ? 'ACCEPT' : filterRejected ? 'REJECT' : 'NO RX'}</strong></div><div><span>COUNTERS</span><strong>${frames.reduce((n, f) => n + (f.delivered ? 1 : 0), 0)} RX · ${frames.length} attempts</strong></div></div>
    </section>
-   <section class="ui-panel can-wave"><div class="can-head"><h3>CAN BUS WAVEFORM / IDEALIZED SIGNAL LEVELS</h3><span class="ui-muted">${item ? `${Number(item.bitrate || 500000) / 1000} kbps · ${wire?.length || 0} bits` : 'IDLE'} · 이상화 전압</span></div>
+   <section class="ui-panel can-wave"><div class="can-head"><h3>CAN 버스 파형 · CAN_H / CAN_L / Vdiff</h3><span class="ui-muted">${item ? `${Number(item.bitrate || 500000) / 1000} kbps · ${wire?.length || 0} bits` : 'IDLE'} · 이상화 전압</span></div>
     <div class="layout-scope-nav"><button data-scope-shift="-24" ${scopeStart <= 0 ? 'disabled' : ''}>◀ 이전 비트</button><span>${wire?.length ? `bit ${scopeStart}–${Math.min(wire.length - 1, scopeStart + 23)} / ${wire.length}` : 'IDLE'}</span><button data-scope-shift="24" ${!wire || scopeStart + 24 >= wire.length ? 'disabled' : ''}>다음 비트 ▶</button></div>
     ${waveSvg(wire, item?.bitrate || 500000, bit, arb.bit, scopeStart)}
     <div class="can-scope-note">${e(label || frameSummary(item, rx))}</div>
     <div class="can-inspector"><span>${currBit ? `bit ${bit} · ${e(currBit.field)} · bus ${currBit.bit}` : '파형에서 비트 선택 · 0 dominant / 1 recessive'}</span><span>${ackText}</span></div>
    </section>
-   <section class="ui-panel can-monitor"><div class="can-monitor-head"><h3>3. CAN BUS / CONTROLLER OBSERVATIONS</h3><span class="layout-badge">READY</span></div><div class="can-monitor-body"><section class="can-meta"><h3>FRAME / ARBITRATION</h3><div><b>${item ? `ID ${rx.valid ? bitValue(rx.id, 11) : '—'} · DLC ${rx.valid ? bitValue(rx.dlc, 4) : '—'}` : 'NO FRAME'}</b> <span>CRC ${rx.valid ? bitValue(rx.crc, 15) : '—'} · Stuff ${item?.stuffedBits ?? '—'}</span><span class="ui-muted"> · t ${observedTime} · ${observedDuration}</span></div><p class="can-arb">${arb.html}</p></section>
+   <section class="ui-panel can-monitor"><div class="can-monitor-head"><h3>3. 수신 프레임 · 컨트롤러 상태</h3><span class="layout-badge">READY</span></div><div class="can-monitor-body"><section class="can-meta"><h3>FRAME / ARBITRATION</h3><div><b>${item ? `ID ${rx.valid ? bitValue(rx.id, 11) : '—'} · DLC ${rx.valid ? bitValue(rx.dlc, 4) : '—'}` : 'NO FRAME'}</b> <span>CRC ${rx.valid ? bitValue(rx.crc, 15) : '—'} · Stuff ${item?.stuffedBits ?? '—'}</span><span class="ui-muted"> · t ${observedTime} · ${observedDuration}</span></div><p class="can-arb">${arb.html}</p></section>
    <section class="can-controller"><h3>CONTROLLER COUNTERS / OBSERVED FLAGS</h3><p><b class="${error ? 'ui-error' : 'ui-status'}">${error ? e(error.type) : item?.blocked ? 'TX BLOCKED' : 'NO FLAG REPORTED'}</b> · ${e(nodeStatus(bus))}</p><p class="ui-muted">${e(
      (bus?.events || [])
        .slice(-2)

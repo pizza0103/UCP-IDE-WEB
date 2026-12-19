@@ -128,7 +128,7 @@
     .cable-bay-panel:hover { border-color: var(--accent-blue); background-color: #132433; }
 
     .cable-stage-svg { width: 230px; height: 38px; overflow: visible; }
-    .connector-moving-group { transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1); }
+    .connector-moving-group { transition: transform 0.2s ease-out; }
     .connector-plugged { transform: translateX(0px); }
     .connector-unplugged { transform: translateX(-45px); }
 
@@ -192,7 +192,7 @@
     .tag-reg { background: #a48ef0; color: #fff; }
     .tag-pad { background: #5aa8e8; color: #fff; font-weight: bold; }
     .tag-fail { background: #f06478; color: #fff; }
-    .tag-warn { background: #f0b44a; color: #fff; }
+    .tag-warn { background: #f0b44a; color: #2a1c00; }
     .tag-pass { background: #4fd18f; color: #000; font-weight: bold; }
 
     .card-fail { background: rgba(240,100,120,0.12); border-left: 2px solid var(--accent-red); color: #f8b0bb; }

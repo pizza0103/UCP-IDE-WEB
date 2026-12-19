@@ -109,7 +109,7 @@ test('Mode lab view keeps only seven codes, binary-first and simpler selectors',
  }
  assert.ok(!html.includes('id="mil1553ModeBroadcast"'));
  assert.ok(!html.includes('<option value="MODE_SYNC">'));
- assert.ok(html.includes('<option value="MODE_CODE">Mode Code · 수업 7종</option>'));
+ assert.ok(html.includes('<option value="MODE_CODE">Mode Code</option>'));
  assert.match(ui,/mode\?'MODE_SYNC':route/);
  assert.match(ui,/route==='BC_TO_RT'\|\|route==='BROADCAST'/);
  assert.match(ui,/BC → 전체 RT: COMMAND 1개 · RT STATUS 응답 없음/);

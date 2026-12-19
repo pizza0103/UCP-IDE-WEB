@@ -699,7 +699,7 @@ function render() {
   $('clock').textContent = clockFmt(state.clock);
   $('seek').value = String(Math.floor(state.clock));
   $('transportState').textContent = state.playing ? '재생 중' : '일시정지';
-  $('play').textContent = state.playing ? 'Ⅱ 일시정지' : '▶ 재생';
+  $('play').textContent = state.playing ? '❚❚ 일시정지' : '▶ 재생';
   renderBitInspector();
   renderTrace();
   renderDiagnostics();

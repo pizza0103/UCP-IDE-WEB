@@ -24,7 +24,7 @@ test('CRC displayed for the frame is derived from the real CAN frame engine',()=
 test('CAN screen remains a DOM decorator: no bus engine edits, no destructive actions',()=>{
   const src=codeText(readFileSync(new URL('../ui/can-education-panel.js',import.meta.url),'utf8'),new URL('../ui/can-education-panel.js',import.meta.url));
   assert.match(src,/상세 관측 펼치기/);
-  assert.match(src,/누적 이력/);
+  assert.match(src,/프레임 이력/);
   assert.match(src,/selectedFrame=null/);
   assert.match(src,/formatCanCrc15/);
   assert.equal(decorateCanPracticeMonitor(null,null,null),false);

@@ -100,7 +100,7 @@ await step('ARINC 429 · NASA record is restored after a local CSV',async()=>{
 await step('MIL-STD-1553B · bus monitor log replayed in the MIL lab',async()=>{
  const s=await upload('MIL1553_BUS_MONITOR_LOG.csv');must(/MIL/.test(s),'not recognized as MIL: '+s);
  await connect('MIL-STD-1553B');await page.click('#datahub-route-mil');await page.waitForTimeout(2000);
- await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption({index:3});await page.locator('#view-mil1553 #mil1553CsvPlay').click();
+ await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption('40');await page.locator('#view-mil1553 #mil1553CsvPlay').click();
  await page.waitForFunction(()=>/160 \/ 160/.test(document.getElementById('view-mil1553').shadowRoot.textContent),null,{timeout:120000});
  const v=page.locator('#view-mil1553');await v.getByRole('button',{name:'진단 기록'}).click();await page.waitForTimeout(1000);
  const t=await page.evaluate(()=>document.getElementById('view-mil1553').shadowRoot.textContent);const found=['MESSAGE_LENGTH_MISMATCH','RT_MESSAGE_ERROR','RT_BUSY'].filter(k=>t.includes(k));
@@ -114,7 +114,7 @@ await step('Mission Console plays the MIL monitor log from the lab',async()=>{
 await step('MIL-STD-1553B · monitor export ("Command Word 1") recognized automatically',async()=>{
  const s=await upload('MIL1553_MONITOR_EXPORT.csv');must(/MIL/.test(s),'not recognized as MIL: '+s);await noForm();
  await connect('MIL-STD-1553B');await page.click('#datahub-route-mil');await page.waitForTimeout(2000);
- await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption({index:3});await page.locator('#view-mil1553 #mil1553CsvPlay').click();
+ await page.locator('#view-mil1553 #mil1553CsvSpeed').selectOption('40');await page.locator('#view-mil1553 #mil1553CsvPlay').click();
  await page.waitForFunction(()=>/120 \/ 120/.test(document.getElementById('view-mil1553').shadowRoot.textContent),null,{timeout:120000});
  const v=page.locator('#view-mil1553');await v.getByRole('button',{name:'진단 기록'}).click();await page.waitForTimeout(1000);
  const t=await page.evaluate(()=>document.getElementById('view-mil1553').shadowRoot.textContent);const found=['MESSAGE_LENGTH_MISMATCH','RT_BUSY'].filter(k=>t.includes(k));

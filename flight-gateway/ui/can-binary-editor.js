@@ -130,11 +130,11 @@ export function mountCanBinaryEditor(doc = document) {
       legacy.hex.value = frame.hex;
       legacy.speed.value = get('ui-binary-bitrate').value;
       legacy.hex.dispatchEvent(new Event('input', { bubbles: true }));
-      get('ui-binary-id-hex').textContent = 'HEX ' + legacy.id.value + ' · 보조';
+      get('ui-binary-id-hex').textContent = 'HEX ' + legacy.id.value;
       get('ui-binary-dlc').textContent = frame.dlcBits;
       get('ui-binary-dlc-note').textContent = `${frame.dlc}바이트 (DATA 개수에서 자동 계산)`;
       help.classList.remove('is-error');
-      help.textContent = `TX 준비 · ID ${frame.idBits} · DLC ${frame.dlcBits} · DATA ${frame.bytes.length}바이트 · 실제 CRC/ACK는 송신 후 검사`;
+      help.textContent = `송신 준비 · ID ${frame.idBits} · DLC ${frame.dlcBits} · DATA ${frame.bytes.length}바이트 · CRC/ACK는 송신 후 검사`;
     } finally {
       syncing = false;
     }
@@ -160,7 +160,7 @@ export function mountCanBinaryEditor(doc = document) {
       parts.some(x => !/^[0-9a-f]{2}$/i.test(x)) ||
       parts.length > 8
     ) {
-      showError('보조 입력에 잘못된 ID 또는 HEX가 있습니다.');
+      showError('HEX 입력에 잘못된 ID 또는 DATA가 있습니다.');
       return;
     }
     idInput.value = idToBits(id);

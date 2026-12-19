@@ -11,7 +11,7 @@ export const PACK = {
     ['data-low', 'Data 최하위 유효 비트'],
     ['data-high', 'Data 상위 비트'],
     ['data-sign', 'Data 부호 비트'],
-    ['ssm-failure', 'SSM 고장 경고 (링크 손상 단정 불가)'],
+    ['ssm-failure', 'SSM 고장 경고 (Failure Warning)'],
     ['ssm-ncd', 'SSM 계산값 없음'],
     ['ssm-test', 'SSM 기능 시험'],
     ['sdi-no-policy', 'SDI 변경 · 라우팅 정책 없음'],

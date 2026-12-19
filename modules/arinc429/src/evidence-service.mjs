@@ -118,7 +118,7 @@ export function createEvidenceService({ icd, manifest, readRows, store, icdHash,
           sdi: receiver.word?.sdi ?? null,
           received_hex: receiver.word?.hex ?? null,
           receiver,
-          application_version: 'UCP-IDE-V3',
+          application_version: 'UCP-IDE 1.0',
           rules_version: RULE_VERSION,
           severity_policy: '미설정 · 항공기 위험도 판단 없음',
           policies: b.policies ?? {}

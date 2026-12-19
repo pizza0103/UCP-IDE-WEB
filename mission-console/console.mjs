@@ -78,8 +78,9 @@ function setText(id, v) {
 }
 function setRunning(v) {
   state.running = Boolean(v);
-  $('playBtn').textContent = state.running ? 'Ⅱ PAUSE' : '▶ PLAY';
+  $('playBtn').textContent = state.running ? '❚❚ 일시정지' : '▶ 재생';
   $('playBtn').classList.toggle('running', state.running);
+  $('missionApp')?.classList.toggle('is-running', state.running);
 }
 function frameAt(i) {
   return state.flight.length
@@ -275,7 +276,7 @@ function updateImpact(ev) {
   $('busBLine').classList.toggle('disabled', isBusOff);
   setText('topologySummary', isBusOff ? 'BUS B · TX OFF (SYNTHETIC)' : 'BUS A · OBSERVING');
   const messageByFault = {
-    IRU_CONTENT: '⚠ NAV DATA INVALID\nSYNTHETIC IMPACT',
+    IRU_CONTENT: '⚠ NAV DATA INVALID\n오류 영향 표시',
     MFD_TIMEOUT: '⚠ MFD DATA STALE\nRESPONSE TIMEOUT · SIM',
     FCC_TERMINAL: '⚠ FCC TERMINAL FLAG\nDEVICE STATUS · SIM'
   };
@@ -302,14 +303,14 @@ function updateImpact(ev) {
       state.source === 'EDUCATIONAL_CSV'
         ? fdir
           ? `POLICY ${fdir.phase} · ${fdir.action} · RT ${fdir.rt ?? 'UNKNOWN'}`
-          : '교육용 오류 CSV를 순차적으로 검사합니다.'
+          : '오류 포함 기록을 순서대로 검사합니다.'
         : ev
           ? `ISOT 기록 #${ev.id} · ${ev.route} · DATASET ${ev.malicious ? 'malicious=true' : 'malicious=false'} / error=${ev.datasetError}`
-          : '실제 ISOT 기록 메시지를 선택하면 관찰 정보를 보여줍니다.'
+          : 'ISOT 기록 메시지를 선택하면 상세 정보를 표시합니다.'
     );
     setText(
       'impactNote',
-      '데이터 내용 기반 소프트웨어 검사와 교육용 FDIR 정책 제안입니다. 원본 라벨을 검출로 사용하지 않으며 실제 RT 복구/버스 전환을 수행하지 않습니다.'
+      '데이터 내용으로 검출하고 FDIR 정책을 제안합니다. 원본 라벨은 검출에 쓰지 않습니다.'
     );
     return;
   }
@@ -321,8 +322,8 @@ function updateImpact(ev) {
   setText(
     'impactNote',
     abnormal
-      ? '소프트웨어 오류 주입이 만든 학습용 반응입니다. 실제 RT 또는 전투기의 장비 상태가 아닙니다.'
-      : 'CSV의 원본 비행 값과 교육용 1553 통신은 서로 독립적이며 실제 항공기 데이터 버스가 아닙니다.'
+      ? '주입한 오류에 대한 장비 반응입니다.'
+      : '비행 기록과 1553 메시지는 별개의 데이터입니다.'
   );
 }
 function fillBits(value) {
@@ -587,10 +588,10 @@ function updateButtons() {
   setText(
     'milSourceBadge',
     state.source === 'EDUCATIONAL_CSV'
-      ? 'FAULT CSV · INCREMENTAL SCANNER'
+      ? 'ISOT + 오류 30건'
       : replay
-        ? 'ISOT ORIGINAL CSV · MESSAGE LEVEL'
-        : 'SYNTHETIC TRAINING · PROTOCOL MODEL'
+        ? 'ISOT 1553 기록'
+        : '기본 시나리오'
   );
   setText(
     'busHealthBadge',
@@ -668,7 +669,7 @@ async function loadDataset(key, externalText = null, externalName = null) {
     $('seekBar').disabled = false;
     setText(
       'noticeText',
-      `${state.source === 'EDUCATIONAL_CSV' ? `MIL 실습 CSV ${filename}` : `ISOT ${key.toUpperCase()}`} · ${state.records.length.toLocaleString()} RECORDS · SOFTWARE FDIR POLICY ONLY · RAW SYNC/PARITY NOT AVAILABLE`
+      `${state.source === 'EDUCATIONAL_CSV' ? `MIL 실습 CSV ${filename}` : `ISOT ${key.toUpperCase()}`} · ${state.records.length.toLocaleString()} 메시지`
     );
   } catch (err) {
     state.records = [];
@@ -678,7 +679,7 @@ async function loadDataset(key, externalText = null, externalName = null) {
     $('detectorResult').classList.add('warn');
     setText(
       'detectorInfo',
-      `원본 ISOT CSV를 불러올 수 없습니다: ${err.message}. 기존 MIL 데이터셋 경로를 확인하세요. 합성 데이터로 대체하지 않습니다.`
+      `원본 ISOT CSV를 불러올 수 없습니다: ${err.message}. 페이지를 새로 고친 뒤 다시 시도하세요.`
     );
   } finally {
     $('playBtn').disabled = false;
@@ -736,7 +737,7 @@ function bind() {
     reset();
     if (isCsvMode()) await loadDataset(state.dataset);
     else {
-      setText('noticeText', 'SYNTHETIC TRAINING · FLIGHT CSV INDEPENDENT · NO REAL HARDWARE');
+      setText('noticeText', '기본 시나리오');
     }
   });
   $('scenarioSelect').addEventListener('change', ev => {
@@ -811,10 +812,10 @@ async function init() {
     state.flight = parseFlight(await res.text());
     setText(
       'noticeText',
-      `FLIGHT CSV ${state.flight.length.toLocaleString()} ROWS · INDEPENDENT REPLAY · SIMULATION ONLY`
+      `비행 기록 ${state.flight.length.toLocaleString()}행`
     );
   } catch (e) {
-    setText('noticeText', `FLIGHT CSV UNAVAILABLE · ${e.message} · STATIC INSTRUMENTS`);
+    setText('noticeText', `비행 기록을 불러오지 못했습니다: ${e.message}`);
   }
   reset();
   requestAnimationFrame(animate);

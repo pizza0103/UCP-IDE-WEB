@@ -10,7 +10,8 @@ import {
   interpret,
   timingPlan,
   injectBitFlip,
-  injectTwoBitFlip
+  injectTwoBitFlip,
+  numberToLabel
 } from './training-engine.mjs';
 import { compareTrainingWords, fieldOfBit, FIELD_MEANING } from './word-education.mjs';
 import { buildWordGuide } from './word-guide.mjs';
@@ -23,7 +24,7 @@ import {
   decodeTeachingWord,
   bitsOf
 } from './word-input.mjs';
-import { mountBitCells } from '../../common/bit-cells.mjs';
+import { mountBitCells, bitsValue } from '../../common/bit-cells.mjs';
 import {
   TARGET_FIELDS,
   FIELD_ORDER,
@@ -65,7 +66,7 @@ function mountTeachingSurface() {
   const surface = document.createElement('div');
   surface.className = 'arinc-teaching-surface';
   const a = makeStage('input', 'A · 수신 워드 입력과 해석');
-  const b = makeStage('wave', 'B · 0과 1을 파형으로 읽기');
+  const b = makeStage('wave', 'B · 비트 파형 (Bipolar RZ)');
   const c = makeStage('fault', 'C · 필드별 오류 비교');
   surface.append(a, b, c);
   lab.append(surface);
@@ -131,7 +132,7 @@ function mountTeachingSurface() {
   const rate = advancedSignal.querySelector('.wave-title label');
   rate.classList.add('arinc-main-rate');
   waveHeading.querySelector('span').id = 'arincWaveSummary';
-  waveHeading.querySelector('strong').textContent = '32비트 신호를 16비트씩 두 줄로 보기';
+  waveHeading.querySelector('strong').textContent = '32비트 파형 (16비트씩 두 줄)';
   const foot = fault.querySelector('.arinc-fault-wave-foot');
   foot.textContent =
     '보기 쉽게 16비트씩 나눴지만 실제 32비트는 연속 전송됩니다. 1=위(+), 0=아래(−), 후반 0V · 가상 신호입니다.';
@@ -139,7 +140,7 @@ function mountTeachingSurface() {
   const adHead = document.createElement('div');
   adHead.className = 'section-title';
   adHead.innerHTML =
-    '<div><span class="eyebrow">ADVANCED · OPTIONAL</span><h2>ARINC 429 고급 도구</h2><p>원시 비트·물리량 인코딩·상세 비교는 이곳에서 확인합니다.</p></div>';
+    '<div><span class="eyebrow">03 · 고급 도구</span><h2>ARINC 429 고급 도구</h2><p>원시 비트·물리량 인코딩·상세 비교는 이곳에서 확인합니다.</p></div>';
   advanced.append(adHead);
   for (const selector of [
     '.arinc-legacy-encode',
@@ -969,7 +970,9 @@ function syncBitCells() {
       key,
       label,
       width: FIELD_WIDTHS[key],
-      bits: inputControls[key].value
+      bits: inputControls[key].value,
+      // ARINC Labels are read in octal (bits 8..1 here, as in fieldBitsFromWord).
+      hint: key === 'label' ? bits => `= ${numberToLabel(bitsValue(bits))} (8진수)` : undefined
     })),
     onChange: (key, bits) => {
       // Touching the parity cell means the user wants to set parity by hand.

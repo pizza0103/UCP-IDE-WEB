@@ -142,7 +142,7 @@ function recoverAisBasemap(reason) {
   aisStyleRecovered = true;
   aisStyleReady = false;
   console.warn('AIS basemap fallback:', reason);
-  showAisMapStatus('기존 지도 타일 연결 실패 · 대체 지도 연결 중');
+  showAisMapStatus('기본 지도에 연결하지 못해 대체 지도로 전환합니다.');
   aisMapErrors = 0;
   aisRasterError = false;
   aisLabelWarning = '';
@@ -343,8 +343,8 @@ function setMapProjection(name, animate = true) {
   if (viewSubtitle)
     viewSubtitle.textContent =
       name === 'port'
-        ? 'RECEIVED POSITIONS / TRACKS · SHIP 3D / GLOBE AVAILABLE'
-        : '3D VESSELS / RECEIVED TRACKS';
+        ? '수신 위치 · 항적'
+        : '선박 3D · 수신 항적';
   document.getElementById('btnProjGlobe').classList.toggle('active', name === 'globe');
   document.getElementById('btnProjPort').classList.toggle('active', name === 'port');
   document.getElementById('btnProjShip3d')?.classList.toggle('active', name === 'ships3d');
@@ -1209,7 +1209,7 @@ function toggleAisPlayPause() {
   const btn1 = document.getElementById('btnStreamPlayPause');
   const btn2 = document.getElementById('btnRadarPlaySym');
 
-  btn1.innerText = aisStreamPlaying ? '⏸ 일시정지' : '▶ 재생';
+  btn1.innerText = aisStreamPlaying ? '❚❚ 일시정지' : '▶ 재생';
   btn1.style.background = aisStreamPlaying ? '#e65100' : '#0077b6';
   btn2.innerText = aisStreamPlaying ? '⏸' : '▶';
   btn2.classList.toggle('playing', aisStreamPlaying);

@@ -1,19 +1,18 @@
 <div class="mil1553-wrap">
   <header class="mil1553-head">
-    <div><h1>MIL-STD-1553B · Direct Practice / Bus Replay</h1><p>BC 명령 → RT 응답 → BM 기록 · 소프트웨어 통신 모델</p></div>
-    <span class="mil1553-pill">물리 버스 미사용</span>
+    <div><h1>MIL-STD-1553B</h1><p>BC 명령 → RT 응답 → BM 기록</p></div>
   </header>
   <section id="mil1553DirectToolbar" class="mil1553-toolbar" aria-label="메시지 송수신 설정">
     <label>전송 방식<select id="mil1553Model"><option value="BC_TO_RT">BC → RT</option><option value="RT_TO_BC">RT → BC</option><option value="RT_TO_RT">RT → RT</option><option value="RT_TO_ALL">RT → 전체 RT (Broadcast)</option><option value="BROADCAST">BC → 전체 RT</option></select></label>
-    <label id="mil1553PayloadKindWrap">통신 내용<select id="mil1553PayloadKind"><option value="DATA">일반 DATA 전송</option><option value="MODE_CODE">Mode Code · 수업 7종</option></select></label>
-    <label id="mil1553RtWrap">수신 RT<input id="mil1553Rt" type="number" min="0" max="30" step="1" value="5"/></label>
-    <label id="mil1553ModeCodeWrap" hidden>Mode Code · 5비트<select id="mil1553ModeCode"><option value="1">00001 · Synchronize</option><option value="0">00000 · Dynamic Bus Control</option><option value="2">00010 · Transmit Status Word</option><option value="3">00011 · Initiate Self Test</option><option value="4">00100 · Transmitter Shutdown</option><option value="5">00101 · Override Transmitter Shutdown</option><option value="8">01000 · Reset Remote Terminal</option></select></label>
+    <label id="mil1553PayloadKindWrap">통신 내용<select id="mil1553PayloadKind"><option value="DATA">일반 DATA 전송</option><option value="MODE_CODE">Mode Code</option></select></label>
+    <label id="mil1553RtWrap">RT 주소<input id="mil1553Rt" type="number" min="0" max="30" step="1" value="5"/></label>
+    <label id="mil1553ModeCodeWrap" hidden>Mode Code · 5비트<select id="mil1553ModeCode"><option value="0">00000 · Dynamic Bus Control</option><option value="1" selected>00001 · Synchronize (without data word)</option><option value="2">00010 · Transmit Status Word</option><option value="3">00011 · Initiate Self Test</option><option value="4">00100 · Transmitter Shutdown</option><option value="5">00101 · Override Transmitter Shutdown</option><option value="8">01000 · Reset Remote Terminal</option></select></label>
     <label id="mil1553ModeBusWrap" hidden>명령 수신 버스<select id="mil1553ModeBus"><option value="A">BUS A</option><option value="B">BUS B</option></select></label>
     <label id="mil1553ModeAcceptWrap" hidden>버스 제어권<select id="mil1553ModeAccept"><option value="YES">수락 · DB=1</option><option value="NO">거절 · DB=0</option></select></label>
     <label id="mil1553SourceRtWrap">송신 RT<input id="mil1553SourceRt" type="number" min="0" max="30" step="1" value="7"/></label>
-    <label id="mil1553SaWrap">Subaddress<input id="mil1553Sa" type="number" min="1" max="30" step="1" value="1"/></label>
-    <label class="mil1553-data" id="mil1553DataWrap">Data Word (2진수 16비트 · 아래 비트 칸과 연동, HEX도 가능)<input id="mil1553Data" value="55AA" spellcheck="false"/></label>
-    <label id="mil1553StatusScenarioWrap">RT STATUS 상태 (가상 시험)<select id="mil1553StatusScenario"><option value="NORMAL">정상 (모든 플래그 0)</option><option value="SERVICE_REQUEST">Service Request</option><option value="BUSY">Busy</option><option value="SUBSYSTEM_FLAG">Subsystem Flag</option><option value="TERMINAL_FLAG">Terminal Flag</option></select></label>
+    <label id="mil1553SaWrap">Subaddress (SA)<input id="mil1553Sa" type="number" min="1" max="30" step="1" value="1"/></label>
+    <label class="mil1553-data" id="mil1553DataWrap">Data Word (16비트)<input id="mil1553Data" value="55AA" spellcheck="false"/></label>
+    <label id="mil1553StatusScenarioWrap">Status Word 플래그<select id="mil1553StatusScenario"><option value="NORMAL">정상 (모든 플래그 0)</option><option value="SERVICE_REQUEST">Service Request</option><option value="BUSY">Busy</option><option value="SUBSYSTEM_FLAG">Subsystem Flag</option><option value="TERMINAL_FLAG">Terminal Flag</option></select></label>
     <label>오류 주입<select id="mil1553Fault"><option value="NONE">오류 없음</option><option value="COMMAND_PARITY">명령 패리티 손상</option><option value="DATA_CORRUPT">데이터 1비트 손상</option><option value="DATA_VALID_PARITY">조용한 오류 · 잘못된 데이터 · 패리티 정상</option><option value="DATA_MISSING">데이터 워드 누락</option><option value="STATUS_MISSING">RT 상태 응답 누락</option><option value="STATUS_ERROR">RT 메시지 오류 상태</option><option value="SYNC_ERROR">동기 패턴 불일치</option></select></label>
     <div class="mil1553-buttons"><button id="mil1553Send" type="button">▶ 송신·수신</button><button id="mil1553Export" type="button">기록 CSV</button></div>
   </section>
@@ -38,19 +37,19 @@
     </section>
     <section class="mil1553-panel mil1553-bottom" aria-label="검출 결과 및 모니터 기록">
       <div class="mil1553-panel-head"><h2>수신 검사 및 BM 기록</h2><span>누적 로그는 현재 페이지에 유지</span></div>
-      <div id="mil1553Diagnosis" class="mil1553-diagnosis">아직 시험을 실행하지 않았어.</div>
+      <div id="mil1553Diagnosis" class="mil1553-diagnosis">실행한 시험이 없습니다.</div>
       <div id="mil1553History" class="mil1553-history" aria-live="polite"></div>
     </section>
   </main>
 
   <section class="mil1553-csv-shell" id="mil1553CsvShell" hidden aria-label="MIL CSV 기록 분석">
-    <div class="mil1553-csv-heading"><div><h2>Aircraft Avionics Bus Replay</h2><p class="mil1553-csv-note">RECORDED / DERIVED / UNKNOWN · 기록된 논리 관계 · SOURCE ANNOTATION ≠ DETECTED</p></div><button type="button" id="mil1553CsvGoHub">다른 기록 선택 · Data Hub</button></div>
+    <div class="mil1553-csv-heading"><div><h2>Aircraft Avionics Bus Replay</h2><p class="mil1553-csv-note">기록값(RECORDED) · 계산값(DERIVED) · 미확인(UNKNOWN)을 구분해 표시합니다.</p></div><button type="button" id="mil1553CsvGoHub">다른 기록 선택 · Data Hub</button></div>
     <div class="mil1553-replay" aria-label="MIL CSV 오프라인 리플레이 조작">
       <button type="button" id="mil1553CsvPlay" disabled>▶ 재생</button>
-      <button type="button" id="mil1553CsvPause" disabled>Ⅱ 일시정지</button>
-      <button type="button" id="mil1553CsvStep" disabled>＋1 메시지</button>
-      <button type="button" id="mil1553CsvReset" disabled>↺ 처음</button>
-      <label class="mil1553-replay-speed">속도 <select id="mil1553CsvSpeed"><option value="1" selected>1× · 2건/초</option><option value="2">2×</option><option value="5">5×</option><option value="20">20× · 빠른 검사</option></select></label>
+      <button type="button" id="mil1553CsvPause" disabled>❚❚ 일시정지</button>
+      <button type="button" id="mil1553CsvStep" disabled title="다음 1건">+1</button>
+      <button type="button" id="mil1553CsvReset" disabled>⟲ 처음으로</button>
+      <label class="mil1553-replay-speed">읽기 속도 <select id="mil1553CsvSpeed"><option value="2">2건/초</option><option value="10" selected>10건/초</option><option value="40">40건/초</option></select></label>
       <input id="mil1553CsvSeek" type="range" min="0" max="0" value="0" step="1" disabled aria-label="CSV 메시지 위치 이동"/>
       <output id="mil1553CsvPosition">0 / 0</output>
     </div>
@@ -138,11 +137,7 @@
   @keyframes mil1553-enter{from{opacity:.10;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
   .mil1553-csv-wavebox{position:relative;overflow:hidden}
   .mil1553-csv-wavebox .mil1553-wave-playhead{opacity:0;pointer-events:none}
-  .mil1553-csv-wavebox.is-playing .mil1553-wave-playhead{opacity:1;animation:mil1553-wave-scan .62s linear infinite}
-  .mil1553-csv-wavebox.is-playing .mil1553-wave-trace{stroke-dasharray:12 3;animation:mil1553-wave-dashes .42s linear infinite}
-  @keyframes mil1553-wave-scan{from{transform:translateX(0)}to{transform:translateX(576px)}}
-  @keyframes mil1553-wave-dashes{to{stroke-dashoffset:-30}}
   .mil1553-bit-changed{background:#654e2e!important;color:#ffe0a3!important}
-  @media(prefers-reduced-motion:reduce){.mil1553-csv-list button.mil1553-stream-arrival,.mil1553-csv-wavebox.is-playing .mil1553-wave-playhead,.mil1553-csv-wavebox.is-playing .mil1553-wave-trace{animation:none!important}}
+  @media(prefers-reduced-motion:reduce){.mil1553-csv-list button.mil1553-stream-arrival{animation:none!important}}
   </style>
 </div>

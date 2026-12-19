@@ -6,8 +6,8 @@ const entry=codeText(readFileSync(new URL('../index.js',import.meta.url),'utf8')
 test('creating a new session clears pinned receiver-history selection',()=>{
  assert.match(entry,/function newSession\(kind,datasetId=null\)\{archiveCurrent\(\);resetFlightHistorySelection\(\);/);
 });
-test('switching archived sessions clears the old RX-history cursor',()=>{
- assert.match(entry,/if\(session&&session!==currentSession\)\{pause\(\);resetFlightHistorySelection\(\);archiveCurrent\(\);/);
+test('archived-session switching UI was removed with the CAN Data Hub Stream panel',()=>{
+ assert.doesNotMatch(entry,/ui-session-select/);
 });
 test('UART-only playback never reapplies stale CAN controls',()=>{
  assert.match(entry,/function play\(\)\{const engine=route==='FLIGHT_UART'\?uartSim:sim;if\(engine&&route!=='FLIGHT_UART'\)applyFlightControls\(\);/);

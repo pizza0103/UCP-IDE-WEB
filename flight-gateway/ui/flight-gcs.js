@@ -200,19 +200,19 @@ export function flightGcsSide({ att, air, alt, pos, power, source = 'CAN RX' }) 
     'AIR / MOTION',
     state(air),
     `<div class="g5-reading-list">${metric(air, 'AIRSPEED', 'AIR SPEED*', 'm/s', 2)}${metric(air, 'GROUNDSPEED', 'GROUND SPD', 'm/s', 2, 'primary')}${metric(air, 'CLIMB', 'VERTICAL SPD', 'm/s', 2)}${metric(air, 'THROTTLE', 'THROTTLE', '%', 0)}${meter(air, 'THROTTLE', 'Throttle')}${metric(air, 'GPS_FIX', 'GPS FIX', '', 0)}</div>`,
-    '0x020 · PROXY AIRSPEED · NO PITOT'
+    '0x020 · AIR SPEED* = GROUND SPEED'
   );
   const navigation = group(
     'NAVIGATION / GNSS',
     `<span>ALT ${state(alt)}</span><span>POS ${state(pos)}</span>`,
     `<div class="g5-navigation-layout"><div class="g5-reading-list">${metric(alt, 'ALT_MSL', 'MSL ALT', 'm', 2, 'primary')}${metric(alt, 'ALT_REL', 'REL / HOME', 'm', 2)}</div><div class="g5-reading-list g5-coordinates">${metric(pos, 'LAT', 'LATITUDE', '°', 7)}${metric(pos, 'LON', 'LONGITUDE', '°', 7)}</div></div>`,
-    '0x030 + 0x040 · RELATIVE IS NOT AGL'
+    '0x030 + 0x040 · REL = 이륙 지점 기준'
   );
   const powerGroup = group(
     'POWER / RECEIVER',
     state(power),
     `<div class="g5-reading-list">${metric(power, 'BATT_V', 'VOLTAGE', 'V', 2)}${metric(power, 'BATT_A', 'CURRENT', 'A', 2)}${metric(power, 'BATT_PCT', 'REMAINING', '%', 0, 'primary')}${meter(power, 'BATT_PCT', 'Battery remaining')}${metric(power, 'GPS_SATS', 'SATELLITES', '', 0)}</div>`,
-    '0x050 · RECORDED DATA · NOT PHYSICAL LIVE'
+    '0x050 · RECORDED DATA'
   );
   return `${pfd({ att, air, alt, source })}<div class="gcs-readouts g5-system-ribbon" aria-label="All 17 decoded flight signals"><div class="gcs-readout-head"><strong>SYSTEM TELEMETRY <small> / RECEIVER VERIFIED</small></strong><span>${hasPosition ? 'TRACK AVAILABLE' : 'NO VALID POSITION'} · 17 RX SIGNALS · — = NO DATA</span></div><div class="gcs-groups">${attitude}${movement}${navigation}${powerGroup}</div><div class="gcs-disclaimer">* 이 기록에는 피토 센서가 없어 대기속도 자리에 대지속도를 표시합니다.</div></div>`;
 }

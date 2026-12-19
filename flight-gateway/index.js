@@ -1183,11 +1183,11 @@ function renderFlight() {
       last = seen.at(-1),
       hex = id =>
         id === null ? 'ID 판독 불가' : '0x' + id.toString(16).toUpperCase().padStart(3, '0');
-    quality.textContent = `CAN 수신 검사 · ${consumed}/${playback.rows.length} 프레임 · 오류 ${seen.length}건 · 복구 ${done}/${seen.length} · ${last ? `최근: ${hex(last.id)} ${last.reason} → ${last.action === 'RESYNC' ? '누락 구간 후 재동기화' : '프레임 폐기 · 마지막 정상값 유지'}${last.recoveredUs !== null ? ` · ${((last.recoveredUs - last.timeUs) / 1e3).toFixed(0)} ms 뒤 다음 주기 프레임으로 복구` : ' · 다음 주기 프레임 대기'}` : '오류 없음'} · 모의 수신기, 원본 CSV 불변`;
+    quality.textContent = `CAN 수신 검사 · ${consumed}/${playback.rows.length} 프레임 · 오류 ${seen.length}건 · 복구 ${done}/${seen.length} · ${last ? `최근: ${hex(last.id)} ${last.reason} → ${last.action === 'RESYNC' ? '누락 구간 후 재동기화' : '프레임 폐기 · 마지막 정상값 유지'}${last.recoveredUs !== null ? ` · ${((last.recoveredUs - last.timeUs) / 1e3).toFixed(0)} ms 뒤 다음 주기 프레임으로 복구` : ' · 다음 주기 프레임 대기'}` : '오류 없음'}`;
     quality.style.borderColor = last && last.recoveredUs === null ? '#ad6259' : '#365b6a';
   } else
     quality.textContent =
-      'Flight source integrity: NO ACTIVE MATCHING FLIGHT CSV · no source fault verdict';
+      'CAN 수신 검사 · 재생 중인 비행 CSV 없음';
   const positionLabel = el('gcs-replay-position');
   if (positionLabel) positionLabel.textContent = formatFlightReplayPosition(playback, selection);
   paintFlightInstruments(root);

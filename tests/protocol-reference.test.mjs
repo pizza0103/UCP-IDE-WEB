@@ -23,11 +23,14 @@ const rand = n => ((seed = (seed * 1103515245 + 12345) % 2147483648) % n);
 const ones = (v, width) => [...Array(width)].reduce((n, _, i) => n + ((v / 2 ** i) % 2 >= 1 ? 1 : 0), 0);
 
 // ---------- RS-232 / UART ----------
-// 참조: 선로는 idle(1) → Start(0) → 데이터 LSB부터 → 패리티 → Stop(1) → idle. 채움 비트 없음.
+// 참조: 선로는 idle(1) → Start(0) → 데이터 LSB부터 → 채움(Pad, 0) → 패리티 → Stop(1) → idle.
+// 채움 비트로 데이터 칸을 맞춘다: 패리티 없으면 8칸, 있으면 7칸(5~7비트) 또는 8칸(8비트). 수신기도 같은 칸 수를 건너뛴다.
+const padSlots = c => (c.parity !== "None" ? Math.max(0, 7 - c.dataBits) : 8 - c.dataBits);
 // 수신기는 Start 하강 에지부터 자기 보드레이트로 각 비트 한가운데를 읽는다. Start≠0 또는 첫 Stop≠1 → Framing Error.
 function uartReference(byte, tx, rx) {
   const bits = [0];
   for (let i = 0; i < tx.dataBits; i++) bits.push((byte >> i) & 1);
+  for (let i = 0; i < padSlots(tx); i++) bits.push(0);
   const txData = byte & ((1 << tx.dataBits) - 1);
   if (tx.parity !== 'None') bits.push(tx.parity === 'Even' ? ones(txData, 8) % 2 : 1 - (ones(txData, 8) % 2));
   const lineAt = t => {
@@ -38,7 +41,7 @@ function uartReference(byte, tx, rx) {
   const start = sample(0);
   let data = 0;
   for (let i = 0; i < rx.dataBits; i++) data |= sample(1 + i) << i;
-  let slot = 1 + rx.dataBits,
+  let slot = 1 + rx.dataBits + padSlots(rx),
     parityError = false;
   if (rx.parity !== 'None') {
     const p = sample(slot++);
@@ -46,7 +49,7 @@ function uartReference(byte, tx, rx) {
     parityError = p !== expected;
   }
   const framingError = start !== 0 || sample(slot) !== 1;
-  return { data, framingError, parityError, frameBits: 1 + tx.dataBits + (tx.parity !== 'None') + tx.stop };
+  return { data, framingError, parityError, frameBits: 1 + tx.dataBits + padSlots(tx) + (tx.parity !== 'None') + tx.stop };
 }
 
 function uartApp(byte, tx, rx) {
@@ -98,16 +101,16 @@ test('UART: 데이터·패리티·스톱 비트 조합과 보드레이트 불일
   assert.ok(checked > 400);
 });
 
-test('UART: 프레임 길이 표시는 Start + 데이터 + 패리티 + Stop (7N1 = 9비트, 8E1 = 11비트)', () => {
+test('UART: 프레임 길이 표시는 Start + 데이터 + 채움 + 패리티 + Stop (7N1 = 10비트, 8E1 = 11비트)', () => {
   const badge = c => uartApp(0x43, c, c).badge;
-  assert.match(badge({ baud: 9600, dataBits: 7, parity: 'None', stop: 1 }), /RX Frame: 9 Bits \(Start 1 \+ Data 7 \+ Stop 1\)/);
+  assert.match(badge({ baud: 9600, dataBits: 7, parity: 'None', stop: 1 }), /RX Frame: 10 Bits \(Start 1 \+ Data 7 \+ Pad 1 \+ Stop 1\)/);
   assert.match(badge({ baud: 9600, dataBits: 8, parity: 'Even', stop: 1 }), /RX Frame: 11 Bits/);
-  assert.match(badge({ baud: 9600, dataBits: 5, parity: 'Odd', stop: 2 }), /RX Frame: 9 Bits/);
-  // 모든 조합: 7N1 9 · 7E1 10 · 8N1 10 · 8E1 11 · 8E2 12 ...
+  assert.match(badge({ baud: 9600, dataBits: 5, parity: 'Odd', stop: 2 }), /RX Frame: 11 Bits/);
+  // 모든 조합: 7N1 10 · 7E1 10 · 8N1 10 · 8E1 11 · 8E2 12 ...
   for (const dataBits of [5, 6, 7, 8])
     for (const parity of ['None', 'Even', 'Odd'])
       for (const stop of [1, 2]) {
-        const total = 1 + dataBits + (parity === 'None' ? 0 : 1) + stop;
+        const total = 1 + dataBits + padSlots({ dataBits, parity }) + (parity === 'None' ? 0 : 1) + stop;
         assert.match(badge({ baud: 9600, dataBits, parity, stop }), new RegExp(`RX Frame: ${total} Bits`), `${dataBits}${parity[0]}${stop}`);
       }
 });

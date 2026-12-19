@@ -1,7 +1,7 @@
 {
  "uart-byte-matrix": {
   "operations": 4381,
-  "sha256": "0f655f976d70552b91e69553dc23969c14238ea3f2bb906d28a16ffe6ba970a9",
+  "sha256": "990129f69faaf8244a4076f524c67435b6c1bcddc4c6b15a4ef35e041795c74b",
   "errors": 0,
   "tail": [
    "#statusRxHw.innerText=\"RX ACCEPTED\"",
@@ -16,7 +16,7 @@
  },
  "uart-waveform-sweep": {
   "operations": 12233,
-  "sha256": "6c56d7557f47c486e27380ca311e365414b44f5a436b5a3ac9c6cee1a5486f44",
+  "sha256": "fe77df2432ad96252e83a764eec49158f30902fa968c4d0fce5263909ea59046",
   "errors": 0,
   "tail": [
    "#waveformCanvas.getContext(2d).stroke()",
@@ -31,7 +31,7 @@
  },
  "uart-typed-input-and-silent-errors": {
   "operations": 7609,
-  "sha256": "f91338c3f81240356ae7915ced4225c6685b92683a2f84545f807d9dfe1ade1c",
+  "sha256": "844ff6339426bed966b422690625fa9dfbed7be5aa75a0b1f095b7339a8d427e",
   "errors": 0,
   "tail": [
    "#statusRxHw.innerText=\"RX ACCEPTED\"",
@@ -46,7 +46,7 @@
  },
  "uart-controls-and-helpers": {
   "operations": 555,
-  "sha256": "1cf1ae96baa0953e59008af4a8167f0e6f4567fcc1a755cc68914b8517ee29a0",
+  "sha256": "bda5e1b6d11c528fb80dbe9aee1e14bb21bb5b63b5c1c046aeb7d567bc166a5c",
   "errors": 0,
   "tail": [
    "#waveformCanvas.getContext(2d).stroke()",
@@ -76,7 +76,7 @@
  },
  "ais-replay-demo-and-controls": {
   "operations": 10120,
-  "sha256": "c70493fc4d01bce8d3a2c55d90d6caca03aa53de1bea17bf73bca40ee400d68b",
+  "sha256": "512ce6bcbec806c8303e7ef9b2c7fd60b126463082387b5c51605e9ad04b7150",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",
@@ -91,7 +91,7 @@
  },
  "ais-replay-denmark": {
   "operations": 111236,
-  "sha256": "7d1ddc7b32d0f95dd7b3d6f605c38b5b9e4a49f699a6986c679160929b969d8a",
+  "sha256": "d8d24294e6e9cbf0798e17d6c76a6c9d40b121668567f23b104786e01cecd415",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",
@@ -106,7 +106,7 @@
  },
  "ais-replay-edge-rows": {
   "operations": 10068,
-  "sha256": "85644b0f70835f911164ea00976f33abd2e300d274d8245f05884752d2a674ee",
+  "sha256": "a3a362baef2d9a979a1f653c84b94a04dcf29ae839dff2b716126019e6afe59b",
   "errors": 0,
   "tail": [
    "document.createElement(\"div\")",

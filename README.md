@@ -165,10 +165,17 @@ node modules/arinc429/scripts/rebuild-full-csv.mjs
 
 ## 8. 데이터 출처
 
-- CAN: ArduPilot 비행 기록을 DBC로 CAN 프레임으로 만든 것 + 넣은 오류 40건 (`diagnostic-fixtures/FIXTURE_MANIFEST.json`)
-- RS-232: 덴마크 AIS 공개 데이터 + 넣은 오류 40건
-- ARINC 429: NASA 비행값을 Data Bus Tools로 만든 합성 워드 (실제 항공기 버스 캡처 아님)
-- MIL-STD-1553B: ISOT 형식 공개 데이터셋 + 넣은 오류 30건
+실습 CSV는 모두 공개 기록에서 만들었고, 원본·변환 결과·넣은 오류 목록이 이 저장소에 함께 있습니다. 파일마다 행 수와 확인값은 `diagnostic-fixtures/FIXTURE_MANIFEST.json`에 있습니다.
+
+| 통신 | 원본 | 저장소의 원본 | 실습 CSV | 넣은 오류 목록 |
+|---|---|---|---|---|
+| RS-232 | 덴마크 해사청 AIS 공개 데이터, 2026-10-16 하루치에서 30척 24시간 추출 ([aisdata.ais.dk](http://aisdata.ais.dk/)) | `verification/fixtures/Denmark_AIS_Routes_2026_10_16_24H.csv` | `diagnostic-fixtures/RS232_AIS_ERROR_MIX.csv` | `diagnostic-fixtures/RS232_AIS_CHANGES.json` (40건) |
+| CAN | ArduPilot 비행 기록(과목 실습 자료 mission3)을 DBC로 CAN 프레임으로 변환 | `verification/fixtures/flight_can.log`, `flight_can.dbc` | `diagnostic-fixtures/CAN_FLIGHT_ERROR_MIX.csv` | `diagnostic-fixtures/CAN_FLIGHT_CHANGES.json` (40건) |
+| MIL-STD-1553B | ISOT MIL-STD-1553 Dataset, University of Victoria ([공개 페이지](https://onlineacademiccommunity.uvic.ca/isot/2022/11/27/isot-mil-std-1553-dataset/)) | `modules/mil1553/datasets/benign.csv` | `diagnostic-fixtures/MIL1553B_ISOT_STYLE_SYNTHETIC_ERRORS.csv` (앞 210행) | `diagnostic-fixtures/MIL_SOURCE_ROW_DIFF.json` (30건) |
+| ARINC 429 | NASA DASHlink Flight Data For Tail 687 ([data.nasa.gov](https://data.nasa.gov/dataset/flight-data-for-tail-687))의 비행값을 Data Bus Tools가 ARINC 429 워드로 만든 샘플 ([databustools.de](https://www.databustools.de/ch10_samples.html)) | `modules/arinc429/data/web/` (압축 조각 65개, 위 6장 명령으로 원본 CSV 복원) | 원본 그대로 재생 | `modules/arinc429/data/SYNTHETIC_FAULT_SCENARIOS.csv` (재생 중 겹쳐 적용) |
+
+- 다시 만들기: `node diagnostic-fixtures/build-rs232-fixture.mjs`, `node diagnostic-fixtures/build-can-fixture.mjs`
 - `diagnostic-fixtures/external/`: 다른 도구(PCAN-View, Kvaser, 1553 모니터 등)의 머리글 형식만 본뜬 합성 CSV
+- ARINC 429 워드는 NASA 비행값에서 만든 것이며 실제 항공기 버스를 캡처한 것이 아닙니다.
 
 모두 소프트웨어 모델입니다. 물리 전압·타이밍을 측정한 결과가 아닙니다.

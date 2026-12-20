@@ -165,7 +165,7 @@ node modules/arinc429/scripts/rebuild-full-csv.mjs
 
 ## 8. 데이터 출처
 
-실습 CSV는 모두 공개 기록에서 만들었고, 원본·변환 결과·넣은 오류 목록이 이 저장소에 함께 있습니다. 파일마다 행 수와 확인값은 `diagnostic-fixtures/FIXTURE_MANIFEST.json`에 있습니다.
+실습 CSV는 공개 기록과 과목 실습 자료에서 만들었고, 원본·변환 결과·넣은 오류 목록이 이 저장소에 함께 있습니다. 파일마다 행 수와 확인값은 `diagnostic-fixtures/FIXTURE_MANIFEST.json`에 있습니다.
 
 | 통신 | 원본 | 저장소의 원본 | 실습 CSV | 넣은 오류 목록 |
 |---|---|---|---|---|
